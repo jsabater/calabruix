@@ -1,7 +1,7 @@
 ---
 title: "Tècniques avançades"
 date: 2026-06-06
-lastmod: 2026-06-06
+lastmod: 2026-12-03
 description: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik."
 summary: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik."
 categories: ["teaching"]
@@ -255,8 +255,8 @@ Els següents control·ladors de *logging* estan disponibles:
 |-------------|----------------------------------------------------------------------|
 | `json-file` | Guarda els logs en format JSON al sistema de fitxers (predeterminat) |
 | `local`     | Similar a `json-file` però amb compressió                            |
-| `syslog`    | Envia els logs al dimoni syslog                                      |
-| `journald`  | Envia els logs a systemd-journald                                    |
+| `syslog`    | Envia els logs al dèmon `syslog`                                     |
+| `journald`  | Envia els logs a i`systemd-journald`                                 |
 | `none`      | Desactiva el logging                                                 |
 | `fluentd`   | Envia els logs a Fluentd                                             |
 | `gelf`      | Envia els logs en format GELF (Graylog)                              |
