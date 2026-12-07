@@ -6,7 +6,7 @@ categories: ["teaching"]
 tags: ["docker", "engine", "compose", "swarm", "stack"]
 ---
 
-Aquests articles són apunts de classe de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Desenvolupament d'Aplicacions Web al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
+Aquesta secció inclou apunts de classe de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Desenvolupament d'Aplicacions Web al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
 
 El contingut s'organitza en tres sèries progressives:
 
