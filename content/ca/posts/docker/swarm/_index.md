@@ -6,9 +6,9 @@ categories: ["teaching", "virtualisation"]
 tags: ["docker", "swarm"]
 ---
 
-Aquests articles són els apunts de classe d'una unitat temàtica de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Administració  de Sistemes Informàtics i Xarxes al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
+Aquests articles són els apunts de classe de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Desenvolupament d'Aplicacions Web al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
 
-Aquesta sèrie d'articles introdueix l'orquestració de contenidors amb Docker Swarm, la solució nativa de Docker per gestionar aplicacions distribuïdes en múltiples màquines.
+Aquesta sèrie introdueix l'orquestració de contenidors amb Docker Swarm, la solució nativa de Docker per gestionar aplicacions distribuïdes en múltiples màquines.
 
 Partint dels coneixements previs de [Docker]({{<relref "/posts/docker/engine/">}}) i [Docker Compose]({{<relref "/posts/docker/compose/">}}), el contingut avança progressivament des dels conceptes fonamentals d'arquitectura (nodes manager i worker, serveis, tasques) fins a aspectes avançats com les actualitzacions sense downtime, la gestió de xarxes overlay, la persistència de dades en entorns distribuïts, i la configuració segura amb secrets.
 
