@@ -1,0 +1,585 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1360" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Nivells de RAID i configuracions d'emmagatzematge</title>
+  <desc id="desc">Quadrícula d'il·lustracions amb garrafes d'aigua i canonades per explicar el servidor únic, el clúster, la substitució en calent, RAID 1, RAID 5, RAID 6, RAID 10, RAID 0 i JBOD. A RAID 0, RAID 5, RAID 6 i RAID 10, cada garrafa es divideix en quatre bandes. A RAID 0 les bandes numerades s'alternen entre les garrafes; a RAID 10 cada parell de garrafes conté les mateixes bandes i els dos parells s'alternen; a RAID 5 i RAID 6 la paritat, en groc, es reparteix entre totes les garrafes. A RAID 1, un signe d'igualtat indica que les dues garrafes contenen el mateix.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #f4f7fb; }
+      .card { fill: #ffffff; stroke: #d7e0ea; stroke-width: 2; rx: 16; }
+      .title-main { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 32px; font-weight: 800; fill: #0f172a; }
+      .subtitle-main { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 400; fill: #475569; }
+      .panel-title { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+      .panel-subtitle { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #0284c7; }
+      .panel-note { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #475569; }
+      .badge-bg { fill: #e0f2fe; stroke: #bae6fd; stroke-width: 1; }
+      .badge-text { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #0369a1; letter-spacing: 0.25px; }
+      .cooler-body { fill: #f8fafc; stroke: #334155; stroke-width: 2.2; stroke-linejoin: round; }
+      .cooler-trim { fill: #cbd5e1; stroke: #334155; stroke-width: 1.6; stroke-linejoin: round; }
+      .cooler-recess { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.4; }
+      .tap-hot { fill: #ef4444; stroke: #7f1d1d; stroke-width: 1.2; }
+      .tap-cold { fill: #3b82f6; stroke: #1e3a8a; stroke-width: 1.2; }
+      .jug-glass { fill: url(#jugGrad); stroke: #0284c7; stroke-width: 2; stroke-linejoin: round; }
+      .jug-water { fill: url(#waterGrad); opacity: 0.88; }
+      .jug-cap { fill: #0ea5e9; stroke: #0369a1; stroke-width: 1.6; }
+      .stripe-data { fill: #38bdf8; opacity: 0.9; }
+      .stripe-parity { fill: #fbbf24; }
+      .stripe-sep { stroke: #ffffff; stroke-width: 1.2; opacity: 0.85; }
+      .jug-outline { fill: none; stroke: #0284c7; stroke-width: 2; stroke-linejoin: round; }
+      .band-tag { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 800; fill: #0c4a6e; }
+      .equals { stroke: #0284c7; stroke-width: 3.5; stroke-linecap: round; }
+      .parity-tag { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 800; fill: #78350f; }
+      .hose { fill: none; stroke: #0284c7; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+      .hose-casing { fill: none; stroke: #e0f2fe; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+      .jbod-hose-a { fill: none; stroke: #0284c7; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+      .jbod-hose-b { fill: none; stroke: #0ea5e9; stroke-width: 4.5; stroke-dasharray: 9 4; stroke-linecap: round; stroke-linejoin: round; }
+      .jbod-hose-c { fill: none; stroke: #0369a1; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+      .mirror-link { fill: none; stroke: #0ea5e9; stroke-width: 2.5; stroke-dasharray: 4 3; stroke-linecap: round; }
+      .manifold { fill: #e2e8f0; stroke: #334155; stroke-width: 1.8; rx: 4; }
+      .floor-line { stroke: #cbd5e1; stroke-width: 2; stroke-linecap: round; }
+      .shadow-oval { fill: #94a3b8; opacity: 0.25; }
+    </style>
+
+    <linearGradient id="jugGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92" />
+      <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.85" />
+    </linearGradient>
+
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <clipPath id="jugClip">
+      <path d="M -9 -8 Q -19 -12 -19 -23 L -19 -55 Q -19 -61 -12 -61 L 12 -61 Q 19 -61 19 -55 L 19 -23 Q 19 -12 9 -8 Z" />
+    </clipPath>
+
+    
+    <g id="dispenser">
+      <ellipse cx="0" cy="2" rx="31" ry="5" class="shadow-oval" />
+      <rect x="-24" y="-102" width="48" height="102" rx="6" class="cooler-body" />
+      <rect x="-21" y="-108" width="42" height="7" rx="2.5" class="cooler-trim" />
+      <rect x="-16" y="-88" width="32" height="27" rx="4" class="cooler-recess" />
+      <circle cx="-7" cy="-74.5" r="3.8" class="tap-hot" />
+      <circle cx="7" cy="-74.5" r="3.8" class="tap-cold" />
+      <rect x="-14" y="-58" width="28" height="4.5" rx="1.5" class="cooler-trim" />
+      <rect x="-16" y="-46" width="32" height="37" rx="4" class="cooler-recess" />
+      <line x1="-5" y1="-27.5" x2="5" y2="-27.5" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" />
+      <rect x="-19" y="-2" width="7" height="4" rx="1.5" fill="#475569" />
+      <rect x="12" y="-2" width="7" height="4" rx="1.5" fill="#475569" />
+    </g>
+
+    
+    <g id="jug-upright">
+      <ellipse cx="0" cy="1" rx="18" ry="3.5" class="shadow-oval" />
+      <rect x="-7" y="-62" width="14" height="8" rx="2" class="jug-cap" />
+      <path d="M -9 -54 Q -19 -50 -19 -39 L -19 -7 Q -19 -1 -12 -1 L 12 -1 Q 19 -1 19 -7 L 19 -39 Q 19 -50 9 -54 Z" class="jug-glass" />
+      <path d="M -16.5 -37 L 16.5 -37 L 16.5 -7.5 Q 16.5 -3.5 11.5 -3.5 L -11.5 -3.5 Q -16.5 -3.5 -16.5 -7.5 Z" class="jug-water" />
+      <line x1="-18" y1="-27" x2="18" y2="-27" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-18" y1="-16" x2="18" y2="-16" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-11.5" y1="-42" x2="-11.5" y2="-9" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+    </g>
+
+    
+    <g id="jug-down">
+      <rect x="-7" y="-8" width="14" height="8" rx="2" class="jug-cap" />
+      <path d="M -9 -8 Q -19 -12 -19 -23 L -19 -55 Q -19 -61 -12 -61 L 12 -61 Q 19 -61 19 -55 L 19 -23 Q 19 -12 9 -8 Z" class="jug-glass" />
+      <path d="M -8.5 -9 Q -16.5 -13 -16.5 -23 L -16.5 -41 L 16.5 -41 L 16.5 -23 Q 16.5 -13 8.5 -9 Z" class="jug-water" />
+      <line x1="-18" y1="-32" x2="18" y2="-32" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-18" y1="-45" x2="18" y2="-45" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-11.5" y1="-52" x2="-11.5" y2="-17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+    </g>
+
+    
+    <g id="jug-shell">
+      <rect x="-7" y="-8" width="14" height="8" rx="2" class="jug-cap" />
+      <path d="M -9 -8 Q -19 -12 -19 -23 L -19 -55 Q -19 -61 -12 -61 L 12 -61 Q 19 -61 19 -55 L 19 -23 Q 19 -12 9 -8 Z" class="jug-glass" />
+    </g>
+
+    <g id="jug-gloss">
+      <path d="M -9 -8 Q -19 -12 -19 -23 L -19 -55 Q -19 -61 -12 -61 L 12 -61 Q 19 -61 19 -55 L 19 -23 Q 19 -12 9 -8 Z" class="jug-outline" />
+      <line x1="-11.5" y1="-52" x2="-11.5" y2="-17" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+    </g>
+
+    
+    <g id="jug-down-sm">
+      <rect x="-6.5" y="-7.5" width="13" height="7.5" rx="2" class="jug-cap" />
+      <path d="M -8.5 -7.5 Q -17 -11 -17 -20 L -17 -47 Q -17 -52 -11 -52 L 11 -52 Q 17 -52 17 -47 L 17 -20 Q 17 -11 8.5 -7.5 Z" class="jug-glass" />
+      <path d="M -8 -8.5 Q -15 -12 -15 -20 L -15 -31 L 15 -31 L 15 -20 Q 15 -12 8 -8.5 Z" class="jug-water" />
+      <line x1="-16" y1="-28" x2="16" y2="-28" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-16" y1="-39" x2="16" y2="-39" stroke="#0284c7" stroke-width="1.1" opacity="0.55" />
+      <line x1="-10" y1="-44" x2="-10" y2="-15" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.7" />
+    </g>
+  </defs>
+
+  
+  <rect width="1200" height="1360" class="bg" />
+
+  
+  <text x="60" y="58" class="title-main">Nivells de RAID i configuracions d'emmagatzematge</text>
+  <text x="60" y="86" class="subtitle-main">Analogia amb fonts d'aigua, garrafes cap per avall, bandes de dades (en blau), paritat (en groc) i canonades</text>
+
+  
+
+  
+  <g transform="translate(60, 115)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">Servidor únic</text>
+    <rect x="210" y="16" width="110" height="22" rx="11" class="badge-bg" />
+    <text x="265" y="31" text-anchor="middle" class="badge-text">SENSE REDUNDÀNCIA</text>
+
+    <text x="20" y="56" class="panel-subtitle">Punt únic de fallada</text>
+    <text x="20" y="73" class="panel-note">Una font d'aigua i una garrafa cap per avall.</text>
+    <text x="20" y="89" class="panel-note">Un sol error atura tot el sistema.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <use href="#jug-down" transform="translate(0, -108)" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(430, 115)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">Clúster</text>
+    <rect x="214" y="16" width="106" height="22" rx="11" class="badge-bg" />
+    <text x="267" y="31" text-anchor="middle" class="badge-text">ALTA DISPONIBILITAT</text>
+
+    <text x="20" y="56" class="panel-subtitle">Nodes independents</text>
+    <text x="20" y="73" class="panel-note">Dues fonts d'aigua separades una al costat</text>
+    <text x="20" y="89" class="panel-note">de l'altra per a tolerància a fallades i càrrega.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(128, 338)">
+      <use href="#dispenser" />
+      <use href="#jug-down" transform="translate(0, -108)" />
+    </g>
+    <g transform="translate(212, 338)">
+      <use href="#dispenser" />
+      <use href="#jug-down" transform="translate(0, -108)" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(800, 115)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">Substitució en calent</text>
+    <rect x="216" y="16" width="104" height="22" rx="11" class="badge-bg" />
+    <text x="268" y="31" text-anchor="middle" class="badge-text">SENSE ATURADES</text>
+
+    <text x="20" y="56" class="panel-subtitle">Recanvi a punt</text>
+    <text x="20" y="73" class="panel-note">Una garrafa de recanvi a punt per substituir</text>
+    <text x="20" y="89" class="panel-note">l'activa sense haver d'aturar la font d'aigua.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(142, 338)">
+      <use href="#dispenser" />
+      <use href="#jug-down" transform="translate(0, -108)" />
+    </g>
+    <g transform="translate(226, 338)">
+      <use href="#jug-upright" />
+    </g>
+  </g>
+
+  
+
+  
+  <g transform="translate(60, 520)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">RAID 1</text>
+    <rect x="216" y="16" width="104" height="22" rx="11" class="badge-bg" />
+    <text x="268" y="31" text-anchor="middle" class="badge-text">50% CAPACITAT</text>
+
+    <text x="20" y="56" class="panel-subtitle">Mirall</text>
+    <text x="20" y="73" class="panel-note">Dues garrafes en mirall connectades a una</text>
+    <text x="20" y="89" class="panel-note">mateixa entrada. Sobreviu a la pèrdua d'una.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <rect x="-52" y="-128" width="104" height="8" class="manifold" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose-casing" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose" />
+      <line x1="-44" y1="-128" x2="-44" y2="-148" class="hose-casing" />
+      <line x1="-44" y1="-128" x2="-44" y2="-148" class="hose" />
+      <line x1="44" y1="-128" x2="44" y2="-148" class="hose-casing" />
+      <line x1="44" y1="-128" x2="44" y2="-148" class="hose" />
+    </g>
+    <g transform="translate(126, 190)">
+      <use href="#jug-down" />
+    </g>
+    <g transform="translate(214, 190)">
+      <use href="#jug-down" />
+    </g>
+    <line x1="160" y1="155" x2="180" y2="155" class="equals" />
+    <line x1="160" y1="165" x2="180" y2="165" class="equals" />
+  </g>
+
+  
+  <g transform="translate(430, 520)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">RAID 5</text>
+    <rect x="212" y="16" width="108" height="22" rx="11" class="badge-bg" />
+    <text x="266" y="31" text-anchor="middle" class="badge-text">CAP. 3 GARRAFES</text>
+
+    <text x="20" y="56" class="panel-subtitle">Bandes + paritat distribuïda</text>
+    <text x="20" y="73" class="panel-note">Quatre garrafes amb la paritat (P) repartida</text>
+    <text x="20" y="89" class="panel-note">entre totes. 3 garrafes útils i tolera 1 fallada.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <rect x="-86" y="-128" width="172" height="8" class="manifold" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose-casing" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose" />
+      <line x1="-78" y1="-128" x2="-78" y2="-148" class="hose-casing" />
+      <line x1="-78" y1="-128" x2="-78" y2="-148" class="hose" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose-casing" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose-casing" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose" />
+      <line x1="78" y1="-128" x2="78" y2="-148" class="hose-casing" />
+      <line x1="78" y1="-128" x2="78" y2="-148" class="hose" />
+    </g>
+    <g transform="translate(92, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-parity" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-13.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(144, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-25.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(196, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-37.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(248, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(800, 520)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">RAID 6</text>
+    <rect x="212" y="16" width="108" height="22" rx="11" class="badge-bg" />
+    <text x="266" y="31" text-anchor="middle" class="badge-text">CAP. 2 GARRAFES</text>
+
+    <text x="20" y="56" class="panel-subtitle">Bandes + doble paritat distribuïda</text>
+    <text x="20" y="73" class="panel-note">Quatre garrafes amb dues paritats (P) repartides</text>
+    <text x="20" y="89" class="panel-note">entre totes. 2 garrafes útils i tolera 2 fallades.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <rect x="-86" y="-128" width="172" height="8" class="manifold" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose-casing" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose" />
+      <line x1="-78" y1="-128" x2="-78" y2="-148" class="hose-casing" />
+      <line x1="-78" y1="-128" x2="-78" y2="-148" class="hose" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose-casing" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose-casing" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose" />
+      <line x1="78" y1="-128" x2="78" y2="-148" class="hose-casing" />
+      <line x1="78" y1="-128" x2="78" y2="-148" class="hose" />
+    </g>
+    <g transform="translate(92, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-parity" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-25.5" text-anchor="middle" class="parity-tag">P</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(144, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-37.5" text-anchor="middle" class="parity-tag">P</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(196, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="parity-tag">P</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(248, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-parity" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-parity" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="parity-tag">P</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="parity-tag">P</text>
+      <use href="#jug-gloss" />
+    </g>
+  </g>
+
+  
+
+  
+  <g transform="translate(60, 925)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">RAID 10</text>
+    <rect x="216" y="16" width="104" height="22" rx="11" class="badge-bg" />
+    <text x="268" y="31" text-anchor="middle" class="badge-text">50% CAPACITAT</text>
+
+    <text x="20" y="56" class="panel-subtitle">Bandes de miralls</text>
+    <text x="20" y="73" class="panel-note">Dos parells en mirall alimentant un tronc</text>
+    <text x="20" y="89" class="panel-note">en bandes per a velocitat i seguretat.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <rect x="-86" y="-128" width="172" height="8" class="manifold" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose-casing" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose" />
+
+      <line x1="-74" y1="-128" x2="-74" y2="-148" class="hose-casing" />
+      <line x1="-74" y1="-128" x2="-74" y2="-148" class="hose" />
+      <line x1="-34" y1="-128" x2="-34" y2="-148" class="hose-casing" />
+      <line x1="-34" y1="-128" x2="-34" y2="-148" class="hose" />
+      <line x1="-74" y1="-178" x2="-34" y2="-178" class="mirror-link" />
+
+      <line x1="34" y1="-128" x2="34" y2="-148" class="hose-casing" />
+      <line x1="34" y1="-128" x2="34" y2="-148" class="hose" />
+      <line x1="74" y1="-128" x2="74" y2="-148" class="hose-casing" />
+      <line x1="74" y1="-128" x2="74" y2="-148" class="hose" />
+      <line x1="34" y1="-178" x2="74" y2="-178" class="mirror-link" />
+    </g>
+    <g transform="translate(96, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">1</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">3</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">5</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">7</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(136, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">1</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">3</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">5</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">7</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(204, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">2</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">4</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">6</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">8</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(244, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">2</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">4</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">6</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">8</text>
+      <use href="#jug-gloss" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(430, 925)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">RAID 0</text>
+    <rect x="212" y="16" width="108" height="22" rx="11" class="badge-bg" />
+    <text x="266" y="31" text-anchor="middle" class="badge-text">100% CAPACITAT</text>
+
+    <text x="20" y="56" class="panel-subtitle">Bandes</text>
+    <text x="20" y="73" class="panel-note">Garrafes en paral·lel per a màxima velocitat</text>
+    <text x="20" y="89" class="panel-note">i espai total. Si en falla una, cau tot.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+      <rect x="-48" y="-128" width="96" height="8" class="manifold" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose-casing" />
+      <line x1="0" y1="-120" x2="0" y2="-108" class="hose" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose-casing" />
+      <line x1="-26" y1="-128" x2="-26" y2="-148" class="hose" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose-casing" />
+      <line x1="26" y1="-128" x2="26" y2="-148" class="hose" />
+    </g>
+    <g transform="translate(144, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">1</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">3</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">5</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">7</text>
+      <use href="#jug-gloss" />
+    </g>
+    <g transform="translate(196, 190)">
+      <use href="#jug-shell" />
+      <g clip-path="url(#jugClip)">
+        <rect x="-19" y="-59" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-47" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-35" width="38" height="12" class="stripe-data" />
+        <rect x="-19" y="-23" width="38" height="12" class="stripe-data" />
+        <line x1="-19" y1="-47" x2="19" y2="-47" class="stripe-sep" />
+        <line x1="-19" y1="-35" x2="19" y2="-35" class="stripe-sep" />
+        <line x1="-19" y1="-23" x2="19" y2="-23" class="stripe-sep" />
+      </g>
+      <text x="0" y="-49.5" text-anchor="middle" class="band-tag">2</text>
+      <text x="0" y="-37.5" text-anchor="middle" class="band-tag">4</text>
+      <text x="0" y="-25.5" text-anchor="middle" class="band-tag">6</text>
+      <text x="0" y="-13.5" text-anchor="middle" class="band-tag">8</text>
+      <use href="#jug-gloss" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(800, 925)">
+    <rect width="340" height="380" class="card" />
+    <text x="20" y="34" class="panel-title">JBOD</text>
+    <rect x="212" y="16" width="108" height="22" rx="11" class="badge-bg" />
+    <text x="266" y="31" text-anchor="middle" class="badge-text">100% CAPACITAT</text>
+
+    <text x="20" y="56" class="panel-subtitle" font-style="italic">Just a Bunch of Disks</text>
+    <text x="20" y="73" class="panel-note">Garrafes barrejades amb canonades pròpies</text>
+    <text x="20" y="89" class="panel-note">per sumar espai sense lògica RAID.</text>
+
+    <line x1="26" y1="338" x2="314" y2="338" class="floor-line" />
+    <g transform="translate(170, 338)">
+      <use href="#dispenser" />
+
+      <path d="M -56 -140 L -56 -122 Q -56 -110 -42 -110 L -24 -110" class="hose-casing" />
+      <path d="M -56 -140 L -56 -122 Q -56 -110 -42 -110 L -24 -110" class="jbod-hose-a" />
+
+      <path d="M 0 -132 L 0 -108" class="hose-casing" />
+      <path d="M 0 -132 L 0 -108" class="jbod-hose-b" />
+
+      <path d="M 56 -140 L 56 -125 Q 56 -115 40 -115 L 14 -115 L 14 -108" class="hose-casing" />
+      <path d="M 56 -140 L 56 -125 Q 56 -115 40 -115 L 14 -115 L 14 -108" class="jbod-hose-c" />
+    </g>
+    <g transform="translate(114, 198)">
+      <use href="#jug-down-sm" />
+    </g>
+    <g transform="translate(170, 206)">
+      <use href="#jug-down" />
+    </g>
+    <g transform="translate(226, 198)">
+      <use href="#jug-down-sm" />
+    </g>
+  </g>
+</svg>
