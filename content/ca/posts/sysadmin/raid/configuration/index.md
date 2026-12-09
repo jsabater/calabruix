@@ -294,7 +294,7 @@ Comprova que les dues particions EFI tenen el mateix contingut, inclòs el carre
 
 ```bash
 mount /boot/efi2
-diff -r /boot/efi /boot/efi2 && echo "Còpia idèntica"
+diff -r /boot/efi /boot/efi2 && echo "Identical copy"
 ls /boot/efi2/EFI/BOOT
 umount /boot/efi2
 ```

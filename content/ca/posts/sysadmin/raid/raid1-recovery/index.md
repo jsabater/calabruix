@@ -133,15 +133,15 @@ Completa la taula següent. Les columnes `by-path` i `HCTL` indiquen els valors 
 
 > Fixa't en la columna `Nom actual`: és molt probable que els noms no segueixin l'ordre dels ports. A més, els noms poden canviar d'una arrencada a l'altra.
 
-Un cop verificada la taula, desa en variables el nom actual del disc que es manté (`BO`, `SATA Port 0`) i el del disc que fallarà (`AVARIAT`, `SATA Port 1`). Adapta els noms dels enllaços als que t'ha mostrat `ls`:
+Un cop verificada la taula, desa en variables el nom actual del disc que es manté (`HEALTHY`, `SATA Port 0`) i el del disc que fallarà (`FAULTY`, `SATA Port 1`). Adapta els noms dels enllaços als que t'ha mostrat `ls`:
 
 ```bash
-BO=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-1) || \
+HEALTHY=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-1) || \
   echo "ERROR: SATA Port 0 disk not found"
-AVARIAT=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-2) || \
+FAULTY=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-2) || \
   echo "ERROR: SATA Port 1 disk not found"
-echo "BO=$BO AVARIAT=$AVARIAT"
-lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$BO" "$AVARIAT"
+echo "HEALTHY=$HEALTHY FAULTY=$FAULTY"
+lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$HEALTHY" "$FAULTY"
 ```
 
 A partir d'aquí, totes les comandes usaran aquestes variables. Si obres un terminal nou o reinicies, les hauràs de tornar a definir.
@@ -180,16 +180,16 @@ Quan arrencam amb un disc avariat, hem de canviar la partició EFI si la muntada
 
 ```bash
 findmnt -n -o SOURCE /boot/efi
-echo "${AVARIAT}1"
+echo "${FAULTY}1"
 ```
 
-Si coincideix amb la partició EFI del disc avariat (`${AVARIAT}1`), passa a usar la del disc bo, que és la còpia de `/boot/efi2`: intercanviarem les dues particions a `/etc/fstab`. En cas contrari, la partició del disc avariat és la de `/boot/efi2`, que no està muntada, i pots passar directament a l'apartat següent d'aquest article.
+Si coincideix amb la partició EFI del disc avariat (`${FAULTY}1`), passa a usar la del disc bo, que és la còpia de `/boot/efi2`: intercanviarem les dues particions a `/etc/fstab`. En cas contrari, la partició del disc avariat és la de `/boot/efi2`, que no està muntada, i pots passar directament a l'apartat següent d'aquest article.
 
 1. Obtén els identificadors dels sistemes de fitxers de les particions EFI del disc bo i del disc avariat:
    ```bash
-   UUID_BO=$(blkid -s UUID -o value "${BO}1")
-   UUID_AVARIAT=$(blkid -s UUID -o value "${AVARIAT}1")
-   echo "UUID_BO=$UUID_BO UUID_AVARIAT=$UUID_AVARIAT"
+   UUID_HEALTHY=$(blkid -s UUID -o value "${HEALTHY}1")
+   UUID_FAULTY=$(blkid -s UUID -o value "${FAULTY}1")
+   echo "UUID_HEALTHY=$UUID_HEALTHY UUID_FAULTY=$UUID_FAULTY"
    ```
    Cada variable ha de contenir un valor de la forma `XXXX-XXXX`: els sistemes de fitxers FAT no tenen un UUID complet, sinó un número de sèrie de volum de 8 dígits hexadecimals. **Si alguna variable queda buida, no continuïs.**
 
@@ -197,8 +197,8 @@ Si coincideix amb la partició EFI del disc avariat (`${AVARIAT}1`), passa a usa
    ```bash
    umount /boot/efi
    sed -i -E \
-     -e "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi[[:space:]])|UUID=${UUID_BO}\1|" \
-     -e "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi2[[:space:]])|UUID=${UUID_AVARIAT}\1|" \
+     -e "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi[[:space:]])|UUID=${UUID_HEALTHY}\1|" \
+     -e "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi2[[:space:]])|UUID=${UUID_FAULTY}\1|" \
      /etc/fstab
    ```
    Cada expressió regular només afecta la línia que comença per `UUID=` i té el punt de muntatge indicat, seguit d'un espai: per això la primera no afecta la línia de `/boot/efi2`. Substitueix l'identificador antic (`[^[:space:]]+`, és a dir, tot el que hi ha fins al primer espai) pel nou i conserva la resta de la línia (`\1`). Ara `/boot/efi` apunta a la partició del disc bo, i `/boot/efi2`, a la del disc avariat, que substituirem més endavant en aquest article.
@@ -212,15 +212,15 @@ Si coincideix amb la partició EFI del disc avariat (`${AVARIAT}1`), passa a usa
    findmnt -n -o SOURCE,OPTIONS /boot/efi
    ls /boot/efi/EFI
    ```
-   `findmnt` ha de mostrar la partició EFI del disc bo (`${BO}1`), i `ls` hi ha de mostrar com a mínim els directoris `BOOT` i `debian`. Si el directori `EFI` és buit o no existeix, la còpia de la partició EFI no es va fer: fes-la ara, abans de continuar.
+   `findmnt` ha de mostrar la partició EFI del disc bo (`${HEALTHY}1`), i `ls` hi ha de mostrar com a mínim els directoris `BOOT` i `debian`. Si el directori `EFI` és buit o no existeix, la còpia de la partició EFI no es va fer: fes-la ara, abans de continuar.
 
 ## Marcar i retirar el disc
 
 Marca com a defectuoses (`--fail`) i retira (`--remove`) les particions del disc avariat de les dues matrius:
 
 ```bash
-mdadm --manage /dev/md0 --fail "${AVARIAT}2" --remove "${AVARIAT}2"
-mdadm --manage /dev/md1 --fail "${AVARIAT}3" --remove "${AVARIAT}3"
+mdadm --manage /dev/md0 --fail "${FAULTY}2" --remove "${FAULTY}2"
+mdadm --manage /dev/md1 --fail "${FAULTY}3" --remove "${FAULTY}3"
 cat /proc/mdstat
 ```
 
@@ -240,7 +240,7 @@ mdadm --detail /dev/md0
 Abans de continuar, comprova que el disc avariat ja no té cap ús: no ha de formar part de cap matriu, no ha de tenir cap partició muntada i l'única àrea d'intercanvi activa ha de ser `/dev/md1`:
 
 ```bash
-lsblk "$AVARIAT"
+lsblk "$FAULTY"
 swapon --show
 ```
 
@@ -249,7 +249,7 @@ swapon --show
 En un servidor real, abans de treure un disc d'una badia s'ha d'indicar al nucli que el dispositiu deixarà d'existir. Així el nucli buida les memòries cau, allibera el dispositiu i no intenta recuperar-se d'errors d'un disc que ha desaparegut de cop:
 
 ```bash
-echo 1 > "/sys/block/$(basename "$AVARIAT")/device/delete"
+echo 1 > "/sys/block/$(basename "$FAULTY")/device/delete"
 lsblk
 ```
 
@@ -314,8 +314,8 @@ Fixa't que desconnectam el disc avariat i connectam el nou en dues operacions se
 Des del terminal de l'amfitrió, crea un nou disc virtual de 4 GB (la mida s'indica en MB) i connecta'l al mateix `SATA Port 1`. El fitxer ha de tenir un nom diferent del del disc retirat:
 
 ```bash
-VBoxManage createmedium disk --filename "$DIR/debian-raid-1-nou.vdi" --size 4096 --format VDI
-VBoxManage storageattach "$VM" --storagectl "$CTL" --port 1 --device 0 --type hdd --medium "$DIR/debian-raid-1-nou.vdi"
+VBoxManage createmedium disk --filename "$DIR/debian-raid-1-new.vdi" --size 4096 --format VDI
+VBoxManage storageattach "$VM" --storagectl "$CTL" --port 1 --device 0 --type hdd --medium "$DIR/debian-raid-1-new.vdi"
 ```
 
 Al terminal de la VM hauries de veure uns missatges semblants a aquests:
@@ -351,11 +351,11 @@ done
 Identifica el disc nou pel seu port i comprova que és el que esperam: ha de tenir 4 GB, cap partició i cap superbloc MD:
 
 ```bash
-NOU=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-2) || \
-  echo "ERROR: could not find the disk at SATA Port 1"
-echo "NOU=$NOU"
-lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$NOU"
-mdadm --examine "$NOU"
+NEW=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-2) || \
+  echo "ERROR: SATA Port 1 disk not found"
+echo "NEW=$NEW"
+lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$NEW"
+mdadm --examine "$NEW"
 ```
 
 `mdadm --examine` ha de respondre `No md superblock detected`. Comprova també que el número de sèrie ha canviat respecte del disc retirat.
@@ -367,17 +367,17 @@ mdadm --examine "$NOU"
 Copiarem l'estructura de particions del disc bo al disc nou. Compara abans les taules de tots dos discos per assegurar-te que les variables apunten al disc correcte:
 
 ```bash
-sgdisk --print "$BO"
-sgdisk --print "$NOU"
+sgdisk --print "$HEALTHY"
+sgdisk --print "$NEW"
 ```
 
 La sintaxi de `sgdisk --replicate` és contraintuitiva: el **destí** és el valor de l'opció `--replicate` i l'**origen** és l'últim argument. Una equivocació aquí copiaria la taula del disc buit damunt del disc bo.
 
 ```bash
-sgdisk --replicate="$NOU" "$BO"
-sgdisk --randomize-guids "$NOU"
-partprobe "$NOU"
-lsblk "$BO" "$NOU"
+sgdisk --replicate="$NEW" "$HEALTHY"
+sgdisk --randomize-guids "$NEW"
+partprobe "$NEW"
+lsblk "$HEALTHY" "$NEW"
 ```
 
 L'opció `--randomize-guids` genera identificadors nous per al disc i les particions, perquè no n'hi hagi dos de repetits al sistema.
@@ -389,8 +389,8 @@ Verifica que `lsblk` mostra que el disc nou té tres particions de la mateixa mi
 Afegeix les noves particions a les matrius RAID 1 i espera que acabi la reconstrucció:
 
 ```bash
-mdadm --manage /dev/md0 --add "${NOU}2"
-mdadm --manage /dev/md1 --add "${NOU}3"
+mdadm --manage /dev/md0 --add "${NEW}2"
+mdadm --manage /dev/md1 --add "${NEW}3"
 watch -n 1 'cat /proc/mdstat'
 ```
 
@@ -405,11 +405,11 @@ Verifica que `cat /proc/mdstat` torna a mostrar **`[UU]`** tant a `md0` com a `m
 La partició EFI del disc nou existeix, però està buida, i la línia de `/boot/efi2` de `/etc/fstab` encara apunta a la partició del disc avariat. Hi crearem un sistema de fitxers FAT32, actualitzarem `/etc/fstab` amb el seu identificador i deixarem que l'script de còpia que vàrem configurar a la [configuració post-instal·lació]({{< relref "/posts/sysadmin/raid/configuration/" >}}) hi copiï el contingut de `/boot/efi`:
 
 ```bash
-mkfs.vfat -F 32 "${NOU}1"
-UUID_NOU=$(blkid -s UUID -o value "${NOU}1")
-echo "UUID_NOU=$UUID_NOU"
+mkfs.vfat -F 32 "${NEW}1"
+UUID_NEW=$(blkid -s UUID -o value "${NEW}1")
+echo "UUID_NEW=$UUID_NEW"
 sed -i -E \
-  "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi2[[:space:]])|UUID=${UUID_NOU}\1|" \
+  "s|^UUID=[^[:space:]]+([[:space:]]+/boot/efi2[[:space:]])|UUID=${UUID_NEW}\1|" \
   /etc/fstab
 systemctl daemon-reload
 update-grub
@@ -421,7 +421,7 @@ Comprova que la còpia és completa, inclòs el carregador de la ruta de reserva
 
 ```bash
 mount /boot/efi2
-diff -r /boot/efi /boot/efi2 && echo "Còpia idèntica"
+diff -r /boot/efi /boot/efi2 && echo "Identical copy"
 ls /boot/efi2/EFI/BOOT
 umount /boot/efi2
 ```
