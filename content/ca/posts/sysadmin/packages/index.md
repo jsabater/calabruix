@@ -1,7 +1,7 @@
 ---
 title: "Gestió de paquets i instal·lació de programari a Debian i Ubuntu"
 date: 2026-11-09
-lastmod: 2026-11-10
+lastmod: 2026-12-08
 description: "Repositoris, paquets DEB, scripts instal·ladors, binaris i formats universals com a diferents maneres d'afegir programari a un sistema Debian o Ubuntu"
 summary: "Les diferents maneres d'afegir programari a un sistema Debian o Ubuntu"
 categories: ["teaching"]
@@ -466,7 +466,7 @@ echo $PATH
 Al principi de les comandes definim una variable amb la versió que volem instal·lar. Així, si en volem una altra, només cal canviar una línia. Feim feina dins un directori temporal creat amb `mktemp`, per no deixar fitxers escampats:
 
 ```bash
-NW_VERSION=0.40.0
+NW_VERSION=1.0.2
 cd "$(mktemp --directory)"
 wget "https://github.com/matthart1983/netwatch/releases/download/v${NW_VERSION}/netwatch-linux-x86_64.tar.gz"
 wget "https://github.com/matthart1983/netwatch/releases/download/v${NW_VERSION}/SHA256SUMS"
@@ -503,7 +503,7 @@ sudo apt install smartmontools
 La instal·lació és idèntica a la de Netwatch, canviant el nom i la versió:
 
 ```bash
-DW_VERSION=0.7.1
+DW_VERSION=0.7.3
 cd "$(mktemp --directory)"
 wget "https://github.com/matthart1983/diskwatch/releases/download/v${DW_VERSION}/diskwatch-linux-x86_64.tar.gz"
 wget "https://github.com/matthart1983/diskwatch/releases/download/v${DW_VERSION}/SHA256SUMS"
@@ -525,7 +525,7 @@ sudo ~/.local/bin/diskwatch    # Amb dades SMART
 [Syswatch](https://github.com/matthart1983/syswatch) és un monitor de sistema a l'estil de `top`, `htop` o `btop`: CPU, memòria, discs, processos i xarxa. No necessita privilegis addicionals i la seva instal·lació és anàloga a la de Diskwatch i Netwatch:
 
 ```bash
-SW_VERSION=0.14.5
+SW_VERSION=0.14.7
 cd "$(mktemp --directory)"
 wget "https://github.com/matthart1983/syswatch/releases/download/v${SW_VERSION}/syswatch-linux-x86_64.tar.gz"
 wget "https://github.com/matthart1983/syswatch/releases/download/v${SW_VERSION}/SHA256SUMS"
