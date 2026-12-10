@@ -1,7 +1,7 @@
 ---
 title: "RAID 5 amb XFS per a PostgreSQL"
 date: 2026-12-04
-lastmod: 2026-12-09
+lastmod: 2026-12-10
 description: "Connexió de discos en calent, creació d'un RAID 5 amb mdadm, formateig amb XFS i blocs de 8 KB, muntatge persistent i trasllat del directori de dades de PostgreSQL 17"
 summary: "Creació d'un RAID 5 amb discos connectats en calent, formatat amb XFS, per allotjar les dades de PostgreSQL"
 categories: ["teaching"]
@@ -99,11 +99,18 @@ Ara sí, anem a crear el RAID 5 seguint aquests passos:
 1. **Crea la matriu RAID 5 (`/dev/md2`):** Com que els noms `sdX` no són persistents i no segueixen necessàriament l'ordre dels ports, identificarem els discos pel port on estan connectats, a través dels enllaços de `/dev/disk/by-path/`. A VirtualBox, el controlador SATA és a l'adreça PCI `0000:00:0d.0` i el sufix `ata-N` indica el port, numerat a partir de 1: els ports 2 al 5 són `ata-3` a `ata-6`.
    ```bash
    ls -l /dev/disk/by-path/ | grep -v part
-   mdadm --create /dev/md2 --level=5 --raid-devices=4 \
+   mdadm --create /dev/md2 --level=5 --raid-devices=4 --name=data \
      /dev/disk/by-path/pci-0000:00:0d.0-ata-{3,4,5,6}
    cat /proc/mdstat
    ```
    L'intèrpret expandeix `ata-{3,4,5,6}` en els quatre enllaços, en l'ordre dels ports. Així, el disc de cada port ocupa una posició coneguda dins la matriu (`RaidDevice`): el del `SATA Port 2` la posició 0, el del `SATA Port 3` la 1, i així successivament.
+
+   L'opció `--name` posa un nom a la matriu, que `mdadm` desa a les metadades de cada disc precedit del nom del servidor: `debian-raid:data`. Així podem saber a quina matriu pertany un disc sense haver-la de muntar, fins i tot si el connectam a un altre equip. Sense aquesta opció, el nom seria el número del dispositiu, `debian-raid:2`. Comprova'l:
+   ```bash
+   mdadm --detail /dev/md2 | grep Name
+   lsblk -o NAME,SIZE,TYPE,LABEL /dev/disk/by-path/pci-0000:00:0d.0-ata-{3,4,5,6}
+   ```
+   `lsblk` mostra el nom `debian-raid:data` com a etiqueta (`LABEL`) dels quatre discos.
 
    Veuràs els missatges de *feedback* del nucli al terminal on tens `dmesg --follow` executant-se. Avalua la conveniència d'activar el *write-intent bitmap* durant la creació de la matriu, o posteriorment a través de la comanda `mdadm --grow --bitmap=internal /dev/md2`.
 
@@ -120,7 +127,7 @@ Ara sí, anem a crear el RAID 5 seguint aquests passos:
    mdadm --detail --scan | grep md2 >> /etc/mdadm/mdadm.conf
    update-initramfs -u -k all
    ```
-   Verifica la sortida de la comanda `mdadm --detail --scan` abans d'aplicar-hi el filtre i redireccionar-ho al fitxer de configuració per assegurar-te del que fas.
+   Verifica la sortida de la comanda `mdadm --detail --scan` abans d'aplicar-hi el filtre i redireccionar-ho al fitxer de configuració per assegurar-te del que fas: la línia ha de començar per `ARRAY /dev/md2` i ha d'incloure `name=debian-raid:data`.
 
    La imatge `initramfs` conté una còpia de `/etc/mdadm/mdadm.conf`, i per això s'ha de regenerar cada vegada que es modifica. Per defecte, `update-initramfs -u` només actualitza la imatge del nucli més recent. Amb `-k all` les actualitza totes, de manera que, si has instal·lat el [nucli més modern de *backports*]({{< relref "/posts/sysadmin/raid/configuration/" >}}), el nucli original també coneixerà la matriu nova.
 
