@@ -118,7 +118,7 @@ També es pot aturar el servei durant la còpia o fer una instantània del volum
 * **2** suports o dispositius diferents, perquè una mateixa fallada no les afecti totes.
 * **1** còpia fora de les instal·lacions, per sobreviure a un incendi, una inundació o un robatori.
 
-La figura següent mostra com aplicarem la regla al servidor de la sèrie: les dades originals al RAID 5, una còpia local en un RAID 1 dedicat i una còpia remota en un segon servidor.
+La figura següent mostra com aplicarem la regla al servidor de la sèrie: les dades originals als RAID del servidor (PostgreSQL al RAID 5, i `/etc` i `/srv` al RAID 1 del sistema), una còpia local en un RAID 1 dedicat i una còpia remota en un segon servidor.
 
 ![La regla 3-2-1 aplicada al servidor debian-raid](estrategia-3-2-1.svg)
 
