@@ -18,120 +18,120 @@ GNU `tar` pot fer còpies incrementals amb l'opció `--listed-incremental`, que 
 
 ## Dades de prova
 
-Generarem unes quantes dades de prova dins `/srv/projecte`: tres documents de text i un fitxer binari de 2 MB amb contingut aleatori. Cream també el directori de destí de les còpies:
+Generarem unes quantes dades de prova dins `/srv/project`: tres documents de text i un fitxer binari de 2 MB amb contingut aleatori. Cream també el directori de destí de les còpies:
 
 ```bash
-mkdir -p /srv/projecte /mnt/backups/tar
+mkdir -p /srv/project /mnt/backups/tar
 for i in 1 2 3
 do
-  echo "Document $i" > /srv/projecte/doc$i.txt
+  echo "Document $i" > /srv/project/doc$i.txt
 done
-head -c 2M /dev/urandom > /srv/projecte/imatge.bin
-ls -l /srv/projecte
+head -c 2M /dev/urandom > /srv/project/image.bin
+ls -l /srv/project
 ```
 
 ## Còpie completa i còpies incrementals
 
 El fitxer d'estat forma part de les còpies de seguretat i, per tant, el guardam amb elles, dins `/mnt/backups/tar/`. La variable `T`, que usarem fins al final de l'article, conté el directori de destí. Si obris un terminal nou, torna-la a definir.
 
-Ens situam dins `/srv`, perquè els camins dins de l'arxiu siguin relatius (`projecte/...`), i feim la còpia completa. Tot seguit, desam una còpia del fitxer d'estat tal com ha quedat després del nivell 0, que necessitarem per fer la diferencial:
+Ens situam dins `/srv`, perquè els camins dins de l'arxiu siguin relatius (`project/...`), i feim la còpia completa. Tot seguit, desam una còpia del fitxer d'estat tal com ha quedat després del nivell 0, que necessitarem per fer la diferencial:
 
 ```bash
 T=/mnt/backups/tar
 cd /srv
 
-tar --create --gzip --listed-incremental=$T/projecte.snar \
-    --file=$T/projecte-nivell0.tar.gz projecte
-cp $T/projecte.snar $T/projecte-nivell0.snar
+tar --create --gzip --listed-incremental=$T/project.snar \
+    --file=$T/project-level0.tar.gz project
+cp $T/project.snar $T/project-level0.snar
 ```
 
 Modificam un document, n'afegim un altre i n'esborram un tercer, i feim la primera incremental:
 
 ```bash
-echo "Document 4" > projecte/doc4.txt
-echo "Una línia nova" >> projecte/doc1.txt
-rm projecte/doc2.txt
-tar --create --gzip --listed-incremental=$T/projecte.snar \
-    --file=$T/projecte-inc1.tar.gz projecte
+echo "Document 4" > project/doc4.txt
+echo "A new line" >> project/doc1.txt
+rm project/doc2.txt
+tar --create --gzip --listed-incremental=$T/project.snar \
+    --file=$T/project-inc1.tar.gz project
 ```
 
 Ara afegim un altre document i feim la segona:
 
 ```bash
-echo "Document 5" > projecte/doc5.txt
-tar --create --gzip --listed-incremental=$T/projecte.snar \
-    --file=$T/projecte-inc2.tar.gz projecte
+echo "Document 5" > project/doc5.txt
+tar --create --gzip --listed-incremental=$T/project.snar \
+    --file=$T/project-inc2.tar.gz project
 ```
 
 Comprova la mida de cada fitxer i què conté cada còpia:
 
 ```bash
 ls -lh $T
-for f in nivell0 inc1 inc2
+for f in level0 inc1 inc2
 do
   echo "== $f"
-  tar --list --gzip --file=$T/projecte-$f.tar.gz
+  tar --list --gzip --file=$T/project-$f.tar.gz
 done
 ```
 
-La còpia de nivell 0 conté tots els fitxers, inclòs `imatge.bin`, i és la més grossa. La primera incremental només conté `doc1.txt` i `doc4.txt`, i la segona, només `doc5.txt`. Les incrementals també contenen el directori `projecte/`, perquè `tar` hi desa la llista de fitxers que hi havia en el moment de la còpia. Gràcies a aquesta llista, en restaurar sabrà que `doc2.txt` s'havia esborrat.
+La còpia de nivell 0 conté tots els fitxers, inclòs `image.bin`, i és la més grossa. La primera incremental només conté `doc1.txt` i `doc4.txt`, i la segona, només `doc5.txt`. Les incrementals també contenen el directori `project/`, perquè `tar` hi desa la llista de fitxers que hi havia en el moment de la còpia. Gràcies a aquesta llista, en restaurar sabrà que `doc2.txt` s'havia esborrat.
 
 ## Una còpia diferencial
 
 Una diferencial conté tot el que ha canviat des de la darrera còpia completa. Per fer-la, partim sempre d'una còpia de l'estat del nivell 0, que no modificam mai:
 
 ```bash
-cp $T/projecte-nivell0.snar $T/diferencial.snar
-tar --create --gzip --listed-incremental=$T/diferencial.snar \
-    --file=$T/projecte-dif.tar.gz projecte
-tar --list --gzip --file=$T/projecte-dif.tar.gz
+cp $T/project-level0.snar $T/differential.snar
+tar --create --gzip --listed-incremental=$T/differential.snar \
+    --file=$T/project-diff.tar.gz project
+tar --list --gzip --file=$T/project-diff.tar.gz
 ```
 
-La diferencial conté `doc1.txt`, `doc4.txt` i `doc5.txt`: tots els canvis de les dues incrementals junts. Si féssim una altra diferencial demà, tornaríem a partir de `projecte-nivell0.snar` i contendria aquests tres fitxers i els canvis de demà.
+La diferencial conté `doc1.txt`, `doc4.txt` i `doc5.txt`: tots els canvis de les dues incrementals junts. Si féssim una altra diferencial demà, tornaríem a partir de `project-level0.snar` i contendria aquests tres fitxers i els canvis de demà.
 
 ## Restauració
 
 Per restaurar una cadena incremental, s'extreuen totes les còpies **en ordre**, començant per la completa. Amb `--listed-incremental=/dev/null`, `tar` interpreta la llista de fitxers desada a cada incremental i elimina els fitxers que s'havien esborrat entre una còpia i l'altra, com `doc2.txt`. Restaurarem en un directori temporal i compararem el resultat amb l'original:
 
 ```bash
-mkdir -p /tmp/restauracio-tar
-cd /tmp/restauracio-tar
-for f in nivell0 inc1 inc2
+mkdir -p /tmp/tar-restore
+cd /tmp/tar-restore
+for f in level0 inc1 inc2
 do
   tar --extract --gzip --listed-incremental=/dev/null \
-      --file=$T/projecte-$f.tar.gz
+      --file=$T/project-$f.tar.gz
 done
-diff -r /srv/projecte /tmp/restauracio-tar/projecte \
-  && echo "Restauració incremental idèntica"
+diff -r /srv/project /tmp/tar-restore/project \
+  && echo "Identical incremental restore"
 ```
 
 Per restaurar a partir de la diferencial, només calen dues còpies: la completa i la darrera diferencial:
 
 ```bash
-rm -rf /tmp/restauracio-tar/projecte
-for f in nivell0 dif
+rm -rf /tmp/tar-restore/project
+for f in level0 diff
 do
   tar --extract --gzip --listed-incremental=/dev/null \
-      --file=$T/projecte-$f.tar.gz
+      --file=$T/project-$f.tar.gz
 done
-diff -r /srv/projecte /tmp/restauracio-tar/projecte \
-  && echo "Restauració diferencial idèntica"
+diff -r /srv/project /tmp/tar-restore/project \
+  && echo "Identical differential restore"
 ```
 
 En tots dos casos, `diff` no ha de mostrar cap diferència.
 
 ## I si es perd una incremental?
 
-Ara simularem que s'ha perdut la primera incremental. Esborra la restauració anterior, restaura només `nivell0` i `inc2` i compara el resultat amb l'original:
+Ara simularem que s'ha perdut la primera incremental. Esborra la restauració anterior, restaura només `level0` i `inc2` i compara el resultat amb l'original:
 
 ```bash
-rm -rf /tmp/restauracio-tar/projecte
-for f in nivell0 inc2
+rm -rf /tmp/tar-restore/project
+for f in level0 inc2
 do
   tar --extract --gzip --listed-incremental=/dev/null \
-      --file=$T/projecte-$f.tar.gz
+      --file=$T/project-$f.tar.gz
 done
-diff -r /srv/projecte /tmp/restauracio-tar/projecte
+diff -r /srv/project /tmp/tar-restore/project
 ```
 
 **Preguntes:**
@@ -144,7 +144,7 @@ Quan acabis, esborra el directori temporal:
 
 ```bash
 cd /
-rm -rf /tmp/restauracio-tar
+rm -rf /tmp/tar-restore
 ```
 
 `tar` és senzill i universal, però cada còpia completa torna a desar totes les dades, i la cadena d'incrementals és tan forta com la seva baula més feble. A l'[article següent]({{< relref "/posts/sysadmin/backup/borg/" >}}) veurem com la deduplicació de Borg resol tots dos problemes.
