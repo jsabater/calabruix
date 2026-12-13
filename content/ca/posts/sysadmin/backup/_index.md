@@ -12,7 +12,7 @@ Aquesta secció inclou apunts de classe de l'assignatura Implantació de Sisteme
 
 Aquesta sèrie d'articles introdueix les còpies de seguretat (*backups*) a Linux des d'una perspectiva eminentment pràctica. Després d'una introducció teòrica als conceptes, als tipus de còpia i a l'estratègia 3-2-1, protegirem les dades d'un servidor Debian 13 Trixie: prepararem un RAID 1 dedicat a les còpies, farem còpies completes, incrementals i diferencials amb `tar`, còpies deduplicades i xifrades amb BorgBackup, simularem un desastre i restaurarem les dades, enviarem una còpia a un segon servidor per [*](SSH) en mode *append-only* i ho automatitzarem tot amb un *timer* de systemd.
 
-La part pràctica continua on acaba la sèrie [RAID amb Debian]({{< relref "/posts/sysadmin/raid/" >}}): parteix de la mateixa màquina virtual de VirtualBox, amb el sistema en RAID 1, PostgreSQL 17 damunt un RAID 5 i la base de dades `chinook` carregada. Els articles pràctics s'han de seguir en ordre, car cadascun parteix de l'estat en què ha quedat el servidor a l'anterior.
+La part pràctica continua on acaba la sèrie [RAID amb Debian]({{< relref "/posts/sysadmin/raid/" >}}): parteix de la mateixa màquina virtual de VirtualBox, amb el sistema en RAID 1, i PostgreSQL 17 damunt un RAID 5. Els articles pràctics s'han de seguir en ordre, car cadascun parteix de l'estat en què ha quedat el servidor a l'anterior.
 
 ## Continguts de la sèrie
 
@@ -21,5 +21,5 @@ La part pràctica continua on acaba la sèrie [RAID amb Debian]({{< relref "/pos
 3. [Còpies completes, incrementals i diferencials amb tar]({{< relref "/posts/sysadmin/backup/tar/" >}}): Còpies incrementals amb `--listed-incremental`, una còpia diferencial, restauració de la cadena de còpies i conseqüències de perdre'n una.
 4. [Còpies deduplicades amb Borg]({{< relref "/posts/sysadmin/backup/borg/" >}}): Repositori xifrat, gestió de la contrasenya i de la clau, bolcats de PostgreSQL, primeres còpies i comprovació de per què un bolcat comprimit no es pot deduplicar.
 5. [Restauració, proves i retenció]({{< relref "/posts/sysadmin/backup/restore/" >}}): Restauració d'una base de dades esborrada i d'un fitxer antic, prova de restauració completa, mesura de l'RTO i política de retenció.
-6. [Còpia remota en mode append-only]({{< relref "/posts/sysadmin/backup/remote/" >}}): Un segon servidor en una xarxa interna, una clau SSH restringida a `borg serve`, la tercera còpia i la recuperació d'un arxiu esborrat per un atacant.
+6. [Còpia remota en mode append-only]({{< relref "/posts/sysadmin/backup/remote/" >}}): Un segon servidor en una xarxa interna, una clau SSH restringida a `borg serve`, la tercera còpia, la recuperació d'un arxiu esborrat per un atacant i una còpia fora de línia en un disc extern.
 7. [Automatització amb un timer de systemd]({{< relref "/posts/sysadmin/backup/automation/" >}}): Un script de còpia, un servei `oneshot` i un *timer* diari, amb prioritat baixa i dependència del disc de còpies.
