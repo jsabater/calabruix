@@ -1,7 +1,7 @@
 ---
 title: "Instal·lació de Debian 13 amb RAID 1"
 date: 2026-12-04
-lastmod: 2026-12-08
+lastmod: 2026-12-12
 description: "Preparació d'una màquina virtual UEFI a VirtualBox i instal·lació de Debian 13 Trixie amb el sistema arrel i la memòria d'intercanvi protegits en RAID 1"
 summary: "Instal·lació de Debian 13 Trixie en mode UEFI amb el sistema arrel i la memòria d'intercanvi en RAID 1"
 categories: ["teaching"]
@@ -47,7 +47,7 @@ Abans d'arrencar la instal·lació, configura aquests paràmetres a la màquina 
 
 3. **Controlador d'emmagatzematge i ports:** Augmentarem el número de ports per poder connectar més de dos discos durs virtuals.
    * Ves a `Settings > Storage` i selecciona el controlador `SATA` (assegura't que el tipus sigui `AHCI`).
-   * Canvia el valor de `Port Count` de `2` a **`8`** (usarem els ports `0` i `1` per al RAID 1 del sistema operatiu i els ports `2` al `5` per al RAID 5, i en sobraran dos).
+   * Canvia el valor de `Port Count` de `2` a **`10`** (usarem els ports `0` i `1` per al RAID 1 del sistema operatiu i els ports `2` al `5` per al RAID 5, i en sobraran quatre per a la sèrie de [còpies de seguretat]({{< relref "/posts/sysadmin/backup/" >}})).
 
 4. **Discos inicials del sistema (RAID 1):** Afegirem dos discos al controlador existent, on muntarem un RAID 1 durant la instal·lació del sistema operatiu.
    * Crea dos discos virtuals (VDI) de **4 GB** (reservats dinàmicament), anomenats `debian-raid-0.vdi` i `debian-raid-1.vdi`, i connecta'ls als ports **SATA Port 0** i **SATA Port 1**, respectivament.
