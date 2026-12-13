@@ -1,7 +1,7 @@
 ---
 title: "Fallada i recuperació del RAID 5"
 date: 2026-12-04
-lastmod: 2026-12-04
+lastmod: 2026-12-13
 description: "Simulació de l'avaria d'un disc de dades en RAID 5 amb PostgreSQL en marxa: càrrega de dades de prova, verificació de la integritat en mode degradat, substitució del disc, reconstrucció i verificació de la paritat"
 summary: "Simulació de l'avaria d'un disc del RAID 5 amb PostgreSQL en marxa i verificació de les dades"
 categories: ["teaching"]
@@ -38,82 +38,98 @@ mdadm --detail /dev/md2
 
 ## Carregar dades de prova
 
-Com a dades de prova usarem [Chinook](https://github.com/lerocha/chinook-database), una base de dades de mostra que modela una botiga de música digital: artistes, àlbums, cançons, clients, factures i llistes de reproducció. És una alternativa de codi obert a la clàssica base de dades Northwind de Microsoft i se'n publiquen versions per a diversos sistemes gestors de bases de dades.
+Com a dades de prova usarem [Chinook](https://github.com/lerocha/chinook-database)[^1], una base de dades de mostra que modela una botiga de música digital: artistes, àlbums, cançons, clients, factures i llistes de reproducció.
 
-1. **Descarrega l'script i revisa'l:**
-   ```bash
-   curl -fsSL -o /tmp/Chinook_PostgreSql.sql \
-     https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_PostgreSql.sql
-   head -n 30 /tmp/Chinook_PostgreSql.sql
-   ```
-   Abans d'executar un script SQL descarregat d'Internet amb l'usuari administrador de PostgreSQL, s'ha de revisar què fa. Aquest, per exemple, esborra la base de dades `chinook` si existeix (`DROP DATABASE IF EXISTS chinook;`), la torna a crear, s'hi connecta (`\c chinook`) i després crea les taules i hi insereix les dades.
+[^1]: Chinook és obra de Luis Rocha i es distribueix amb la llicència MIT.
 
-2. **Carrega l'script:**
-   ```bash
-   su --login postgres --command \
-     "psql --quiet --set ON_ERROR_STOP=1" < /tmp/Chinook_PostgreSql.sql
-   ```
-   La redirecció `<` l'executa l'intèrpret de `root`, que és qui obre el fitxer i el passa a `psql` per l'entrada estàndard. Així, l'usuari `postgres` no necessita permisos sobre el fitxer. L'opció `ON_ERROR_STOP=1` atura la càrrega al primer error, en comptes de continuar i deixar la base de dades a mitges. El primer pic veuràs l'avís `NOTICE: database "chinook" does not exist, skipping`, que és normal.
+En primer lloc, descarrega l'script i revisa'l:
 
-3. **Comprova la càrrega:**
-   ```bash
-   su --login postgres --command "psql -d chinook -c '\dt'"
-   su --login postgres --command "psql -d chinook -c 'SELECT count(*) FROM track;'"
-   ```
-   Hi ha d'haver 11 taules, i la taula `track` ha de tenir 3.503 cançons.
+```bash
+curl -fsSL -o /tmp/Chinook_PostgreSql.sql \
+  https://github.com/lerocha/chinook-database/releases/download/v1.4.5/Chinook_PostgreSql.sql
+head -n 30 /tmp/Chinook_PostgreSql.sql
+```
 
-4. **Calcula una suma de verificació de totes les taules:** Desa la següent consulta en un fitxer `/root/chinook-checksum.sql`, ja que la reutilitzarem diverses vegades al llarg de l'article:
-   ```sql
-      SELECT 'album', count(*),
-             md5(string_agg(t::text, '|' ORDER BY album_id))
-        FROM album t
-   UNION ALL
-      SELECT 'artist', count(*),
-             md5(string_agg(t::text, '|' ORDER BY artist_id))
-        FROM artist t
-   UNION ALL
-      SELECT 'customer', count(*),
-             md5(string_agg(t::text, '|' ORDER BY customer_id))
-        FROM customer t
-   UNION ALL
-      SELECT 'employee', count(*),
-             md5(string_agg(t::text, '|' ORDER BY employee_id))
-        FROM employee t
-   UNION ALL
-      SELECT 'genre', count(*),
-             md5(string_agg(t::text, '|' ORDER BY genre_id))
-        FROM genre t
-   UNION ALL
-      SELECT 'invoice', count(*),
-             md5(string_agg(t::text, '|' ORDER BY invoice_id))
-        FROM invoice t
-   UNION ALL
-      SELECT 'invoice_line', count(*),
-             md5(string_agg(t::text, '|' ORDER BY invoice_line_id))
-        FROM invoice_line t
-   UNION ALL
-      SELECT 'media_type', count(*),
-             md5(string_agg(t::text, '|' ORDER BY media_type_id))
-        FROM media_type t
-   UNION ALL
-      SELECT 'playlist', count(*),
-             md5(string_agg(t::text, '|' ORDER BY playlist_id))
-        FROM playlist t
-   UNION ALL
-      SELECT 'playlist_track', count(*),
-             md5(string_agg(t::text, '|' ORDER BY playlist_id, track_id))
-        FROM playlist_track t
-   UNION ALL
-      SELECT 'track', count(*),
-             md5(string_agg(t::text, '|' ORDER BY track_id))
-        FROM track t;
-   ```
-   I executa-la:
-   ```bash
-   su --login postgres --command "psql -d chinook --no-align --tuples-only" \
-     < /root/chinook-checksum.sql | tee /root/checksum-before.txt
-   ```
-   Per a cada taula, la consulta compta les files i calcula el resum MD5 de totes elles. `t::text` converteix cada fila sencera en text, `string_agg` les concatena separades per `|` i `ORDER BY` les ordena per la clau primària, perquè el resultat no depengui de l'ordre físic de les files al disc. Si una sola dada canviàs, el resum de la taula seria completament diferent.
+Abans d'executar un script SQL descarregat d'Internet amb l'usuari administrador de PostgreSQL, s'ha de revisar què fa. Aquest, per exemple, esborra la base de dades `chinook` si existeix (`DROP DATABASE IF EXISTS chinook;`), la torna a crear, s'hi connecta (`\c chinook`) i després crea les taules i hi insereix les dades.
+
+Després, carrega l'script:
+
+```bash
+su --login postgres --command \
+  "psql --quiet --set ON_ERROR_STOP=1" < /tmp/Chinook_PostgreSql.sql
+```
+
+La redirecció `<` l'executa l'intèrpret de `root`, que és qui obre el fitxer i el passa a `psql` per l'entrada estàndard. Així, l'usuari `postgres` no necessita permisos sobre el fitxer. L'opció `ON_ERROR_STOP=1` atura la càrrega al primer error, en comptes de continuar i deixar la base de dades a mitges. El primer pic veuràs l'avís `NOTICE: database "chinook" does not exist, skipping`, que és normal.
+
+Revisa el resultat la càrrega:
+
+```bash
+su --login postgres --command "psql -d chinook -c '\dt'"
+su --login postgres \
+   --command "psql -d chinook -c 'SELECT count(*) FROM track'"
+```
+
+Hi ha d'haver 11 taules, i la taula `track` ha de tenir 3.503 cançons.
+
+Finalment, calcula una suma de verificació de totes les taules. Comença per desar la següent consulta en un fitxer `/root/chinook-checksum.sql`, ja que la reutilitzarem diverses vegades al llarg de l'article:
+
+```sql
+   SELECT 'album', count(*),
+          md5(string_agg(t::text, '|' ORDER BY album_id))
+     FROM album t
+UNION ALL
+   SELECT 'artist', count(*),
+          md5(string_agg(t::text, '|' ORDER BY artist_id))
+     FROM artist t
+UNION ALL
+   SELECT 'customer', count(*),
+          md5(string_agg(t::text, '|' ORDER BY customer_id))
+     FROM customer t
+UNION ALL
+   SELECT 'employee', count(*),
+          md5(string_agg(t::text, '|' ORDER BY employee_id))
+     FROM employee t
+UNION ALL
+   SELECT 'genre', count(*),
+          md5(string_agg(t::text, '|' ORDER BY genre_id))
+     FROM genre t
+UNION ALL
+   SELECT 'invoice', count(*),
+          md5(string_agg(t::text, '|' ORDER BY invoice_id))
+     FROM invoice t
+UNION ALL
+   SELECT 'invoice_line', count(*),
+          md5(string_agg(t::text, '|' ORDER BY invoice_line_id))
+     FROM invoice_line t
+UNION ALL
+   SELECT 'media_type', count(*),
+          md5(string_agg(t::text, '|' ORDER BY media_type_id))
+     FROM media_type t
+UNION ALL
+   SELECT 'playlist', count(*),
+          md5(string_agg(t::text, '|' ORDER BY playlist_id))
+     FROM playlist t
+UNION ALL
+   SELECT 'playlist_track', count(*),
+          md5(string_agg(t::text, '|' ORDER BY playlist_id, track_id))
+     FROM playlist_track t
+UNION ALL
+   SELECT 'track', count(*),
+          md5(string_agg(t::text, '|' ORDER BY track_id))
+     FROM track t
+ORDER BY 1;
+```
+
+I continua executant-la:
+
+```bash
+su --login postgres --command "psql -d chinook --no-align --tuples-only" \
+  < /root/chinook-checksum.sql | tee /root/checksum-before.txt
+```
+
+Per a cada taula, la consulta compta les files i calcula el resum MD5 de totes elles. `t::text` converteix cada fila sencera en text, `string_agg` les concatena separades per `|` i `ORDER BY` les ordena per la clau primària, perquè el resultat no depengui de l'ordre físic de les files al disc. Si una sola dada canviàs, el resum de la taula seria completament diferent.
+
+Finalment, `ORDER BY 1` ordena el resultat pel nom de la taula: sense aquesta clàusula, PostgreSQL pot calcular les taules en paral·lel i retornar-les en qualsevol ordre, i en comparar dues sumes amb `diff` veuríem diferències encara que les dades fossin idèntiques.
 
 ## Identifica el disc avariat
 
