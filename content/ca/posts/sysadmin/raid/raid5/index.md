@@ -1,7 +1,7 @@
 ---
 title: "RAID 5 amb XFS per a PostgreSQL"
 date: 2026-12-04
-lastmod: 2026-12-10
+lastmod: 2026-12-13
 description: "Connexió de discos en calent, creació d'un RAID 5 amb mdadm, formateig amb XFS i blocs de 8 KB, muntatge persistent i trasllat del directori de dades de PostgreSQL 17"
 summary: "Creació d'un RAID 5 amb discos connectats en calent, formatat amb XFS, per allotjar les dades de PostgreSQL"
 categories: ["teaching"]
@@ -218,9 +218,9 @@ En el disseny d'arquitectures d'emmagatzematge d'alt rendiment, un dels factors 
 
 * **Base de dades (PostgreSQL):** Internament, PostgreSQL gestiona i escriu les seves dades en blocs lògics (pàgines) d'una mida fixa de **8 KB** per defecte.
 
-* **Sistema de fitxers i nucli de Linux:** Si formategem XFS amb blocs de 8 KB (`-b size=8192`) per fer-los coincidir amb la pàgina de PostgreSQL, aconseguim que cada pàgina que escriu el motor de base de dades es correspongui exactament amb un únic bloc del sistema de fitxers, que alhora és un múltiple de la mida de sector del disc.
+* **Sistema de fitxers i nucli de Linux:** Si formatam XFS amb blocs de 8 KB (`-b size=8192`) per fer-los coincidir amb la pàgina de PostgreSQL, aconseguim que cada pàgina que escriu el motor de base de dades es correspongui exactament amb un únic bloc del sistema de fitxers, que alhora és un múltiple de la mida de sector del disc.
 
-  Tanmateix, el nucli Linux per defecte en arquitectures x86_64 utilitza una mida de pàgina de memòria virtual (`PAGE_SIZE`) de **4 KB**, fet que impedeix muntar sistemes de fitxers XFS amb blocs superiors a 4 KB llevat que s'utilitzi un nucli més modern amb suport per a blocs grans (*Large Block Size*, o LBS), introduït com a funcionalitat experimental al nucli 6.12 i declarat estable en versions posteriors. L'[article de configuració d'aquesta sèrie]({{< relref "/posts/sysadmin/raid/configuration/#nucli-linux-modern-opcional" >}}) inclou instruccions per a instal·lar-ne una versió posterior a la 6.12.
+  Ara bé, a l'arquitectura `x86_64` la mida de pàgina de memòria virtual (`PAGE_SIZE`) és de **4 KB**, i fins fa poc el nucli Linux no permetia muntar sistemes de fitxers amb blocs més grans que una pàgina. XFS admet blocs grans (*Large Block Size*, o LBS) des del nucli 6.12, que és la versió per defecte de Debian 13 Trixie, primer com a funcionalitat experimental i, en versions posteriors, com a funcionalitat estable. L'[article de configuració d'aquesta sèrie]({{< relref "/posts/sysadmin/raid/configuration/#nucli-més-modern" >}}) explica com instal·lar-ne una versió més recent.
 
 * **Matriu RAID 5:** En un RAID 5 hi ha una capa més que s'ha de tenir en compte: la mida del *chunk* (per defecte, 512 KiB) i l'amplada de la banda (*stripe*), que és la mida del *chunk* multiplicada pel nombre de discos de dades (3 en el nostre cas). `mkfs.xfs` detecta aquesta geometria automàticament quan formata un dispositiu MD i hi alinea el sistema de fitxers, de manera que pugui escriure bandes senceres i evitar així la [penalització d'escriptura]({{< relref "/posts/sysadmin/raid/introduction/" >}}) del RAID 5. Ho pots comprovar amb els valors `sunit` i `swidth` de la sortida de `xfs_info /mnt/data`.
 
