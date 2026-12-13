@@ -16,9 +16,9 @@ En aquest article posarem en pràctica els conceptes de còpies de seguretat apr
 
 Protegirem les dades següents:
 
-* Les bases de dades de PostgreSQL: `chinook`, que vàrem carregar a l'article de [recuperació del RAID 5]({{< relref "/posts/sysadmin/raid/raid5-recovery/" >}}), i `bench`, que crearem més endavant.
+* Una base de dades de PostgreSQL, `employees`, que carregarem a l'article de [còpies deduplicades amb Borg]({{< relref "/posts/sysadmin/backup/borg/" >}}).
 * La configuració del sistema, a `/etc`.
-* Un directori de documents, `/srv/projecte`.
+* Un directori de documents, `/srv/project`.
 
 Les còpies no poden guardar-se als mateixos discos que les dades originals. En aquest article afegirem dos discos nous al servidor, els combinarem en un [*](RAID) 1 dedicat a les còpies (`md3`), el formatarem amb un sistema de fitxers adaptat a l'ús que en farem i instal·larem Borg Backup. Les còpies són tan importants com les dades: amb un RAID 1, el disc de còpies tolera la fallada d'un dels dos discos.
 
@@ -26,7 +26,7 @@ Les còpies no poden guardar-se als mateixos discos que les dades originals. En 
 
 Totes les comandes de la màquina virtual s'executen com a `root` des de la sessió SSH, igual que a la sèrie RAID.
 
-> Al llarg de la sèrie desarem valors en variables de l'intèrpret (`DISC_A`, `T`, `BORG_REPO`...). Aquestes variables **es perden si tanques la sessió, si n'obres una altra o si reinicies la màquina virtual**. Si et passa, torna a executar les línies que les defineixen abans de continuar.
+> Al llarg de la sèrie desarem valors en variables de l'intèrpret (`DISK_A`, `T`, `BORG_REPO`...). Aquestes variables **es perden si tanques la sessió, si n'obres una altra o si reinicies la màquina virtual**. Si et passa, torna a executar les línies que les defineixen abans de continuar.
 
 ## Connectar els discos
 
@@ -40,7 +40,9 @@ CTL="SATA"
 DIR="$HOME/VirtualBox VMs/debian-raid"
 ```
 
-Crea dos discos de 4 GB (la mida s'indica en MB) i connecta'ls als ports SATA 6 i 7, els dos que vàrem deixar lliures en [configurar el controlador]({{< relref "/posts/sysadmin/raid/installation/" >}}):
+> Si el teu controlador només té 8 ports, abans de connectar els discos atura la màquina virtual, amplia'l a 10 amb `VBoxManage storagectl "$VM" --name "$CTL" --portcount 10` i torna-la a arrencar. El nombre de ports no es pot canviar amb la màquina virtual en marxa.
+
+Crea dos discos de 4 GB (la mida s'indica en MB) i connecta'ls als ports SATA 6 i 7, dos dels quatre que vàrem deixar lliures en [configurar el controlador]({{< relref "/posts/sysadmin/raid/installation/" >}}). El port 8 el farem servir més endavant per a un disc extern:
 
 ```bash
 VBoxManage createmedium disk --filename "$DIR/debian-raid-6.vdi" --size 4096 --format VDI
@@ -58,16 +60,16 @@ A la màquina virtual, identifica els discos nous pel port, tal com vàrem fer a
 
 ```bash
 ls -l /dev/disk/by-path/ | grep -v part
-DISC_A=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-7) || echo "ERROR: no trob el disc del SATA Port 6"
-DISC_B=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-8) || echo "ERROR: no trob el disc del SATA Port 7"
-echo "DISC_A=$DISC_A DISC_B=$DISC_B"
-lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$DISC_A" "$DISC_B"
-wipefs --no-act "$DISC_A" "$DISC_B"
+DISK_A=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-7) || echo "ERROR: SATA Port 6 disk not found"
+DISK_B=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-8) || echo "ERROR: SATA Port 7 disk not found"
+echo "DISK_A=$DISK_A DISK_B=$DISK_B"
+lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$DISK_A" "$DISK_B"
+wipefs --no-act "$DISK_A" "$DISK_B"
 ```
 
-Si veus algun dels dos missatges d'error, no continuïs fins que `DISC_A` i `DISC_B` contenguin un nom de la forma `/dev/sdX`. Els discos nous han de ser de 4 GB i no han de tenir particions, i `wipefs --no-act` no ha de mostrar cap signatura.
+Si veus algun dels dos missatges d'error, no continuïs fins que `DISK_A` i `DISK_B` contenguin un nom de la forma `/dev/sdX`. Els discos nous han de ser de 4 GB i no han de tenir particions, i `wipefs --no-act` no ha de mostrar cap signatura.
 
-> Les variables `DISC_A` i `DISC_B` s'usen fins a la creació del RAID 1. Si obres un terminal nou o reinicies, les hauràs de tornar a definir.
+> Les variables `DISK_A` i `DISK_B` s'usen fins a la creació del RAID 1. Si obres un terminal nou o reinicies, les hauràs de tornar a definir.
 
 ## Crear el RAID 1
 
@@ -75,7 +77,7 @@ Igual que amb el RAID 5, usarem els discos sencers, sense particions. Amb l'opci
 
 ```bash
 mdadm --create /dev/md3 --level=1 --raid-devices=2 --metadata=1.2 \
-  --name=backups "$DISC_A" "$DISC_B"
+  --name=backups "$DISK_A" "$DISK_B"
 cat /proc/mdstat
 ```
 
@@ -85,7 +87,7 @@ cat /proc/mdstat
 
 ```bash
 mdadm --detail /dev/md3 | grep Name
-lsblk -o NAME,SIZE,TYPE,LABEL "$DISC_A" "$DISC_B"
+lsblk -o NAME,SIZE,TYPE,LABEL "$DISK_A" "$DISK_B"
 ```
 
 `lsblk` mostra el nom `debian-raid:backups` com a etiqueta (`LABEL`) dels dos discos.
