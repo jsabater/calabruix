@@ -218,6 +218,6 @@ Moltes plaques base permeten configurar un RAID des de la BIOS o la UEFI (Intel 
 
 El RAID per programari està integrat al sistema operatiu: `mdadm` a Linux, *Storage Spaces* a Windows i la *Utilitat de discos* a macOS. És gratuït i molt flexible, i el consum de CPU, que abans era el seu principal inconvenient, és avui pràcticament negligible, llevat del càlcul de paritat amb molta càrrega d'escriptura.
 
-El seu gran avantatge és la **portabilitat**: el format de les metadades de `mdadm` és obert i estàndard, de manera que podem connectar els discos a qualsevol altre ordinador amb Linux i tornar a muntar la matriu amb `mdadm --assemble --scan`. Com a contrapartida, el firmware no entén aquestes matrius i no pot arrencar directament des d'elles. Per això, a l'[esquema de particions]({{< relref "/posts/sysadmin/raid/installation/#esquema-de-particions-del-sistema" >}}) de la nostra instal·lació deixarem la partició EFI fora del RAID.
+El seu gran avantatge és la **portabilitat**: el format de les metadades de `mdadm` és obert i estàndard, de manera que podem connectar els discos a qualsevol altre ordinador amb Linux i tornar a muntar la matriu amb `mdadm --assemble --scan`. Com a contrapartida, el firmware no entén aquestes matrius i no pot arrencar directament des d'elles. Per això, a l'esquema de particions durant [la instal·lació]({{< relref "/posts/sysadmin/raid/installation/" >}}) de la nostra instal·lació deixarem la partició EFI fora del RAID.
 
 Aquest és el tipus de RAID que farem servir a la resta de la sèrie.
