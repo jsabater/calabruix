@@ -6,7 +6,7 @@ description: "Còpies completes, incrementals i diferencials amb GNU tar, restau
 summary: "Còpies completes, incrementals i diferencials amb GNU tar i restauració d'una cadena de còpies"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "tar"]
-series: ["Còpies de seguretat"]
+series: ["Backups"]
 series_order: 3
 weight: 30
 slug: copies-tar

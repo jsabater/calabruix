@@ -6,7 +6,7 @@ description: "Per què un RAID no és una còpia de seguretat, còpia, sincronit
 summary: "Conceptes, tipus de còpia, deduplicació, estratègia 3-2-1, retenció, seguretat i eines de còpia de seguretat"
 categories: ["teaching"]
 tags: ["sysadmin", "backup", "borg", "tar", "postgresql"]
-series: ["Còpies de seguretat"]
+series: ["Backups"]
 series_order: 1
 weight: 10
 slug: introduccio

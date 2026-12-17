@@ -6,7 +6,7 @@ description: "Creació d'un repositori xifrat de BorgBackup, gestió de la contr
 summary: "Repositori xifrat de BorgBackup, bolcats de PostgreSQL i primeres còpies deduplicades"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "borg", "postgresql"]
-series: ["Còpies de seguretat"]
+series: ["Backups"]
 series_order: 4
 weight: 40
 slug: copies-borg

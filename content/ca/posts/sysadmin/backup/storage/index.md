@@ -6,7 +6,7 @@ description: "Connexió en calent de dos discos a VirtualBox, creació d'un RAID
 summary: "Un RAID 1 dedicat a les còpies, amb un ext4 adaptat a un repositori de Borg, i instal·lació de BorgBackup"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "raid", "mdadm", "ext4", "borg", "virtualbox"]
-series: ["Còpies de seguretat"]
+series: ["Backups"]
 series_order: 2
 weight: 20
 slug: raid-1-copies

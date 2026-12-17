@@ -6,7 +6,7 @@ description: "Simulació d'un desastre que el RAID no pot evitar, restauració d
 summary: "Restauració d'una base de dades i d'un fitxer des de Borg, prova de restauració completa i política de retenció"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "borg", "postgresql"]
-series: ["Còpies de seguretat"]
+series: ["Backups"]
 series_order: 5
 weight: 50
 slug: restauracio
