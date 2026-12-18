@@ -100,7 +100,7 @@ Arrenca la màquina virtual, selecciona **Graphical install** al menú de [*](GR
 5. **Configure the network:** L'instal·lador intenta configurar la xarxa automàticament per [*](DHCP) i, com que la xarxa NAT de VirtualBox en té, ho aconsegueix sense demanar-nos res. Nosaltres, però, volem una adreça IP estàtica, com és habitual en un servidor. Quan l'instal·lador et demani el *Hostname*, prem `Go Back` i, al menú que apareix, selecciona `Configure network manually`. Aleshores, introdueix:
    * IP address: `10.0.2.15/24`.
    * Gateway: `10.0.2.2`.
-   * Nameservers: `10.0.2.3`.
+   * Name server addresses: `10.0.2.3`.
    * Hostname: `debian-raid`.
    * Domain name: *deixa'l en blanc o posa el de l'aula*
 
