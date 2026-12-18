@@ -65,11 +65,15 @@ Notes:
 Si el fitxer `config` del repositori es fa malbé, o si perds la contrasenya, les còpies són irrecuperables. Exporta la clau i guarda-la juntament amb la contrasenya **fora de la màquina virtual**. Per a aquest exercici, guarda-la al gestor de contrasenyes del teu ordinador amfitrió:
 
 ```bash
+# Clau de Borg
 borg key export :: /root/borg-key-local.txt
-cat /root/borg-key-local.txt /root/.config/borg/passphrase
+cat /root/borg-key-local.txt
+
+# Contrasenya que protegeix la clau
+cat /root/.config/borg/passphrase
 ```
 
-> Guardar la clau a `/root` no serveix de res si es perd el servidor: és només un pas intermedi per copiar-la a un lloc segur. Una vegada copiada, la pots esborrar de la màquina virtual.
+> Guardar la clau a `/root` no serveix de res si es perd el servidor: és només un pas intermedi per copiar-la a un lloc segur. Una vegada copiada, l'esborrararem de la màquina virtual.
 
 ## La base de dades
 
