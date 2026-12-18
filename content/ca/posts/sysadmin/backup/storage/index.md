@@ -64,10 +64,12 @@ DISK_A=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-7) || echo "ERROR: S
 DISK_B=$(readlink -e /dev/disk/by-path/pci-0000:00:0d.0-ata-8) || echo "ERROR: SATA Port 7 disk not found"
 echo "DISK_A=$DISK_A DISK_B=$DISK_B"
 lsblk -o NAME,HCTL,SERIAL,SIZE,TYPE,MOUNTPOINTS "$DISK_A" "$DISK_B"
-wipefs --no-act "$DISK_A" "$DISK_B"
+wipefs "$DISK_A" "$DISK_B"
 ```
 
-Si veus algun dels dos missatges d'error, no continuïs fins que `DISK_A` i `DISK_B` contenguin un nom de la forma `/dev/sdX`. Els discos nous han de ser de 4 GB i no han de tenir particions, i `wipefs --no-act` no ha de mostrar cap signatura.
+Si veus algun dels dos missatges d'error, no continuïs fins que `DISK_A` i `DISK_B` contenguin un nom de la forma `/dev/sdX`. Els discos nous han de ser de 4 GB i no han de tenir particions, i `wipefs` no ha de mostrar cap signatura.
+
+> `wipefs` cerca signatures al principi i al final de cada disc, com les marques que deixen les taules de particions, els sistemes de fitxers i les metadades de RAID. Sense l'opció `-a` només les llista i no modifica res. Un disc nou no en té cap. Si en surt alguna, per exemple `linux_raid_member` o `ext4`, `DISK_A` o `DISK_B` apunten a un disc que ja s'usa, o a un disc d'un intent anterior d'aquest exercici. Si continuàssim, `mdadm --create` també ens avisaria i ens demanaria confirmació, però és fàcil respondre que sí sense llegir l'avís. Per això ho comprovam abans.
 
 > Les variables `DISK_A` i `DISK_B` s'usen fins a la creació del RAID 1. Si obres un terminal nou o reinicies, les hauràs de tornar a definir.
 
