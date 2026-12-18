@@ -1,7 +1,7 @@
 ---
 title: "RAID 5 amb XFS per a PostgreSQL"
 date: 2026-12-04
-lastmod: 2026-12-13
+lastmod: 2026-12-18
 description: "Connexió de discos en calent, creació d'un RAID 5 amb mdadm, formateig amb XFS i blocs de 8 KB, muntatge persistent i trasllat del directori de dades de PostgreSQL 17"
 summary: "Creació d'un RAID 5 amb discos connectats en calent, formatat amb XFS, per allotjar les dades de PostgreSQL"
 categories: ["teaching"]
@@ -208,7 +208,15 @@ Usarem la versió 17 de PostgreSQL, inclosa als repositoris de Debian 13 Trixie.
    systemctl daemon-reload
    systemctl restart postgresql
    ```
-   La directiva `RequiresMountsFor=` afegeix automàticament les dependències `Requires=` i `After=` sobre la unitat de muntatge corresponent (`mnt-data.mount`). Verifica-ho amb la comanda `systemctl show postgresql@17-main.service -p RequiresMountsFor -p After`.
+   La directiva `RequiresMountsFor=` afegeix automàticament les dependències `Requires=` i `After=` sobre la unitat de muntatge corresponent (`mnt-data.mount`). Verifica-ho amb la següent comanda:
+   
+   ```bash
+   systemctl show postgresql@17-main.service -p RequiresMountsFor -p After
+   ```
+
+   Fixa't que `RequiresMountsFor` també inclou `/etc/postgresql/17/main` i `/var/lib/postgresql/17/main`. Aquestes rutes venen de la unitat `postgresql@.service` del paquet, que les construeix a partir del nom de la instància (`17-main` es converteix en `17/main`), i no de la configuració de PostgreSQL. La nostra configuració d'extensió no les substitueix, sinó que hi afegeix `/mnt/data`.
+   
+   Que `/var/lib/postgresql/17/main` ja no existeixi no és cap problema, car `RequiresMountsFor=` no munta les rutes. Per a cada ruta, systemd cerca quins dels seus directoris superiors són punts de muntatge i fa que el servei depengui d'aquests muntatges. Per a `/mnt/data`, és `mnt-data.mount`. Per a les altres dues rutes, que són dins el sistema arrel, és la unitat del sistema arrel, `-.mount`, que sempre és muntada.
 
 ## Alineació de sectors i pàgines
 
