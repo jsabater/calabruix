@@ -1,7 +1,7 @@
 ---
 title: "Instal·lació de Debian 13 amb RAID 1"
 date: 2026-12-04
-lastmod: 2026-12-12
+lastmod: 2026-12-18
 description: "Preparació d'una màquina virtual UEFI a VirtualBox i instal·lació de Debian 13 Trixie amb el sistema arrel i la memòria d'intercanvi protegits en RAID 1"
 summary: "Instal·lació de Debian 13 Trixie en mode UEFI amb el sistema arrel i la memòria d'intercanvi en RAID 1"
 categories: ["teaching"]
