@@ -1,7 +1,7 @@
 ---
 title: "Configuració post-instal·lació del servidor"
 date: 2026-12-04
-lastmod: 2026-12-08
+lastmod: 2026-12-18
 description: "Configuració de Debian 13 Trixie després de la instal·lació: accés per SSH, xarxa, arrencada UEFI, estat del RAID 1, zona horària, repositoris, VirtualBox Guest Additions i còpia de la partició EFI"
 summary: "Accés per SSH, verificació de l'arrencada UEFI i del RAID 1, eines d'administració i còpia de la partició EFI"
 categories: ["teaching"]
@@ -26,20 +26,43 @@ ssh -p 2222 usuari@127.0.0.1
 
 Canvia't a l'usuari `root` al terminal amb `sudo su -` i segueix els passos dels apartats següents.
 
+> Si no et pots connectar, és possible que t'equivocassis en introduir les dades de xarxa a l'instal·lador. A l'apartat següent veuràs com corregir-les des de la finestra de la màquina virtual.
+
 ## Configuració de xarxa
 
-Per defecte, l'adaptador NAT de VirtualBox crea una xarxa virtual privada amb el rang `10.0.2.0/24` per a cada adaptador NAT, assignant internament la porta d'enllaç a `10.0.2.2` i el servidor [*](DNS) intern de VirtualBox a `10.0.2.3`, i el servidor DHCP dona a la màquina l'adreça `10.0.2.15`. El fitxer `/etc/network/interfaces` quedarà configurat de forma semblant a aquesta:
+Per defecte, l'adaptador NAT de VirtualBox crea una xarxa virtual privada amb el rang `10.0.2.0/24` per a cada adaptador NAT, assignant internament la porta d'enllaç a `10.0.2.2` i el servidor [*](DNS) intern de VirtualBox a `10.0.2.3`, i el servidor DHCP dona a la màquina l'adreça `10.0.2.15`.
+
+Revisa la configuració que l'instal·lador ha escrit al fitxer `/etc/network/interfaces`:
 
 ```bash
+cat /etc/network/interfaces
+```
+
+Ha de ser semblant a aquesta:
+
+```bash
+source /etc/network/interfaces.d/*
+
+# The loopback network interface
 auto lo
 iface lo inet loopback
 
+# The primary network interface
 allow-hotplug enp0s3
 iface enp0s3 inet static
     address 10.0.2.15/24
     gateway 10.0.2.2
     dns-nameservers 10.0.2.3
 ```
+
+On:
+
+* `source /etc/network/interfaces.d/*`: llegeix també els fitxers d'aquest directori, que de moment és buit.
+* `auto lo` i `iface lo inet loopback`: la interfície de bucle local (*loopback*), amb l'adreça `127.0.0.1`.
+* `allow-hotplug enp0s3`: activa la interfície quan el nucli detecta la targeta de xarxa. Amb `auto`, s'activaria en arrencar el sistema. Per a una targeta fixa com aquesta, el resultat és el mateix.
+* `iface enp0s3 inet static`: la configuració estàtica de la interfície, amb l'adreça, la porta d'enllaç i el servidor de noms que vàrem introduir a l'instal·lador.
+
+> Si et vares equivocar en introduir les dades de xarxa a l'instal·lador, és possible que no et puguis connectar per SSH o que la màquina no tengui connexió a Internet. Obre una sessió a la finestra de la màquina virtual, passa a `root` amb `sudo su -`, corregeix el fitxer amb `nano /etc/network/interfaces` i aplica els canvis amb `systemctl restart networking`. Comprova el resultat amb `ip -brief address show enp0s3` i `ip route`.
 
 I el fitxer `/etc/resolv.conf` quedarà configurat de forma parescuda a aquesta:
 
