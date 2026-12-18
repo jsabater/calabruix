@@ -63,7 +63,7 @@ Abans d'arrencar la instal·lació, configura aquests paràmetres a la màquina 
      * `Protocol`: TCP
      * `Host IP`: `127.0.0.1`
      * `Host port`: 2222
-     * `Guest IP`: *(deixa-la buida)*
+     * `Guest IP`: *deixa-la buida*
      * `Guest port`: 22
 
 Guarda els canvis prement el botó `OK`.
@@ -102,7 +102,9 @@ Arrenca la màquina virtual, selecciona **Graphical install** al menú de [*](GR
    * Gateway: `10.0.2.2`.
    * Nameservers: `10.0.2.3`.
    * Hostname: `debian-raid`.
-   * Domain name: deixa'l en blanc o posa el de l'aula.
+   * Domain name: *deixa'l en blanc o posa el de l'aula*
+
+   L'adreça `10.0.2.15` és la mateixa que el servidor DHCP de VirtualBox dona a la màquina. Així, la regla de redirecció de ports que hem creat abans, amb el camp `Guest IP` buit, continuarà funcionant. Si en posàssim una altra, l'hauríem d'indicar en aquell camp.
 6. **Set up users and passwords:** No defineixis la contrasenya de `root` i crea el teu usuari estàndard, que serà afegit al grup `sudo` automàticament.
 7. **Configure the clock:** Selecciona **Madrid**. L'ajustarem a UTC un pic iniciat el sistema.
 
