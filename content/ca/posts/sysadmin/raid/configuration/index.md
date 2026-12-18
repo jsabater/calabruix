@@ -28,7 +28,7 @@ Canvia't a l'usuari `root` al terminal amb `sudo su -` i segueix els passos dels
 
 ## Configuració de xarxa
 
-Per defecte, l'adaptador NAT de VirtualBox crea una xarxa virtual privada amb el rang `10.0.2.0/24` per a cada adaptador NAT, assignant internament la porta d'enllaç a `10.0.2.2` i el servidor [*](DNS) intern de VirtualBox a `10.0.2.3`. El fitxer `/etc/network/interfaces` quedarà configurat de forma semblant a aquesta:
+Per defecte, l'adaptador NAT de VirtualBox crea una xarxa virtual privada amb el rang `10.0.2.0/24` per a cada adaptador NAT, assignant internament la porta d'enllaç a `10.0.2.2` i el servidor [*](DNS) intern de VirtualBox a `10.0.2.3`, i el servidor DHCP dona a la màquina l'adreça `10.0.2.15`. El fitxer `/etc/network/interfaces` quedarà configurat de forma semblant a aquesta:
 
 ```bash
 auto lo
