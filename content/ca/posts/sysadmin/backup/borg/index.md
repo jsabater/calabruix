@@ -1,7 +1,7 @@
 ---
 title: "Còpies deduplicades amb Borg"
 date: 2026-12-08
-lastmod: 2026-12-08
+lastmod: 2026-12-18
 description: "Creació d'un repositori xifrat de BorgBackup, gestió de la contrasenya i de la clau, bolcats lògics de PostgreSQL, primeres còpies deduplicades i comprovació de per què un bolcat comprimit no es pot deduplicar"
 summary: "Repositori xifrat de BorgBackup, bolcats de PostgreSQL i primeres còpies deduplicades"
 categories: ["teaching"]
@@ -215,8 +215,8 @@ Fixa't en la taula final de `--stats`:
 
 ```text
                   Original size      Compressed size    Deduplicated size
-This archive:          ...                  ...                  ...
-All archives:          ...                  ...                  ...
+This archive:         162.92 MB             38.29 MB             38.29 MB
+All archives:         162.92 MB             38.29 MB             38.35 MB
 ```
 
 On:
@@ -277,8 +277,18 @@ borg create --stats --compression zstd,3 \
 
 Compara el valor de `Deduplicated size` amb el de la primera còpia. Tot i que el segon arxiu és complet, només ha afegit al repositori uns pocs MB:
 
+```
+                  Original size      Compressed size    Deduplicated size
+This archive:         162.92 MB             38.29 MB              3.36 MB
+All archives:         325.83 MB             76.59 MB             41.73 MB
+```
+
+Els 3,36 MB deduplicats inclouen:
+
 * Els trossos d'`employees.dump` que contenen algun canvi. `pg_dump` copia les files de cada taula en l'ordre en què són al disc, i la transacció ha canviat dos punts de les dades de `salary`:
+
   * **El principi:** PostgreSQL no modifica les files al seu lloc. L'`UPDATE` escriu una versió nova de cada fila i marca l'antiga com a fila morta, que `pg_dump` ja no copia. Així, les nou files modificades, que són dels primers empleats, desapareixen del principi de les dades de `salary`.
+
   * **El final:** Una taula acabada de restaurar no té espai lliure entre les files, i per això PostgreSQL escriu al final de la taula les versions noves de l'`UPDATE`, i també les nou files de l'`INSERT`. Al bolcat, totes divuit apareixen al final de les dades de `salary`.
 
   A més, canvia el principi del fitxer, on `pg_dump` hi escriu la data del bolcat. En total, són només uns pocs trossos.
