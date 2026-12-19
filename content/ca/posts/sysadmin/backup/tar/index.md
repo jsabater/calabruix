@@ -9,7 +9,7 @@ tags: ["sysadmin", "debian", "backup", "tar"]
 series: ["Backups"]
 series_order: 3
 weight: 30
-slug: copies-tar
+slug: tar
 ---
 
 Abans de passar a una eina moderna com Borg, en aquest article farem còpies completes, incrementals i diferencials amb `tar`, l'arxivador present a qualsevol sistema Unix. Així veurem com funciona una cadena de còpies, que vàrem descriure a l'[article introductori d'aquesta sèrie]({{< relref "/posts/sysadmin/backup/introduction/" >}}), i què passa quan se'n perd una.

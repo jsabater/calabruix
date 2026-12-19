@@ -9,7 +9,7 @@ tags: ["sysadmin", "debian", "backup", "borg", "postgresql"]
 series: ["Backups"]
 series_order: 4
 weight: 40
-slug: copies-borg
+slug: borg
 ---
 
 En aquest article farem còpies de seguretat amb [BorgBackup](https://www.borgbackup.org/) (Borg), que trosseja les dades i desa cada tros una sola vegada, tal com vàrem veure a l'[article introductori d'aquesta sèrie]({{< relref "/posts/sysadmin/backup/introduction/" >}}). Crearem un repositori xifrat al RAID 1 de còpies, hi desarem el bolcat d'una base de dades de PostgreSQL, la configuració del sistema i els documents de `/srv`, i comprovarem quant ocupa cada còpia.

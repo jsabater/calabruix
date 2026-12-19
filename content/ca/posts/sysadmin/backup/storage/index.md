@@ -9,7 +9,7 @@ tags: ["sysadmin", "debian", "backup", "raid", "mdadm", "ext4", "borg", "virtual
 series: ["Backups"]
 series_order: 2
 weight: 20
-slug: raid-1-copies
+slug: raid-copies
 ---
 
 En aquest article posarem en pràctica els conceptes de còpies de seguretat apresos a l'[article anterior]({{< relref "/posts/sysadmin/backup/introduction/" >}}) fent ús del servidor `debian-raid` de la sèrie [RAID amb Debian]({{< relref "/posts/sysadmin/raid/" >}}).
