@@ -1,7 +1,7 @@
 ---
 title: "Instal·lació de Debian 13 amb RAID 1"
 date: 2026-12-04
-lastmod: 2026-12-18
+lastmod: 2026-12-20
 description: "Preparació d'una màquina virtual UEFI a VirtualBox i instal·lació de Debian 13 Trixie amb el sistema arrel i la memòria d'intercanvi protegits en RAID 1"
 summary: "Instal·lació de Debian 13 Trixie en mode UEFI amb el sistema arrel i la memòria d'intercanvi en RAID 1"
 categories: ["teaching"]
@@ -56,7 +56,10 @@ Abans d'arrencar la instal·lació, configura aquests paràmetres a la màquina 
 
 5. **Audio:** Desactiva l'àudio desmarcant la casella `Enable Audio` de la secció `Settings > Audio`, car no l'hem de menester per res.
 
-6. **Port forwarding:** Afegirem una regla de redirecció de ports per a poder connectar-nos a la màquina virtual des del nostre portàtil a través de SSH.
+6. **Controlador USB:** Usarem el controlador USB 3.0, que també accepta dispositius USB 2.0 i 1.1, perquè a la sèrie de [còpies de seguretat]({{< relref "/posts/sysadmin/backup/" >}}) hi connectarem un pendrive. VirtualBox activa per defecte el controlador USB 2.0, però no pot connectar-hi un pendrive USB 3.0 endollat a un port USB 3.0 de l'amfitrió.
+   * Ves a `Settings > USB`, comprova que la casella `Enable USB Controller` està marcada i selecciona l'opció `USB 3.0 (xHCI) Controller`.
+
+7. **Port forwarding:** Afegirem una regla de redirecció de ports per a poder connectar-nos a la màquina virtual des del nostre portàtil a través de SSH.
    * Ves a `Settings > Network > Adapter 1` i assegura't que `Attached to` tengui el valor `NAT` (Network Address Translation).
    * Prem el botó `Port forwarding` i, a la pantalla que s'obri, afegeix una nova regla amb els següents valors:
      * `Name`: SSH
