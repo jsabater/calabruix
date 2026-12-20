@@ -221,8 +221,10 @@ Without this step, Starship's prompt will still work, but you will see empty box
 [Starship](https://starship.rs/) is a minimal, extremely fast prompt that works identically across Bash, Zsh, Fish, and other shells. You get a prompt that adapts to context automatically, showing the current Git branch and status, detected language runtimes and their versions, and more, only when relevant. For example, here is what it looks like inside a Python repository with a virtual environment active:
 
 ```zsh
-Projects/myrepo is 󰏗 v0.3.1 via  v3.14.11 (myrepo)
+myrepo on ⎇ main [!?⇡] is 📦︎ v0.7.0 via ✚ v3.14.11 (myrepo)
 ```
+
+> Icons displayed above are Unicode examples, not glyphs.
 
 Installing it is a single script, same as Oh My Zsh:
 
