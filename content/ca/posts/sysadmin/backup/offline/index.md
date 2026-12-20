@@ -3,7 +3,7 @@ title: "Còpia fora de línia en un pendrive"
 date: 2026-12-19
 lastmod: 2026-12-20
 description: "Una quarta còpia, fora de línia, en un pendrive connectat a una màquina virtual de VirtualBox: connexió del dispositiu USB, preparació del pendrive, un repositori de Borg independent, retenció setmanal, desconnexió segura i com es fa en un entorn de producció"
-summary: "Una còpia fora de línia en un pendrive que només es connecta al servidor mentre es fa la còpia"
+summary: "Còpia addicional a un pendrive que només es connecta al servidor mentre es fa la còpia"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "borg", "usb", "virtualbox"]
 series: ["Backups"]

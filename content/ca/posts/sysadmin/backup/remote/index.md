@@ -3,7 +3,7 @@ title: "Còpia remota en mode append-only"
 date: 2026-12-08
 lastmod: 2026-12-19
 description: "Un segon servidor de còpies en una xarxa interna de VirtualBox, una clau SSH restringida a borg serve en mode append-only, la tercera còpia de l'estratègia 3-2-1 i i la recuperació d'un arxiu esborrat des d'un client compromès"
-summary: "Tercera còpia en un segon servidor per SSH, amb una clau restringida en mode append-only"
+summary: "Còpia de dades en un segon servidor per SSH, amb una clau restringida en mode append-only"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "borg", "ssh", "virtualbox"]
 series: ["Backups"]

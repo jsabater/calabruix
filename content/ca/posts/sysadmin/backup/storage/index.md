@@ -3,7 +3,7 @@ title: "Un RAID 1 per a les còpies"
 date: 2026-12-08
 lastmod: 2026-12-08
 description: "Connexió en calent de dos discos a VirtualBox, creació d'un RAID 1 dedicat a les còpies de seguretat, un sistema de fitxers ext4 adaptat a un repositori de Borg, muntatge persistent i instal·lació de BorgBackup a Debian 13 Trixie"
-summary: "Un RAID 1 dedicat a les còpies, amb un ext4 adaptat a un repositori de Borg, i instal·lació de BorgBackup"
+summary: "RAID 1 dedicat a les còpies, amb un ext4 adaptat a un repositori de Borg, i instal·lació de BorgBackup"
 categories: ["teaching"]
 tags: ["sysadmin", "debian", "backup", "raid", "mdadm", "ext4", "borg", "virtualbox"]
 series: ["Backups"]
