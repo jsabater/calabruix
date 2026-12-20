@@ -1,7 +1,7 @@
 ---
 title: "Còpies de seguretat amb Debian"
 date: 2026-12-08
-lastmod: 2026-12-19
+lastmod: 2026-12-20
 description: "Estratègia, tipus de còpia, restauració i automatització de còpies de seguretat amb tar i BorgBackup a Debian 13 Trixie"
 summary: "Estratègia, tipus de còpia, restauració i automatització de còpies de seguretat amb tar i BorgBackup a Debian 13 Trixie"
 categories: ["teaching"]
@@ -14,7 +14,9 @@ Aquesta sèrie d'articles introdueix les còpies de seguretat (*backups*) a Linu
 
 La part pràctica continua on acaba la sèrie [RAID amb Debian]({{< relref "/posts/sysadmin/raid/" >}}): parteix de la mateixa màquina virtual de VirtualBox, amb el sistema en RAID 1, i PostgreSQL 17 damunt un RAID 5. Els articles pràctics s'han de seguir en ordre, car cadascun parteix de l'estat en què ha quedat el servidor a l'anterior.
 
-> Necessitaràs un pendrive el contingut del qual es pugui esborrar. A més, si l'amfitrió és Linux, el teu usuari ha de pertànyer al grup `vboxusers`. Comprova-ho ara, al terminal de l'amfitrió, amb `id -nG`. Si `vboxusers` no hi surt, afegeix-t'hi amb `sudo usermod -aG vboxusers "$USER"` i torna a iniciar la sessió.
+Necessitaràs un pendrive el contingut del qual es pugui esborrar. A més, si l'amfitrió és Linux, el teu usuari ha de pertànyer al grup `vboxusers`. Ho pots comprovar al terminal de l'amfitrió amb `id -nG`. Si `vboxusers` no hi surt, afegeix-t'hi amb `sudo usermod -aG vboxusers "$USER"` i torna a iniciar la sessió.
+
+La màquina virtual `debian-raid` també ha de tenir el controlador USB 3.0 (xHCI), com vàrem indicar a l'[article d'instal·lació]({{< relref "/posts/sysadmin/raid/installation" >}}).
 
 ## Continguts de la sèrie
 
