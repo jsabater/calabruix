@@ -1,7 +1,7 @@
 ---
 title: "Configuring Zsh on a new laptop for DevOps"
 date: 2026-07-07
-lastmod: 2026-12-14
+lastmod: 2026-12-20
 description: "A reproducible walkthrough of setting up Zsh with Oh My Zsh, fzf, deja, Starship, and zsh-patina on a fresh Linux installation."
 summary: "How to configure the Z shell with Oh My Zsh, fzf, deja, Starship, and zsh-patina on Linux."
 categories: ["infrastructure"]
@@ -221,7 +221,7 @@ Without this step, Starship's prompt will still work, but you will see empty box
 [Starship](https://starship.rs/) is a minimal, extremely fast prompt that works identically across Bash, Zsh, Fish, and other shells. You get a prompt that adapts to context automatically, showing the current Git branch and status, detected language runtimes and their versions, and more, only when relevant. For example, here is what it looks like inside a Python repository with a virtual environment active:
 
 ```zsh
-Projects/myrepo is 󰏗 v0.3.1 via  v3.14.8 (myrepo)
+Projects/myrepo is 󰏗 v0.3.1 via  v3.14.11 (myrepo)
 ```
 
 Installing it is a single script, same as Oh My Zsh:
@@ -249,6 +249,12 @@ Then, enable it in Zsh:
 
 ```zsh
 echo 'source <(starship init zsh)' >> ~/.zshrc
+```
+
+When a new version is released, just run the installer command again:
+
+```zsh
+curl -sS https://starship.rs/install.sh | sh -s -- -y -b ~/.local/bin
 ```
 
 ### zsh-patina
