@@ -24,7 +24,7 @@ docker compose up --detach
 
 Docker Compose ha passat per una evolució significativa. La primera versió (v1) era una eina independent escrita en Python que s'instal·lava per separat i s'executava amb la comanda `docker-compose` (amb guió). L'any 2020, Docker va començar a reescriure Compose en Go com a plugin integrat del Docker CLI, donant lloc a la versió 2.
 
-Avui dia, Docker Compose v2 és la versió recomanada i ve inclosa amb les instal·lacions modernes de Docker Engine, inclosa la que s'instal·la si seguim les instruccions d'instal·lació oficials de Docker per a Debian o Ubuntu. La comanda ara és `docker compose` (sense guió, com a subcomanda de `docker`).
+Avui dia, la versió vigent és Docker Compose v5, publicada el desembre de 2025, que dona continuïtat a la versió 2. Docker es va botar les versions 3 i 4 per evitar confusions amb les antigues versions `2.x` i `3.x` del format del fitxer. Compose ve inclòs amb les instal·lacions modernes de Docker Engine, inclosa la que s'instal·la si seguim les instruccions d'instal·lació oficials de Docker per a Debian o Ubuntu. La comanda ara és `docker compose` (sense guió, com a subcomanda de `docker`).
 
 Si escau, segueix les instruccions de [l'article d'instal·lació de la sèrie Docker Engine]({{<relref "/posts/docker/engine/installation/">}}) per a veure com instal·lar Docker.
 
@@ -97,14 +97,14 @@ Hi ha dues maneres de definir d'on prové la imatge d'un servei:
 services:
   # Opció 1: Usar una imatge existent
   redis:
-    image: valkey/valkey:9.0-alpine
+    image: valkey/valkey:9.2-alpine
 
   # Opció 2: Construir des d'un Dockerfile
   webapp:
     build:
       context: ./docker/webapp
       dockerfile: Dockerfile
-    image: la-meva-webapp:latest
+    image: la-meva-webapp:1.0
 ```
 
 Quan usam `image` sol, Compose descarregarà la imatge del registre (Docker Hub per defecte). Quan usam `build`, Compose construirà la imatge a partir del Dockerfile especificat. Podem combinar `build` i `image` per assignar un nom personalitzat a la imatge construïda.
@@ -136,7 +136,7 @@ mkdir --parents ~/Projects/uptime-kuma
 cd ~/Projects/uptime-kuma
 ```
 
-I cream ara el fitxer `compose.yaml` dins el directori del projecte amb el contingut seguent:
+I cream ara el fitxer `compose.yaml` dins el directori del projecte amb el contingut següent:
 
 ```yaml
 services:
@@ -239,6 +239,14 @@ Per reprendre serveis pausats usarem la següent comanda:
 docker compose unpause
 ```
 
+La següent taula resumeix què es conserva segons la comanda que usam per aturar els serveis:
+
+| Comanda                         | Contenidors | Xarxes       | Volums       |
+|---------------------------------|-------------|--------------|--------------|
+| `docker compose stop`           | S'aturen    | Es conserven | Es conserven |
+| `docker compose down`           | S'eliminen  | S'eliminen   | Es conserven |
+| `docker compose down --volumes` | S'eliminen  | S'eliminen   | S'eliminen   |
+
 ### Monitorització
 
 Per llistar els serveis i el seu estat usarem la següent comanda:
@@ -321,15 +329,34 @@ I també podem especificar un projecte diferent:
 docker compose -p el-meu-projecte up --detach
 ```
 
-El nom del projecte serà usat per Docker Compose per asignar noms als recursos.
+El nom del projecte serà usat per Docker Compose per assignar noms als recursos.
+
+### Validació
+
+Abans d'arrencar els serveis, podem comprovar que el fitxer és correcte amb la següent comanda:
+
+```bash
+docker compose config
+```
+
+Si hi ha un error de sintaxi, ens indicarà la línia. Si no n'hi ha cap, mostrarà la configuració resultant, amb els valors de les variables d'entorn ja substituïts. És una bona eina per detectar variables sense valor, però cal anar alerta de no compartir-ne la sortida, car inclou les contrasenyes.
 
 ## Convencions de noms
 
-Docker Compose genera automàticament noms per als recursos que crea seguint un esquema predictible basat en el nom del projecte. Per defecte, el nom del projecte és el nom del directori que conté el fitxer `compose.yaml`.
+Docker Compose genera automàticament noms per als recursos que crea seguint un esquema predictible basat en el nom del projecte. Per defecte, el nom del projecte és el nom del directori que conté el fitxer `compose.yaml`. Si volem que no depengui del directori, el podem fixar amb la clau `name` de primer nivell:
+
+```yaml
+name: monitoratge
+
+services:
+  # ...
+```
+
+L'opció `-p` i la variable d'entorn `COMPOSE_PROJECT_NAME` tenen prioritat sobre aquesta clau.
 
 Els contenidors segueixen el patró `<projecte>-<servei>-<índex>`:
 
-- `<projecte>`: Nom del projecte (directori o valor de `-p`).
+- `<projecte>`: Nom del projecte (directori, clau `name` o valor de `-p`).
 - `<servei>`: Nom del servei definit al YAML.
 - `<índex>`: Número seqüencial començant per 1.
 
@@ -341,6 +368,8 @@ services:
     container_name: uptime-kuma
     # ...
 ```
+
+> Com que els noms de contenidor són únics, un servei amb `container_name` no es pot escalar, i.e., no en podem executar més d'una instància. Tampoc podem arrencar dues vegades el mateix projecte amb noms de projecte diferents.
 
 Quant a les xarxes, Compose crea automàticament una xarxa per defecte per a cada projecte amb el nom `<projecte>_default`. Tots els serveis es connecten a aquesta xarxa i poden comunicar-se entre ells usant el nom del servei com a hostname. Podem llistar les xarxes existents amb la següent ordre:
 
@@ -407,16 +436,17 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 **Grafana standalone**
 
-En aquest execucici es proposa desplegar [Grafana](https://hub.docker.com/r/grafana/grafana) amb Docker Compose i accedir a la interfície web.
+En aquest exercici es proposa desplegar [Grafana](https://hub.docker.com/r/grafana/grafana) amb Docker Compose i accedir a la interfície web.
 
 1. Creeu un directori anomenat `grafana-standalone`.
 2. Dins, creau un fitxer `compose.yaml` que defineixi un servei `grafana` amb:
-   - Imatge `grafana/grafana:12.4`.
+   - Imatge `grafana/grafana:13.4`.
    - Port 3000 mapejat al port 3000 de l'amfitrió.
    - Un volum amb nom per persistir les dades de `/var/lib/grafana`.
-3. Arrencau el servei i accediu a `http://localhost:3000`/.
+3. Arrencau el servei i accediu a `http://localhost:3000/`.
 4. Les [credencials per defecte](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/) són `admin` / `admin`. Opcionalment, usa les variables `GF_SECURITY_ADMIN_USER` and `GF_SECURITY_ADMIN_PASSWORD` per personalitzar-les.
 5. Comprovau que podeu iniciar sessió i que Grafana us demana canviar la contrasenya.
+6. En acabar, eliminau tots els recursos amb `docker compose down --volumes`.
 
 > Consulta la [plana oficial de Grafana al seu web](https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/) per obtenir més informació.
 
@@ -427,7 +457,7 @@ Exemple de fitxer `compose.yaml`:
 ```yaml
 services:
   grafana:
-    image: grafana/grafana:12.4
+    image: grafana/grafana:13.4
     container_name: grafana
     ports:
       - "3000:3000"
@@ -467,8 +497,8 @@ En aquest exercici es proposa desplegar Prometheus i Grafana junts, configurant 
 
 1. Crea un directori anomenat `prometheus-grafana` al teu directori de projectes, e.g., `~/Projects/prometheus-grafana`.
 2. Crea un fitxer `compose.yaml` amb dos serveis:
-   - `prometheus` amb la imatge `prom/prometheus:v3.11` al port 9090.
-   - `grafana` amb la imatge `grafana/grafana:12.4` al port 3000.
+   - `prometheus` amb la imatge `prom/prometheus:v3.17.0` al port 9090.
+   - `grafana` amb la imatge `grafana/grafana:13.4` al port 3000.
 3. Arrenca els serveis i comprova que pots accedir a ambdues interfícies.
 4. A Grafana, afegeix Prometheus com a `Data Source`:
    - Ves a `Connections >  Data Sources > Add data source`.
@@ -476,6 +506,7 @@ En aquest exercici es proposa desplegar Prometheus i Grafana junts, configurant 
    - A la URL, posa `http://prometheus:9090`.
    - Clica `Save & Test` per verificar la connexió.
 5. Comprovau que la connexió és correcta.
+6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Els serveis dins el mateix projecte Compose es poden comunicar usant el nom del servei com a hostname. Per tant, des de Grafana, Prometheus és accessible a `http://prometheus:9090`.
 
@@ -486,7 +517,7 @@ Exemple de fitxer `compose.yaml`:
 ```yaml
 services:
   prometheus:
-    image: prom/prometheus:v3.11
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     ports:
       - "9090:9090"
@@ -495,7 +526,7 @@ services:
     restart: unless-stopped
 
   grafana:
-    image: grafana/grafana:12.4
+    image: grafana/grafana:13.4
     container_name: grafana
     ports:
       - "3000:3000"

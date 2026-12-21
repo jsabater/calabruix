@@ -147,13 +147,26 @@ La comanda `ping` de Redis retorna `PONG` si el servidor està operatiu. Valkey 
 
 ```yaml
 healthcheck:
-  test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+  test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+```
+
+La imatge oficial de MariaDB inclou l'script `healthcheck.sh`, que comprova que el servidor accepta connexions i que el motor InnoDB està inicialitzat, sense haver d'especificar cap contrasenya. La imatge de MySQL no l'inclou, però hi podem usar `mysqladmin ping`:
+
+```yaml
+healthcheck:
+  test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
   interval: 10s
   timeout: 5s
   retries: 5
 ```
 
-**NGINX/Apache/Traefik**
+El doble dòlar (`$$`) evita que Compose interpoli la variable: qui la substitueix és el shell de dins el contenidor.
+
+**Serveis web**
 
 ```yaml
 healthcheck:
@@ -165,7 +178,7 @@ healthcheck:
 
 L'opció `-f` de `curl` fa que retorni un codi d'error si el servidor respon amb un codi HTTP 4xx o 5xx.
 
-Algunes imatges lleugeres basades en Alpine no inclouen `curl`. En aquests casos podem usar `wget`:
+No totes les imatges inclouen `curl`. La de NGINX sí, però moltes de les basades en Alpine només inclouen `wget`. La d'Apache basada en Debian (`httpd:2.4`) no inclou cap de les dues eines. Amb `wget`, el *healthcheck* seria:
 
 ```yaml
 healthcheck:
@@ -181,7 +194,7 @@ Quant a Traefik, aquest exposa un *endpoint* de *healthcheck* dedicat a `/ping`,
 
 ```yaml
 traefik:
-  image: traefik:v3.6
+  image: traefik:v3.8
   command:
     - "--ping=true"
   healthcheck:
@@ -258,7 +271,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -334,7 +347,7 @@ POSTGRES_PASSWORD=canvia_aquesta_contrasenya
 POSTGRES_DB=n8n
 
 # N8N
-N8N_VERSION=2.17.3
+N8N_VERSION=3.6.8
 N8N_ENCRYPTION_KEY=una_clau_secreta_molt_llarga_i_segura
 N8N_HOST=localhost
 N8N_PORT=5678
@@ -398,7 +411,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     volumes:
       - redis-data:/data
     healthcheck:
@@ -450,8 +463,8 @@ Hauries de veure alguna cosa semblant a:
 ```
 NAME          IMAGE                STATUS                   PORTS
 n8n-db-1      postgres:18-alpine   Up 2 minutes (healthy)
-n8n-redis-1   redis:8.6-alpine     Up 2 minutes (healthy)
-n8n-n8n-1     n8nio/n8n:2.17.3     Up 1 minute (healthy)    0.0.0.0:5678->5678/tcp
+n8n-redis-1   redis:8.12-alpine    Up 2 minutes (healthy)
+n8n-n8n-1     n8nio/n8n:3.6.8      Up 1 minute (healthy)    0.0.0.0:5678->5678/tcp
 ```
 
 Obri el navegador a `http://localhost:5678/` per accedir a N8N i completar la configuració inicial.
@@ -550,6 +563,7 @@ Partint del projecte de l'article anterior (Tasks API amb Express i PostgreSQL),
 2. Configura el *healthcheck* per al servei `api` al `compose.yaml`.
 3. Modifica el `depends_on` per usar la condició `service_healthy`.
 4. Verifica que l'API no arrenca fins que PostgreSQL estigui llest.
+5. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Pista: Per verificar la connexió amb PostgreSQL des de Node.js, pots fer una consulta simple com `SELECT 1` o usar el mètode `pool.query()` que ja tens al mòdul `db.js`.
 
@@ -657,7 +671,7 @@ Configura un stack amb tres serveis on el servei principal depengui de dos serve
 2. Un servei `db` amb PostgreSQL.
 3. Un servei `web` amb NGINX que només arrenca quan els dos anteriors estan saludables.
 
-El servei `web` ha de servir una pàgina HTML estàtica que mostri "Servidor operatiu".
+El servei `web` ha de servir una pàgina HTML estàtica que mostri "Servidor operatiu". En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 {{< details summary="Respostes" >}}
 
@@ -700,7 +714,7 @@ Crea el fitxer `compose.yaml`:
 ```yaml
 services:
   web:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     depends_on:
       db:
         condition: service_healthy
@@ -733,7 +747,7 @@ services:
     restart: unless-stopped
 
   cache:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     volumes:
       - redis-data:/data
     healthcheck:

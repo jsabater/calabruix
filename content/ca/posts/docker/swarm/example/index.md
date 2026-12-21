@@ -370,7 +370,7 @@ Per a desenvolupament local, usam el fitxer `docker-compose.yml`. Les diferènci
 services:
   # Traefik: Proxy invers
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     ports:
       - "80:80"
       - "8080:8080"  # Dashboard de Traefik
@@ -396,7 +396,7 @@ services:
 
   # Redis: Sessions, caché i broker de Celery
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
@@ -499,7 +499,7 @@ El Dockerfile construeix una imatge amb tot el necessari: Django, Celery, Gunico
 
 ```yaml
 # docker/app/Dockerfile
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
@@ -606,7 +606,7 @@ Per això restringim aquest servei als nodes gestors. Tots els managers tenen `n
 services:
   # Traefik: Proxy invers
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     ports:
       - "80:80"
       - "443:443"
@@ -657,7 +657,7 @@ El servei `redis` té un constraint `node.labels.cache == true`. Això garanteix
 ```yaml
   # Redis: Sessions, caché i broker de Celery
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
@@ -915,7 +915,7 @@ docker swarm join --token SWMTKN-manager-xxx... aaa.bb.cc.10:2377
 
 > La recomanació és tenir un nombre senar de managers (3, 5, 7) per garantir quòrum. Amb 3 managers en podem perdre 1, amb 5 en podem perdre 2.
 
-Els desavantatges de que els tres nodes siguin gestors són mínims:
+Els desavantatges de tenir els tres nodes com a gestors són mínims:
 
 | Aspecte     | Només managers dedicats                     | Tots managers                   |
 |-------------|---------------------------------------------|---------------------------------|
@@ -1113,7 +1113,7 @@ Tasques:
    * Verifica que s'han creat amb `docker secret ls`.
 
 3. **Construir i pujar la imatge**:
-   * Construeix la imatge de l'aplicació Django. Assegura't de que no hi inclous cap secret.
+   * Construeix la imatge de l'aplicació Django. Assegura't que no hi inclous cap secret.
    * Puja-la al registre d'imatges.
 
 4. **Desplegar l'stack**:

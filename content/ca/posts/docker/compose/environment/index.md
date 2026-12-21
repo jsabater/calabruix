@@ -159,19 +159,32 @@ services:
 
 ## Precedència de variables
 
-Quan una mateixa variable es defineix en múltiples llocs, Docker Compose segueix un ordre de precedència (de major a menor prioritat):
+Una mateixa variable es pot definir en múltiples llocs. Per saber quin valor s'usarà, hem de distingir entre la interpolació dins el `compose.yaml` i les variables que arriben al contenidor.
+
+**Interpolació dins el `compose.yaml`**
+
+Quan Compose substitueix `${VARIABLE}`, cerca el valor en aquest ordre (de major a menor prioritat):
 
 1. Variables d'entorn del sistema operatiu, exportades amb `export` o com a part de la comanda executada.
 2. Fitxer especificat amb `--env-file`.
-3. Fitxer `.env` al directori actual.
-4. Variables definides dins `env_file` al `compose.yaml`.
-5. Variables definides dins `environment` al `compose.yaml`.
+3. Fitxer `.env` al directori del projecte, que només es llegeix si no hem usat `--env-file`.
 
-Aquesta jerarquia permet sobreescriure valors sense modificar els fitxers de configuració. El següent exemple sobreescriu temporalment una variable d'entorn:
+Aquesta jerarquia permet sobreescriure valors sense modificar els fitxers de configuració. El següent exemple sobreescriu temporalment una variable que el `compose.yaml` interpola:
 
 ```bash
 POSTGRES_PASSWORD=noupassword docker compose up --detach
 ```
+
+**Variables dins el contenidor**
+
+Quan la mateixa variable arriba al contenidor per diverses vies, l'ordre és el següent (de major a menor prioritat):
+
+1. Opció `--env` de la comanda `docker compose run`.
+2. Variables definides dins `environment` al `compose.yaml`, amb els valors ja interpolats.
+3. Variables definides dins `env_file` al `compose.yaml`.
+4. Instrucció `ENV` del Dockerfile de la imatge.
+
+Per exemple, si `LOG_LEVEL` apareix tant a `environment` com al fitxer indicat a `env_file`, el contenidor rebrà el valor d'`environment`.
 
 ## Variables predefinides
 
@@ -234,7 +247,7 @@ POSTGRES_PASSWORD=Xk9mP2vL8nQ4wR7j
 POSTGRES_DB=docmost
 ```
 
-Podem usar OpenSSL per a generar secret aleatoris. La següent comanda genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
+Podem usar OpenSSL per a generar secrets aleatoris. La següent comanda genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
 
 ```bash
 openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
@@ -242,7 +255,7 @@ openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
 
 ### Fitxer `.gitignore`
 
-Per evitar que les credencials es pugin al repositori Git en assegurarem de que el nostre fitxer `.gitignore` inclogui les següents línies:
+Per evitar que les credencials es pugin al repositori Git ens assegurarem que el nostre fitxer `.gitignore` inclogui les següents línies:
 
 ```gitignore
 .env
@@ -254,12 +267,11 @@ Per evitar que les credencials es pugin al repositori Git en assegurarem de que 
 ```yaml
 services:
   docmost:
-    image: docmost/docmost:latest
+    image: docmost/docmost:0.98
     container_name: docmost
     depends_on:
       - db
       - redis
-      - garage
     environment:
       APP_URL: ${APP_URL}
       APP_SECRET: ${APP_SECRET}
@@ -283,7 +295,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     container_name: docmost-redis
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     volumes:
@@ -350,7 +362,7 @@ En aquest exercici es proposa desplegar [Metabase](https://www.metabase.com/), u
 1. Crea un directori `metabase` al teu directori de projectes.
 2. Crea un fitxer `.env` amb les variables necessàries per a PostgreSQL.
 3. Crea un fitxer `compose.yaml` amb dos serveis:
-   - `metabase` amb la imatge `metabase/metabase:v0.59.x` al port 3000.
+   - `metabase` amb la imatge `metabase/metabase:v0.66.x` al port 3000.
    - `db` amb la imatge `postgres:18-alpine`.
 4. Configura Metabase per usar PostgreSQL com a base de dades d'aplicació (no la base de dades H2 per defecte). Les variables d'entorn de Metabase són:
    - `MB_DB_TYPE`: Tipus de base de dades (`postgres`).
@@ -360,6 +372,7 @@ En aquest exercici es proposa desplegar [Metabase](https://www.metabase.com/), u
    - `MB_DB_USER`: Usuari de la base de dades.
    - `MB_DB_PASS`: Contrasenya de la base de dades.
 5. Arrenca els serveis i accedeix a `http://localhost:3000` per completar la configuració inicial.
+6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Consulta la [documentació oficial de Metabase](https://www.metabase.com/docs/latest/installation-and-operation/running-metabase-on-docker) per a més informació sobre les variables d'entorn disponibles.
 
@@ -386,7 +399,7 @@ Crea el fitxer `compose.yaml`:
 ```yaml
 services:
   metabase:
-    image: metabase/metabase:v0.59.x
+    image: metabase/metabase:v0.66.x
     container_name: metabase
     depends_on:
       - db
@@ -438,18 +451,20 @@ En aquest exercici es proposa desplegar [Vikunja](https://vikunja.io/), una apli
    - `.env.postgres` amb les variables de PostgreSQL.
    - `.env.vikunja` amb les variables de Vikunja.
 3. Crea un fitxer `compose.yaml` amb dos serveis:
-   - `vikunja` amb la imatge `vikunja/vikunja` al port 3456.
+   - `vikunja` amb la imatge `vikunja/vikunja:2.9` al port 3456.
    - `db` amb la imatge `postgres:18-alpine`.
 4. Usa `env_file` per carregar les variables als contenidors corresponents.
 5. Les variables de Vikunja més importants són:
    - `VIKUNJA_SERVICE_PUBLICURL`: URL pública de l'aplicació.
-   - `VIKUNJA_SERVICE_JWTSECRET`: Secret per als tokens JWT.
+   - `VIKUNJA_SERVICE_SECRET`: Secret per als tokens JWT.
    - `VIKUNJA_DATABASE_TYPE`: Tipus de base de dades (`postgres`).
    - `VIKUNJA_DATABASE_HOST`: Nom del servei de PostgreSQL.
    - `VIKUNJA_DATABASE_USER`: Usuari de la base de dades.
    - `VIKUNJA_DATABASE_PASSWORD`: Contrasenya de la base de dades.
    - `VIKUNJA_DATABASE_DATABASE`: Nom de la base de dades.
-6. Arrenca els serveis i accedeix a `http://localhost:3456` per crear un compte.
+6. Crea el directori `files`, on Vikunja desarà els fitxers adjunts, i assigna'l a l'usuari amb UID 1000, que és el que usa la imatge.
+7. Arrenca els serveis i accedeix a `http://localhost:3456` per crear un compte.
+8. En acabar, elimina tots els recursos amb `docker compose down --volumes`. El directori `files` s'ha d'esborrar a part, perquè és un *bind mount*.
 
 > Consulta la [documentació oficial de Vikunja](https://vikunja.io/docs/config-options/) per a més informació sobre les opcions de configuració.
 
@@ -458,9 +473,12 @@ En aquest exercici es proposa desplegar [Vikunja](https://vikunja.io/), una apli
 Crea el directori de feina:
 
 ```bash
-mkdir --parents ~/Projects/vikunja
+mkdir --parents ~/Projects/vikunja/files
 cd ~/Projects/vikunja
+sudo chown 1000 files
 ```
+
+El contenidor de Vikunja s'executa amb l'usuari amb UID 1000, que ha de poder escriure al directori `files`.
 
 Crea el fitxer `.env.postgres`:
 
@@ -474,7 +492,7 @@ Crea el fitxer `.env.vikunja`:
 
 ```ini
 VIKUNJA_SERVICE_PUBLICURL=http://localhost:3456
-VIKUNJA_SERVICE_JWTSECRET=<very-long-and-secure-secret>
+VIKUNJA_SERVICE_SECRET=<very-long-and-secure-secret>
 VIKUNJA_DATABASE_TYPE=postgres
 VIKUNJA_DATABASE_HOST=db
 VIKUNJA_DATABASE_USER=vikunja
@@ -487,7 +505,7 @@ Crea el fitxer `compose.yaml`:
 ```yaml
 services:
   vikunja:
-    image: vikunja/vikunja
+    image: vikunja/vikunja:2.9
     container_name: vikunja
     depends_on:
       - db
@@ -496,7 +514,7 @@ services:
     ports:
       - "3456:3456"
     volumes:
-      - vikunja-files:/app/vikunja/files
+      - ./files:/app/vikunja/files
     restart: unless-stopped
 
   db:
@@ -509,7 +527,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  vikunja-files:
   postgres-data:
 ```
 

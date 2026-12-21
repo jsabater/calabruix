@@ -26,10 +26,10 @@ La comanda `docker service update` permet modificar qualsevol aspecte d'un serve
 Per actualitzar la imatge a una nova versió usam el paràmetre `--image`:
 
 ```bash
-docker service update --image nginx:1.26 web
+docker service update --image nginx:1.30 web
 ```
 
-Swarm començarà a substituir les tasques antigues (amb `nginx:1.25`) per tasques noves (amb `nginx:1.26`) de forma progressiva.
+Swarm començarà a substituir les tasques antigues (amb `nginx:1.29`) per tasques noves (amb `nginx:1.30`) de forma progressiva.
 
 Per a afegir o modificar una variable d'entorn usarem els paràmetres `--env-add` i `--env-rm`:
 
@@ -89,7 +89,7 @@ Exemple amb paràmetres personalitzats:
 
 ```bash
 docker service update \
-  --image nginx:1.26 \
+  --image nginx:1.30 \
   --update-parallelism 2 \
   --update-delay 10s \
   --update-failure-action rollback \
@@ -114,7 +114,7 @@ L'opció `start-first` és útil quan vols minimitzar el temps sense servei, per
 ```bash
 docker service update \
   --update-order start-first \
-  --image nginx:1.26 \
+  --image nginx:1.30 \
   web
 ```
 
@@ -156,15 +156,15 @@ Un exemple de sortida seria:
 
 ```text
 ID       NAME        IMAGE        NODE    DESIRED STATE   CURRENT STATE
-abc123   web.1       nginx:1.26   node1   Running         Running 30 seconds ago
-def456   web.2       nginx:1.26   node2   Running         Running 45 seconds ago
-ghi789   web.3       nginx:1.26   node3   Running         Running 5 seconds ago
-jkl012    \_ web.3   nginx:1.25   node3   Shutdown        Shutdown 20 seconds ago
+abc123   web.1       nginx:1.30   node1   Running         Running 30 seconds ago
+def456   web.2       nginx:1.30   node2   Running         Running 45 seconds ago
+ghi789   web.3       nginx:1.30   node3   Running         Running 5 seconds ago
+jkl012    \_ web.3   nginx:1.29   node3   Shutdown        Shutdown 20 seconds ago
 ```
 
 La sortida mostra:
 
-* Les tasques actuals amb la nova imatge (`nginx:1.26`).
+* Les tasques actuals amb la nova imatge (`nginx:1.30`).
 * Les tasques antigues en estat `Shutdown`.
 * La tasca `web.3` encara s'està actualitzant, per tant mostra l'antiga (ID `jkl012`) i la nova (ID `ghi789`).
 
@@ -328,17 +328,17 @@ Requisits:
 Tasques:
 
 1. **Crear un servei inicial**:
-   * Crea un servei anomenat `webapp` amb la imatge `nginx:1.24` i 4 rèpliques.
+   * Crea un servei anomenat `webapp` amb la imatge `nginx:1.28` i 4 rèpliques.
    * Publica el port 80.
    * Verifica que totes les rèpliques s'estan executant correctament.
 
 2. **Actualització bàsica**:
-   * Actualitza el servei a la imatge `nginx:1.25`.
+   * Actualitza el servei a la imatge `nginx:1.29`.
    * Observa el progrés amb `docker service ps webapp`.
    * Verifica que totes les tasques usen la nova imatge.
 
 3. **Rolling update controlat**:
-   * Actualitza a `nginx:1.26` amb els següents paràmetres:
+   * Actualitza a `nginx:1.30` amb els següents paràmetres:
      * 2 tasques simultànies.
      * 15 segons d'espera entre lots.
    * Monitoritza el progrés en temps real.
@@ -346,7 +346,7 @@ Tasques:
 
 4. **Rollback manual**:
    * Executa un rollback del servei.
-   * Verifica que les tasques tornen a la versió anterior (`nginx:1.25`).
+   * Verifica que les tasques tornen a la versió anterior (`nginx:1.29`).
    * Comprova l'estat del rollback amb `docker service inspect --pretty webapp`.
 
 5. **Simular una fallada**:

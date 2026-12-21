@@ -123,7 +123,7 @@ La diferència fonamental amb un contenidor individual és que el servei és una
 
 ```bash
 # Amb Docker tradicional
-docker run -d -p 80:80 nginx
+docker run -d -p 80:80 nginx:1.30
 
 # Amb Docker Swarm
 docker service create --replicas 3 -p 80:80 nginx
@@ -147,10 +147,9 @@ Una **pila**, o **stack**, és un conjunt de serveis relacionats que es desplegu
 
 ```yaml
 # stack.yml
-version: "3.8"
 services:
   web:
-    image: nginx
+    image: nginx:1.30
     deploy:
       replicas: 3
   api:

@@ -143,7 +143,7 @@ Finalment, és possible que necessitem accedir dins d'un contenidor en execució
   docker exec $(docker ps -q -f name=myapp_web) env
   ```
 
-> Les eines de les que disposarem dins d'un contenidor en execució depenen de la imatge que haguem usat. Imatges més lleugeres, com les basades en Alpine Linux, no inclouen moltes de les eines d'usuari habituals, com `find` o `grep`, mentres que les basades en Debian Linux sí.
+> Les eines de les que disposarem dins d'un contenidor en execució depenen de la imatge que haguem usat. Imatges més lleugeres, com les basades en Alpine Linux, no inclouen moltes de les eines d'usuari habituals, com `find` o `grep`, mentre que les basades en Debian Linux sí.
 
 ## Estats possibles
 
@@ -401,7 +401,7 @@ services:
 Aquesta configuració requereix que el plugin de Loki estigui instal·lat als nodes:
 
 ```bash
-docker plugin install grafana/loki-docker-driver:latest \
+docker plugin install grafana/loki-docker-driver:3.7.11-amd64 \
 --alias loki --grant-all-permissions
 ```
 
@@ -458,7 +458,7 @@ services:
   # ...
 
   alloy:
-    image: grafana/alloy:latest
+    image: grafana/alloy:v1.23.0
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - /var/lib/docker/containers:/var/lib/docker/containers:ro
@@ -478,7 +478,7 @@ configs:
     file: docker/alloy/config.alloy
 ```
 
-El fitxer de configuració d'Alloy usa el format HCL (HashiCorp Configuration Language). Com a versió inicial podem crear el següent fitxer dins `docker/allow/config.alloy` al nostre repositori, que només inclou logs:
+El fitxer de configuració d'Alloy usa el format HCL (HashiCorp Configuration Language). Com a versió inicial podem crear el següent fitxer dins `docker/alloy/config.alloy` al nostre repositori, que només inclou logs:
 
 ```hcl
 // Descobriment de contenidors Docker
@@ -513,7 +513,7 @@ També ens cal afegir-lo com a servei:
 ```yaml
 services:
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    image: ghcr.io/google/cadvisor:v0.61.1
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -659,7 +659,7 @@ Tasques:
 
 1. Instal·la el plugin de Loki als nodes del clúster:
    ```bash
-   docker plugin install grafana/loki-docker-driver:latest \
+   docker plugin install grafana/loki-docker-driver:3.7.11-amd64 \
    --alias loki --grant-all-permissions
    ```
 
@@ -679,7 +679,7 @@ Tasques:
    docker service create --name loki \
      --network myapp_backend \
      -p 3100:3100 \
-     grafana/loki:latest
+     grafana/loki:3.7
    ```
 
 4. Redesplega l'stack i verifica que els logs arriben a Loki:

@@ -37,6 +37,10 @@ services:
 
 Docker incorpora un servidor DNS intern que resol automàticament els noms dels serveis a les seves adreces IP dins la xarxa. Aquesta resolució és dinàmica: si un contenidor es reinicia i obté una IP diferent, el DNS s'actualitza automàticament.
 
+{{< alert >}}
+Un error molt habitual és configurar l'aplicació perquè es connecti a `localhost`. Dins un contenidor, `localhost` és el mateix contenidor, no l'amfitrió ni els altres serveis. Per connectar amb un altre servei hem d'usar el seu nom, en aquest cas `db`.
+{{< /alert >}}
+
 Per inspeccionar la xarxa per defecte i veure quins contenidors hi estan connectats usarem la següent comanda:
 
 ```bash
@@ -58,7 +62,7 @@ Per definir xarxes personalitzades, usam la clau `networks` a dos nivells: al ni
 ```yaml
 services:
   nginx:
-    image: nginx:alpine
+    image: nginx:1.30-alpine
     networks:
       - frontend
 
@@ -190,7 +194,7 @@ Posem en pràctica el que hem après amb un stack LEMP (Linux, NGINX, MariaDB, P
 
 ### Estructura del projecte
 
-El nostre projecte tendra la següent estructura:
+El nostre projecte tendrà la següent estructura:
 
 ```
 lemp/
@@ -256,7 +260,7 @@ Observa que `fastcgi_pass php:9000` usa el nom del servei `php` com a hostname. 
 La imatge oficial de PHP no inclou les extensions de base de dades per defecte. Per tant, necessitam crear un fitxer `docker/php/Dockerfile` per configurar la imatge amb les extensions necessàries:
 
 ```dockerfile
-FROM php:8.4-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && docker-php-ext-install pdo_mysql mysqli \
@@ -267,7 +271,7 @@ EXPOSE 9000
 
 Aquest Dockerfile:
 
-- Parteix de la imatge oficial `php:8.4-fpm-alpine`.
+- Parteix de la imatge oficial `php:8.5-fpm-alpine`.
 - Instal·la temporalment les eines de compilació necessàries.
 - Afegeix les extensions `pdo_mysql` i `mysqli` per a la connexió amb MariaDB.
 - Elimina les eines de compilació per reduir la mida de la imatge.
@@ -275,7 +279,7 @@ Aquest Dockerfile:
 Si inspeccionam la imatge:
 
 ```bash
-docker run --rm php:8.4-fpm-alpine whoami
+docker run --rm php:8.5-fpm-alpine whoami
 ```
 
 Veurem que el procés principal (`php-fpm: master process`) s'executa com a `root`, però els workers que processen les peticions s'executen com a usuari `www-data` (UID 82 a Alpine). Això és el comportament estàndard de PHP-FPM: el procés mestre necessita privilegis per gestionar els workers i obrir el port, però els workers que executen el codi PHP no són privilegiats.
@@ -314,7 +318,7 @@ Configuram els tres serveis de la nostra aplicació, el volum de la base de dade
 ```yaml
 services:
   nginx:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     container_name: lemp-nginx
     ports:
       - "8080:80"
@@ -337,14 +341,15 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - frontend
       - backend
     restart: unless-stopped
 
   db:
-    image: mariadb:12.2
+    image: mariadb:12.3
     container_name: lemp-db
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
@@ -355,6 +360,12 @@ services:
       - mariadb-data:/var/lib/mysql
     networks:
       - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: unless-stopped
 
 networks:
@@ -371,12 +382,13 @@ Observa com:
 - El servei `php` usa `build: ./docker/php` en comptes d'`image:`, indicant a Compose que ha de construir la imatge a partir del Dockerfile.
 - **NGINX** només està connectat a `frontend` i exposa el port 8080.
 - **PHP-FPM** està connectat a ambdues xarxes: rep peticions de NGINX via `frontend` i es connecta a MariaDB via `backend`.
+- **MariaDB** té un *healthcheck* que usa l'script `healthcheck.sh`, inclòs a la imatge oficial. Gràcies a la condició `service_healthy`, **PHP-FPM** no arrenca fins que la base de dades està preparada. Ho veurem amb detall a l'article sobre [healthchecks]({{<relref "/posts/docker/compose/healthchecks/">}}).
 - **MariaDB** només està a `backend`, completament aïllat de la xarxa pública.
-- **PHP-FPM** i **MariaDB** no publiquen ports, car els tres serveis es comuniquen internament i només el servei **NGINX** es comunica amb el exterior.
+- **PHP-FPM** i **MariaDB** no publiquen ports, car els tres serveis es comuniquen internament i només el servei **NGINX** es comunica amb l'exterior.
 
 ### Arrencada i verificació
 
-Una vegada creats tots els fitxers nec necessaris, arrencam els serveis:
+Una vegada creats tots els fitxers necessaris, arrencam els serveis:
 
 ```bash
 docker compose up --detach
@@ -440,10 +452,11 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 En aquest exercici es proposa afegir [Adminer](https://www.adminer.org/), una eina d'administració de bases de dades, a l'stack LEMP. Adminer ha de poder accedir a MariaDB però no ha de ser accessible des de NGINX. Passos:
 
 1. Parteix de l'exemple LEMP de l'article.
-2. Afegeix un servei `adminer` amb la imatge `adminer:latest` al port 8081.
+2. Afegeix un servei `adminer` amb la imatge `adminer:6` al port 8081.
 3. Connecta Adminer només a la xarxa `backend`.
 4. Verifica que pots accedir a Adminer a `http://localhost:8081` i connectar-te a MariaDB.
 5. Verifica que NGINX no pot comunicar-se amb Adminer.
+6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Consulta la [documentació d'Adminer a Docker Hub](https://hub.docker.com/_/adminer) per a més informació sobre la configuració.
 
@@ -454,7 +467,7 @@ Afegeix el servei Adminer al `compose.yaml`:
 ```yaml
 services:
   nginx:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     container_name: lemp-nginx
     ports:
       - "8080:80"
@@ -477,14 +490,15 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     networks:
       - frontend
       - backend
     restart: unless-stopped
 
   db:
-    image: mariadb:12.2
+    image: mariadb:12.3
     container_name: lemp-db
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
@@ -495,10 +509,16 @@ services:
       - mariadb-data:/var/lib/mysql
     networks:
       - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: unless-stopped
 
   adminer:
-    image: adminer:latest
+    image: adminer:6
     container_name: lemp-adminer
     ports:
       - "8081:8080"
@@ -522,7 +542,7 @@ docker compose up --detach
 
 Accedeix a `http://localhost:8081` i connecta't amb les dades següents:
 
-- **Sistema**: MySQL
+- **Sistema**: MySQL / MariaDB
 - **Servidor**: db
 - **Usuari**: webapp
 - **Contrasenya**: webapppassword
@@ -546,7 +566,7 @@ En aquest exercici es proposa afegir [Valkey](https://valkey.io/), un emmagatzem
 
 1. Parteix de l'exemple LEMP de l'article.
 2. Modifica el fitxer `docker/php/Dockerfile` per afegir l'extensió `redis` (compatible amb Valkey). Consulta la [documentació de la imatge oficial de PHP](https://hub.docker.com/_/php) per veure com instal·lar extensions PECL.
-3. Afegeix un servei `valkey` amb la imatge `valkey/valkey:9.0-alpine` a la xarxa `backend`.
+3. Afegeix un servei `valkey` amb la imatge `valkey/valkey:9.2-alpine` a la xarxa `backend`.
 4. Crea el fitxer `src/comptador.php` amb el següent contingut:
    ```php
    <?php
@@ -568,13 +588,14 @@ En aquest exercici es proposa afegir [Valkey](https://valkey.io/), un emmagatzem
 5. Reconstrueix la imatge de PHP i reinicia els serveis.
 6. Accedeix a `http://localhost:8080/comptador.php` i verifica que el comptador s'incrementa amb cada visita.
 7. Verifica que NGINX no pot comunicar-se amb Valkey.
+8. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 {{< details summary="Respostes" >}}
 
 Modifica el fitxer `docker/php/Dockerfile` per afegir l'extensió `redis`:
 
 ```dockerfile
-FROM php:8.4-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && docker-php-ext-install pdo_mysql mysqli \
@@ -590,7 +611,7 @@ Afegeix el servei Valkey al `compose.yaml`:
 ```yaml
 services:
   nginx:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     container_name: lemp-nginx
     ports:
       - "8080:80"
@@ -613,15 +634,17 @@ services:
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
       MARIADB_DATABASE: ${MARIADB_DATABASE}
     depends_on:
-      - db
-      - valkey
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_started
     networks:
       - frontend
       - backend
     restart: unless-stopped
 
   db:
-    image: mariadb:12.2
+    image: mariadb:12.3
     container_name: lemp-db
     environment:
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
@@ -632,10 +655,16 @@ services:
       - mariadb-data:/var/lib/mysql
     networks:
       - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: unless-stopped
 
   valkey:
-    image: valkey/valkey:9.0-alpine
+    image: valkey/valkey:9.2-alpine
     container_name: lemp-valkey
     networks:
       - backend

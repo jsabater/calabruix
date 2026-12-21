@@ -45,7 +45,7 @@ flowchart LR
 
 ### Execució manual
 
-Per desplegar aquesta aplicació manualment, hem de seguir un ordre específic de comandes. En primer lloc crearíem la xarxa i els volum:
+Per desplegar aquesta aplicació manualment, hem de seguir un ordre específic de comandes. En primer lloc crearíem la xarxa i el volum:
 
 ```bash
 docker network create app-network
@@ -63,7 +63,7 @@ docker run --name app-db \
   --env MARIADB_USER=appuser \
   --env MARIADB_PASSWORD=apppassword \
   --detach \
-  mariadb:12.2
+  mariadb:12.3
 ```
 
 A continuació, executaríem el contenidor amb Redis:
@@ -72,7 +72,7 @@ A continuació, executaríem el contenidor amb Redis:
 docker run --name app-redis \
   --network app-network \
   --detach \
-  redis:8.6-alpine
+  redis:8.12-alpine
 ```
 
 I, finalment, ens quedaria el contenidor amb Apache i PHP. Suposem que tenim el projecte al subdirectori `~/Projects/myapp`, podríem tenir a dins un subdirectori `src/` amb el contingut de l'aplicació.
@@ -87,7 +87,7 @@ A mode d'exemple, podríem crear un senzill fitxer `~/Projects/myapp/src/index.p
 <?php phpinfo(); ?>
 ```
 
-Arribats a aquest punt, executaríem el contenidor amb la seguent comanda:
+Arribats a aquest punt, executaríem el contenidor amb la següent comanda:
 
 ```bash
 docker run --name app-web \
@@ -95,7 +95,7 @@ docker run --name app-web \
   --volume ~/Projects/myapp/src:/var/www/html:ro \
   --publish 8080:80 \
   --detach \
-  php:8.4-apache
+  php:8.5-apache
 ```
 
 Hauríem de poder accedir a l'execució de l'aplicació web a la URL `http://localhost:8080/`, on veurem la pàgina d'informació de PHP.
@@ -137,11 +137,7 @@ Avantatges principals:
 - **Reproduïble**: Qualsevol persona amb el fitxer pot desplegar exactament la mateixa configuració.
 - **Simple**: Una sola comanda per iniciar o aturar tota l'aplicació.
 
-Docker Compose ve inclòs amb Docker Desktop. En instal·lacions de Docker Engine a Linux, cal instal·lar el paquet corresponent:
-
-```bash
-sudo apt-get install docker-compose-plugin
-```
+Docker Compose ve inclòs amb Docker Desktop. A Linux, és el paquet `docker-compose-plugin` que ja vàrem instal·lar amb Docker Engine a [l'article d'instal·lació]({{<relref "/posts/docker/engine/installation/">}}).
 
 Podem verificar la instal·lació amb la següent comanda:
 
@@ -151,7 +147,7 @@ docker compose version
 
 ## Exemple amb Compose
 
-Anem a convertir l'exemple anterior a Docker Compose. Sobre l'estructura del projecte que ja crearem, només hem d'afegir el fitxer `compose.yaml`:
+Anem a convertir l'exemple anterior a Docker Compose. Sobre l'estructura del projecte que ja hem creat, només hem d'afegir el fitxer `compose.yaml`:
 
 ```
 myapp/
@@ -165,7 +161,7 @@ El contingut del fitxer `compose.yaml`, a l'arrel del projecte, seria el següen
 ```yaml
 services:
   web:
-    image: php:8.4-apache
+    image: php:8.5-apache
     ports:
       - "8080:80"
     volumes:
@@ -175,7 +171,7 @@ services:
       - redis
 
   db:
-    image: mariadb:12.2
+    image: mariadb:12.3
     volumes:
       - dbdata:/var/lib/mysql
     environment:
@@ -185,7 +181,7 @@ services:
       MARIADB_PASSWORD: apppassword
 
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
 
 volumes:
   dbdata:
@@ -207,6 +203,10 @@ Cada servei pot tenir:
 | `volumes`     | Muntatge de volums o bind mounts       |
 | `environment` | Variables d'entorn                     |
 | `depends_on`  | Serveis que han d'iniciar-se abans     |
+
+{{< alert >}}
+La clau `depends_on` controla l'ordre d'inici, però no espera que el servei estigui preparat: MariaDB pot tardar uns segons a acceptar connexions encara que el seu contenidor ja estigui en execució. Per esperar-lo cal un *healthcheck* i la condició `service_healthy`, que veurem a l'article sobre [healthchecks i dependències]({{<relref "/posts/docker/compose/healthchecks/">}}).
+{{< /alert >}}
 
 Fixem-nos que no hem definit cap xarxa. Docker Compose crea automàticament una xarxa per al projecte i hi connecta tots els serveis. El nom de la xarxa és `<nom_directori>_default`.
 
@@ -263,13 +263,16 @@ Es proposa un exercici pràctic per facilitar l'aprenentatge progressiu.
 
 **WordPress amb MariaDB**
 
-1. Crea un directori de projecte amb un fitxer `compose.yaml`.
-2. Defineix dos serveis:
-   - `wordpress`: Utilitza la imatge `wordpress:6`, exposa el port 8080 i connecta amb la base de dades.
-   - `db`: Utilitza la imatge `mariadb:12.2` amb les variables d'entorn necessàries.
-3. Defineix volums per persistir tant les dades de WordPress com les de MariaDB.
-4. Inicia l'aplicació i completa la instal·lació de WordPress al navegador.
-5. Reinicia l'aplicació amb `docker compose restart` i verifica que les dades persisteixen.
-6. Neteja tots els recursos.
+1. Crea un directori de projecte amb un fitxer `compose.yaml` i un fitxer `.env`.
+2. Fixa el nom del projecte amb la clau `name` a la primera línia del `compose.yaml`, e.g., `name: blog`.
+3. Defineix dos serveis:
+   - `wordpress`: Utilitza la imatge `wordpress:7.2-php8.5-apache`, publica el port 8080 i connecta amb la base de dades.
+   - `db`: Utilitza la imatge `mariadb:12.3` amb les variables d'entorn necessàries.
+4. Desa les contrasenyes al fitxer `.env` i usa-les al `compose.yaml` amb la sintaxi `${VARIABLE}`.
+5. Defineix volums per persistir tant les dades de WordPress com les de MariaDB.
+6. Afegeix un *healthcheck* al servei `db` amb la comanda `healthcheck.sh --connect --innodb_initialized`, que ja ve inclosa a la imatge, i fes que `wordpress` esperi que `db` estigui preparat.
+7. Inicia l'aplicació i completa la instal·lació de WordPress al navegador.
+8. Elimina els contenidors amb `docker compose down`, torna a iniciar l'aplicació i verifica que les dades persisteixen.
+9. Neteja tots els recursos, inclosos els volums.
 
 > Pista: Consulta la documentació de la [imatge de WordPress a Docker Hub](https://hub.docker.com/_/wordpress) per veure les variables d'entorn necessàries per connectar amb la base de dades.

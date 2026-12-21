@@ -29,6 +29,8 @@ En aquest article ens centrarem en les dues primeres categories. Els volums i le
 
 Per a instal·lar Docker hem de seguir les [instruccions d'instal·lació per a la nostra distribució](https://docs.docker.com/engine/install/). En aquest curs farem feina principalment amb Debian o distribucions basades en Debian (Ubuntu, Linux Mint, etc.). La majoria de comandes d'aquesta secció requereixen privilegis de `root`, per tant fem servir `sudo`.
 
+> A Windows, la manera habitual d'usar Docker és amb [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), que funciona sobre [WSL 2](https://learn.microsoft.com/windows/wsl/). Una vegada instal·lat, les comandes d'aquesta sèrie són les mateixes.
+
 Primer de tot, ens asseguram que no hi ha paquets conflictius dels repositoris de la distribució instal·lats:
 
 ```bash
@@ -73,7 +75,7 @@ EOF
 
 > Novament, si utilitzam Ubuntu, hem de substituir `debian` per `ubuntu` a la línia `URIs`.
 
-Arriba ara el moment d'actualitzar l'index de paquets i instal·lar Docker Engine:
+Arriba ara el moment d'actualitzar l'índex de paquets i instal·lar Docker Engine:
 
 ```bash
 sudo apt-get update
@@ -97,14 +99,14 @@ El servei Docker s'inicia automàticament després de la instal·lació. Podem u
 systemctl status docker
 ```
 
-Per defecte, les comandes de Docker requereixen privilegis de `root`. Per poder executar `docker` com a usuari normal, hem d'afegir el teu usuari al grup `docker`:
+Per defecte, les comandes de Docker requereixen privilegis de `root`. Per poder executar `docker` com a usuari normal, hem d'afegir el nostre usuari al grup `docker`:
 
 ```bash
 sudo usermod --append --groups docker $USER
 ```
 
 {{< alert >}}
-L'accés al grup `docker` és equivalent a tenir accés `root` al sistema. Hem d'assegurar-nos de que els usuaris afegits a aquest grupo són de confiança.
+L'accés al grup `docker` és equivalent a tenir accés `root` al sistema. Hem d'assegurar-nos que els usuaris afegits a aquest grup són de confiança.
 {{< /alert >}}
 
 Haurem de tancar la sessió i tornar a iniciar-la perquè els canvis tenguin efecte. Alternativament, podem executar `newgrp docker`.
@@ -125,7 +127,7 @@ Començarem comprovant la versió de Docker instal·lada:
 docker --version
 ```
 
-Per obtenir informació més detallada sobre la instal·lació podem usar `docker info`. Aquesta comanda mostra informació sobre el daemon, el nombre de contenidors i imatges, el controladors d'emmagatzemament, o *storage drivers*, i altres configuracions del sistema.
+Per obtenir informació més detallada sobre la instal·lació podem usar `docker info`. Aquesta comanda mostra informació sobre el daemon, el nombre de contenidors i imatges, els controladors d'emmagatzematge, o *storage drivers*, i altres configuracions del sistema.
 
 ### Recursos del sistema
 
@@ -162,7 +164,7 @@ docker pull nginx
 Quan no s'especifica cap etiqueta (*tag*), Docker descarrega la versió `latest`. És recomanable especificar sempre una versió concreta per garantir la reproductibilitat:
 
 ```bash
-docker pull nginx:1.29
+docker pull nginx:1.30
 ```
 
 Les **etiquetes** (*tags*) identifiquen versions específiques d'una imatge. Per exemple:
@@ -170,10 +172,10 @@ Les **etiquetes** (*tags*) identifiquen versions específiques d'una imatge. Per
 | Imatge              | Descripció                                    |
 |---------------------|-----------------------------------------------|
 | `nginx:latest`      | Última versió disponible (pot canviar)        |
-| `nginx:1.29`        | Versió 1.29 específica (basada en Debian)     |
-| `nginx:1.29.7`      | Versió amb *patch* específic                  |
+| `nginx:1.30`        | Versió 1.30 específica (basada en Debian)     |
+| `nginx:1.30.9`      | Versió amb *patch* específic                  |
 | `nginx:alpine`      | Variant basada en Alpine Linux                |
-| `nginx:1.29-alpine` | Versió 1.29 específica basada en Alpine Linux |
+| `nginx:1.30-alpine` | Versió 1.30 específica basada en Alpine Linux |
 
 {{< alert >}}
 En entorns de producció, evitarem usar `latest` perquè el contingut pot canviar sense avís. Per tant, especificarem sempre una versió concreta.
@@ -189,25 +191,26 @@ La sortida mostra:
 
 ```
 IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
-hello-world:latest   e2ac70e7319a       10.1kB             0B    U   
-nginx:1.29           0cf1d6af5ca7        161MB             0B        
-nginx:latest         0cf1d6af5ca7        161MB             0B 
+hello-world:latest   8c1bdbe92e92       25.9kB         9.49kB    U   
+nginx:1.30           3508df231534        243MB         66.6MB        
+nginx:1.30.9         3508df231534        243MB         66.6MB        
+nginx:latest         de707b1306d4        255MB         69.8MB        
 ```
 
-> La columna `EXTRA` mostra flags (estats/atributs) de l'imatge. Específicament, el flag `U` vol dir "Unpacked", i.e., totes les capes de la imatge estan presents localment.
+> La columna `EXTRA` mostra flags (estats/atributs) de la imatge. Específicament, el flag `U` vol dir "In Use", i.e., hi ha algun contenidor, en execució o aturat, que usa la imatge.
 
-Observa que `nginx:1.29` i `nginx:latest` tenen el mateix `IMAGE ID`: això indica que són la mateixa imatge amb dues etiquetes diferents.
+Observa que `nginx:1.30` i `nginx:1.30.9` tenen el mateix `IMAGE ID`: això indica que són la mateixa imatge amb dues etiquetes diferents. En canvi, `nginx:latest` és una altra imatge, perquè NGINX manté dues branques: l'estable (en aquest cas, la 1.30) i la *mainline* (la 1.31), que és la que rep l'etiqueta `latest`.
 
 Per eliminar una imatge que ja no necessitam:
 
 ```bash
-docker rmi nginx:1.29
+docker rmi nginx:1.30.9
 ```
 
 Si la imatge té múltiples etiquetes, només s'elimina l'etiqueta especificada. Per eliminar la imatge completament, hem d'eliminar totes les etiquetes o usar l'ID:
 
 ```bash
-docker rmi 0cf1d6af5ca7
+docker rmi 3508df231534
 ```
 
 {{< alert >}}
@@ -218,39 +221,40 @@ No podem eliminar una imatge si hi ha contenidors (en execució o aturats) que l
 
 Quan descarregam una imatge, Docker la descarrega en **capes** (*layers*). Cada capa representa un canvi al sistema de fitxers, com ara instal·lar un paquet o copiar fitxers.
 
-Per exemple, descarreguem la imatge `alpine:3.23`:
+Per exemple, descarreguem la imatge `alpine:3.24`:
+
 ```bash
-$ docker pull alpine:3.23
-3.23: Pulling from library/alpine
-589002ba0eae: Pull complete
+$ docker pull alpine:3.24
+3.24: Pulling from library/alpine
+881fc932939e: Pull complete
 ...
 ```
 
-Si ara descarreguem la imatge `nginx:1.29-alpine3.23`:
+Si ara descarreguem la imatge `nginx:1.30-alpine3.24`:
 
 ```bash
-$ docker pull nginx:1.29-alpine3.23
-1.29-alpine3.23: Pulling from library/nginx
-589002ba0eae: Already exists 
-8892f80f46a0: Pull complete 
-91d1c9c22f2c: Pull complete 
+$ docker pull nginx:1.30-alpine3.24
+1.30-alpine3.24: Pulling from library/nginx
+881fc932939e: Already exists 
+4f92eff53a2d: Pull complete 
+ef7bd89cd7e7: Pull complete 
 ...
 ```
 
-Podem veure com Docker ha reutilitzat la capa amb identificador `589002ba0eae` de la imatge `alpine:3.23` per la imatge `nginx:1.29-alpine3.23`.
+Podem veure com Docker ha reutilitzat la capa amb identificador `881fc932939e` de la imatge `alpine:3.24` per a la imatge `nginx:1.30-alpine3.24`.
 
-Si ara descarregam la imatge `postgres:18-alpine3.23`:
+Si ara descarregam la imatge `postgres:18-alpine3.24`:
 
 ```bash
-$ docker pull postgres:18-alpine3.23
-18-alpine3.23: Pulling from library/postgres
-589002ba0eae: Already exists 
-a92c4c6bf7bf: Pull complete 
-36af16c7d2ce: Pull complete
+$ docker pull postgres:18-alpine3.24
+18-alpine3.24: Pulling from library/postgres
+881fc932939e: Already exists 
+588e0f06f2fc: Pull complete 
+6a6e819e9700: Pull complete
 ...
 ```
 
-Podem veure com Docker ha reutilitzat la capa amb identificador `589002ba0eae` de la imatge `alpine:3.23` per la imatge `postgres:18-alpine3.23`.
+Podem veure com Docker ha reutilitzat la capa amb identificador `881fc932939e` de la imatge `alpine:3.24` per a la imatge `postgres:18-alpine3.24`.
 
 Aquest sistema de capes permet:
 
@@ -285,23 +289,28 @@ docker run --detach nginx
 
 La comanda retorna l'ID del contenidor i allibera el terminal.
 
-Per defecte, Docker assigna noms aleatoris als contenidors (com `quirky_nobel` o `angry_darwin`). Pots assignar un nom descriptiu amb `--name`:
+Per defecte, Docker assigna noms aleatoris als contenidors (com `quirky_nobel` o `angry_darwin`). Podem assignar un nom descriptiu, de dos caràcters com a mínim, amb `--name`:
 
 ```bash
 docker run --detach --name web nginx
 ```
 
+El nom ha de ser únic: no podem tenir dos contenidors amb el mateix nom, encara que un d'ells estigui aturat.
+
 ### Publicar ports
 
-Els contenidors, per defecte, estan aïllats de la xarxa de l'amfitrió. Per accedir a un servei dins del contenidor, hem de **publicar** el port amb l'opció `--publish` o `-p`:
+Els contenidors, per defecte, estan aïllats de la xarxa de l'amfitrió. Per accedir a un servei dins del contenidor, hem de **publicar** el port amb l'opció `--publish` o `-p`. Com que ja tenim un contenidor anomenat `web`, abans l'eliminam:
 
 ```bash
+docker rm --force web
 docker run --detach --name web --publish 8080:80 nginx
 ```
 
 Aquesta comanda mapeja el port 8080 de l'amfitrió al port 80 del contenidor. Ara podem accedir a NGINX des del navegador a `http://localhost:8080/`.
 
 La sintaxi és `--publish PORT_AMFITRIÓ:PORT_CONTENIDOR`.
+
+Si el port de l'amfitrió ja està ocupat, Docker mostrarà l'error `Bind for 0.0.0.0:8080 failed: port is already allocated`. En aquest cas, el contenidor no arrenca, però sí que queda creat, en estat `Created`. Per això, si ho tornam a provar amb un altre port i el mateix nom, obtendrem un segon error: `Conflict. The container name "/web" is already in use`. Ho resolem eliminant el contenidor amb `docker rm web` abans de tornar a executar `docker run`.
 
 ### Estat dels contenidors
 
@@ -348,7 +357,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 1. Accedeix a Docker Hub i cerca la imatge oficial de Caddy (un servidor web modern amb HTTPS automàtic).
 2. Identifica quines etiquetes (tags) estan disponibles i quina és la mida de la imatge `caddy:alpine`.
 3. Descarrega la imatge `caddy:2.11-alpine` al teu sistema.
-4. Compara la mida de `caddy:2.11-alpine` amb la de `nginx:1.29-alpine` que hem usat durant la lliçó. Quina és més lleugera?
+4. Compara la mida de `caddy:2.11-alpine` amb la de `nginx:1.30-alpine` que hem vist durant la lliçó. Quina és més lleugera?
 5. Elimina ambdues imatges del sistema.
 
 ### Exercici 2

@@ -76,7 +76,7 @@ Per fer ús d'una configuració a l'hora de crear el servei usarem el paràmetre
 docker service create \
   --name proxy \
   --config source=nginx_config,target=/etc/nginx/nginx.conf \
-  nginx:alpine
+  nginx:1.30-alpine
 ```
 
 El fitxer es munta a la ruta especificada dins el contenidor. Per defecte el seu propietari serà `root` i el fitxer tendrà permisos `0444` (només lectura). Si no s'especifica la ruta a través del `target`, es crearà a l'arrel (`/`).
@@ -230,7 +230,7 @@ La forma més habitual de gestionar configuracions i secrets és dins el fitxer 
 ```yaml
 services:
   web:
-    image: nginx:alpine
+    image: nginx:1.30-alpine
     configs:
       - source: nginx_config
         target: /etc/nginx/nginx.conf
@@ -282,7 +282,7 @@ D'altra banda, les seccions `configs` i `secrets` dins dels serveis indiquen qui
 ```yaml
 services:
   web:
-    image: nginx:alpine
+    image: nginx:1.30-alpine
     configs:
       - source: nginx_config
         target: /etc/nginx/nginx.conf
@@ -294,7 +294,7 @@ Pels secrets, si no s'especifica `target`, es munten a `/run/secrets/<nom>`. Per
 
 **Cicle de vida de configs i secrets**
 
-El següent diagrama reflexa el cicle de vida de configuracions i secrets en un procés de desplegament a Docker Swarm:
+El següent diagrama reflecteix el cicle de vida de configuracions i secrets en un procés de desplegament a Docker Swarm:
 
 {{< mermaid >}}
 %%{init: {'theme': 'base'}}%%

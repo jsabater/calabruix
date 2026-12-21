@@ -6,7 +6,7 @@ categories: ["teaching", "virtualisation"]
 tags: ["docker", "swarm"]
 ---
 
-Aquests articles són els apunts de classe de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Desenvolupament d'Aplicacions Web al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
+Aquests articles són apunts de classe dels cicles formatius d'informàtica del [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
 
 Aquesta sèrie introdueix l'orquestració de contenidors amb Docker Swarm, la solució nativa de Docker per gestionar aplicacions distribuïdes en múltiples màquines.
 

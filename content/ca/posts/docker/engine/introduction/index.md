@@ -12,6 +12,18 @@ weight: 10
 slug: introduccio
 ---
 
+Abans d'entrar en la història, vegem què ens aporten els contenidors avui en dia:
+
+- **Ús eficient dels recursos**: Els contenidors comparteixen el nucli de l'amfitrió, per tant ocupen molt manco memòria i disc que una màquina virtual.
+
+- **Portabilitat**: La mateixa imatge funciona al portàtil, al servidor de l'empresa i al núvol.
+
+- **Rapidesa**: Un contenidor arrenca en segons, sovint manco d'un.
+
+- **Actualitzacions netes**: Per actualitzar una aplicació, substituïm el contenidor per un de nou en comptes de modificar el que tenim instal·lat. Si alguna cosa falla, tornam a la imatge anterior.
+
+- **Escalabilitat**: Si una aplicació necessita més capacitat, en podem executar més contenidors.
+
 Per entendre per què Docker va revolucionar el desplegament de programari, cal fer un salt enrere i comprendre com es desplegaven les aplicacions abans de la contenització.
 
 **L'era dels servidors físics**

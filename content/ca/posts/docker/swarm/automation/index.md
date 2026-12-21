@@ -247,7 +247,7 @@ Per facilitar la contextualització, la següent taula indica les diferències c
 
 La creació d'una pipeline de CI/CD és la millor forma de posar una aplicació en marxa, però no és una tasca menor, motiu pel qual ho tractarem en un seguit d'articles separats. Mentres tant, com a primera passa i per no desviar-nos excessivament de l'àmbit de Docker Swarm, començarem fixant uns objectius bàsics:
 
-1. Assegurar-nos de que el desplegament manual segueixi sempre una llista de passos clara i concisa.
+1. Assegurar-nos que el desplegament manual segueixi sempre una llista de passos clara i concisa.
 2. Automatitzar alguns passos en el que anomenarem un "conducte local semiautomatitzat".
 
 Assumint que ja hem inicialitzat el clúster i creat els secrets prèviament, quan fem feina sense CI/CD, el flux típic és:

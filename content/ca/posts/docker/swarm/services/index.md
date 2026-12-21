@@ -64,7 +64,7 @@ docker service scale web=5
 La comanda bàsica per crear un servei és `docker service create`. Com a mínim, cal especificar un nom i una imatge:
 
 ```bash
-docker service create --name web nginx
+docker service create --name web nginx:1.29
 ```
 
 Això crea un servei amb una sola rèplica. Per defecte, el servei no publica cap port, així que només és accessible des de dins del clúster.
@@ -109,7 +109,7 @@ Un exemple de sortida seria el següent:
 
 ```text
 ID             NAME   MODE         REPLICAS   IMAGE        PORTS
-abc123def456   web    replicated   3/3        nginx:1.25   *:80->80/tcp
+abc123def456   web    replicated   3/3        nginx:1.29   *:80->80/tcp
 ```
 
 El camp `REPLICAS` mostra `3/3`, indicant que les 3 rèpliques desitjades estan en execució.
@@ -122,9 +122,9 @@ docker service ps web
 
 ```text
 ID             NAME    IMAGE        NODE    DESIRED STATE   CURRENT STATE
-abc123         web.1   nginx:1.25   node1   Running         Running 2 minutes ago
-def456         web.2   nginx:1.25   node2   Running         Running 2 minutes ago
-ghi789         web.3   nginx:1.25   node3   Running         Running 2 minutes ago
+abc123         web.1   nginx:1.29   node1   Running         Running 2 minutes ago
+def456         web.2   nginx:1.29   node2   Running         Running 2 minutes ago
+ghi789         web.3   nginx:1.29   node3   Running         Running 2 minutes ago
 ```
 
 Cada tasca té un nom format pel nom del servei i un número seqüencial (`web.1`, `web.2`, `web.3`).
@@ -246,7 +246,7 @@ La sortida hauria de reflexar el nou estat del servei:
 
 ```text
 ID             NAME   MODE         REPLICAS   IMAGE        PORTS
-abc123def456   web    replicated   5/5        nginx:1.25   *:80->80/tcp
+abc123def456   web    replicated   5/5        nginx:1.29   *:80->80/tcp
 ```
 
 ## Eliminar serveis

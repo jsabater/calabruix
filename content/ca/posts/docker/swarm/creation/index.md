@@ -26,7 +26,7 @@ Aquest model té l'avantatge de la simplicitat: no requereix un node de control 
 
 ## Requisits previs
 
-Abans de crear un clúster Docker Swarm, necessitam assegurar-nos de que complim els següents requisits:
+Abans de crear un clúster Docker Swarm, necessitam assegurar-nos que complim els següents requisits:
 
 * Tres o més màquines amb Docker instal·lat.
 * Connectivitat de xarxa.

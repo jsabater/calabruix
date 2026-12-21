@@ -304,7 +304,7 @@ Per a aquesta aproximació ens cal definir dos serveis per a l'aplicació web, u
 
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     ports:
       - "80:80"
       - "443:443"

@@ -28,7 +28,7 @@ docker run --name mariadb-demo \
   --env MARIADB_PASSWORD=demopass \
   --publish 3306:3306 \
   --detach \
-  mariadb:12.2
+  mariadb:12.3
 ```
 
 Analitzem les opcions utilitzades:
@@ -39,7 +39,7 @@ Analitzem les opcions utilitzades:
 | `--env VARIABLE=valor` | Defineix variables d'entorn dins del contenidor               |
 | `--publish 3306:3306`  | Mapeja el port 3306 de l'amfitrió al port 3306 del contenidor |
 | `--detach`             | Executa el contenidor en segon pla                            |
-| `mariadb:12.2`         | La imatge i etiqueta a utilitzar                              |
+| `mariadb:12.3`         | La imatge i etiqueta a utilitzar                              |
 
 Les **variables d'entorn** són el mecanisme estàndard per configurar contenidors. Cada imatge defineix les seves pròpies variables; en el cas de MariaDB:
 
@@ -63,7 +63,7 @@ La sortida mostra informació bàsica de cada contenidor:
 
 ```
 CONTAINER ID   IMAGE         COMMAND                  CREATED          STATUS          PORTS                    NAMES
-968c157c2e0f   mariadb:12.2  "docker-entrypoint.s…"   30 seconds ago   Up 29 seconds   0.0.0.0:3306->3306/tcp   mariadb-demo
+968c157c2e0f   mariadb:12.3  "docker-entrypoint.s…"   30 seconds ago   Up 29 seconds   0.0.0.0:3306->3306/tcp   mariadb-demo
 ```
 
 Per veure tots els contenidors, incloent els aturats, afegim l'opció `--all`:
@@ -112,6 +112,8 @@ docker logs --follow --tail 20 mariadb-demo
 ```
 
 Per sortir del mode `--follow`, premem `Ctrl+C`.
+
+Els logs també ens permeten saber quan un servei està preparat. En el cas de MariaDB, la primera vegada que arrenca veurem dues vegades el missatge `ready for connections`. El primer correspon al servidor temporal que usa la imatge per inicialitzar la base de dades (`port: 0`). El bo és el segon, que indica `port: 3306`.
 
 ## Ús de recursos
 
@@ -176,7 +178,7 @@ docker run --name mariadb-demo \
   --env MARIADB_PASSWORD=demopass \
   --publish 3306:3306 \
   --detach \
-  mariadb:12.2
+  mariadb:12.3
 ```
 
 La comanda `docker exec` permet executar comandes dins d'un contenidor en execució. Per exemple, podem executar una comanda simple:
@@ -258,13 +260,13 @@ mariadb --host=127.0.0.1 --port=3306 --user=demouser \
 
 ## Còpia de fitxers
 
-La comanda `docker cp` permet copiar fitxers entre l'amfitrió i un contenidor (en qualsevol direcció). Per exemple, per a copiar un fitxer de l'amfitió al contenidor:
+La comanda `docker cp` permet copiar fitxers entre l'amfitrió i un contenidor (en qualsevol direcció). Per exemple, per a copiar un fitxer de l'amfitrió al contenidor:
 
 ```bash
 docker cp fitxer.sql mariadb-demo:/tmp/fitxer.sql
 ```
 
-I per a copiar un fitxer del contenidor a l'amfitió:
+I per a copiar un fitxer del contenidor a l'amfitrió:
 
 ```bash
 docker cp mariadb-demo:/var/log/mysql/error.log ./error.log
@@ -308,16 +310,16 @@ docker exec mariadb-demo mariadb --user=demouser \
 
 ## Adminer
 
-Adminer és una eina lleugera per gestionar bases de dades des del navegador. Executem un contenidor d'Adminer connectat a la mateixa xarxa que MariaDB:
+Adminer és una eina lleugera per gestionar bases de dades des del navegador. Executam un contenidor d'Adminer:
 
 ```bash
 docker run --name adminer \
   --publish 8080:8080 \
   --detach \
-  adminer
+  adminer:6
 ```
 
-Ara podem accedir a `http://localhost:8080` des del navegador. Per connectar-nos a MariaDB des d'Adminer, necessitam saber l'adreça IP del contenidor MariaDB:
+Ara podem accedir a `http://localhost:8080` des del navegador. Com que no hem indicat cap xarxa, els dos contenidors estan connectats a la xarxa `bridge` per defecte, on no es poden trobar pel nom. Per tant, per connectar-nos a MariaDB des d'Adminer, necessitam saber l'adreça IP del seu contenidor:
 
 ```bash
 docker inspect \
@@ -327,7 +329,7 @@ docker inspect \
 
 A la interfície d'Adminer, introduïm:
 
-- **Sistema**: MySQL
+- **Sistema**: MySQL / MariaDB
 - **Servidor**: L'adreça IP obtinguda (p.ex. `172.17.0.2`)
 - **Usuari**: `demouser`
 - **Contrasenya**: `demopass`
@@ -341,7 +343,7 @@ Per netejar els recursos creats durant aquesta lliçó:
 
 ```bash
 docker rm --force mariadb-demo adminer
-docker rmi mariadb:12.2 adminer
+docker rmi mariadb:12.3 adminer:6
 ```
 
 ## Exercicis pràctics
@@ -438,7 +440,7 @@ Per a aquest exercici farem servir uns fitxers SQL ja preparats, que pots descar
 - {{< icon "download" >}} [queries.sql](/downloads/docker/engine/management/queries.sql): Consultes SQL per generar activitat al servidor.
 
 1. Descarrega els tres fitxers SQL.
-2. Executa un contenidor PostgreSQL usant la imatge `postgis/postgis:18-3.6-alpine` anomenat `pg-monitor` amb una base de dades `escola`, usuari `escola` i clau `mMG5fZFtXm0N6TgW1F6P`.
+2. Executa un contenidor PostgreSQL usant la imatge `postgis/postgis:18-3.7-alpine` anomenat `pg-monitor` amb una base de dades `escola`, usuari `escola` i clau `mMG5fZFtXm0N6TgW1F6P`.
 3. Obre una nova terminal i executa `docker logs --follow pg-monitor` per veure els logs en temps real.
 4. Obre una altra terminal i executa `docker stats pg-monitor` per monitoritzar l'ús de recursos.
 5. Usant `docker cp `, copia els fitxers `city.sql` i `student.sql` al contenidor i executa'ls per crear les taules i inserir les dades.
@@ -453,13 +455,13 @@ Per a aquest exercici farem servir uns fitxers SQL ja preparats, que pots descar
 Creació del contenidor:
 
 ```bash
-docker pull postgis/postgis:18-3.6-alpine
+docker pull postgis/postgis:18-3.7-alpine
 docker run --name pg-monitor \
   --env POSTGRES_PASSWORD='mMG5fZFtXm0N6TgW1F6P' \
   --env POSTGRES_USER=escola \
   --env POSTGRES_DB=escola \
   --publish 5432:5432 \
-  --detach postgis/postgis:18-3.6-alpine
+  --detach postgis/postgis:18-3.7-alpine
 ```
 
 Copia els fitxers SQL al contenidor:

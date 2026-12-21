@@ -49,7 +49,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 ```
 
-Compose automàticament substituira les variables d'entorn amb el contingut del fitxer `.env`:
+Compose automàticament substituirà les variables d'entorn amb el contingut del fitxer `.env`:
 
 ```bash
 # .env
@@ -75,12 +75,14 @@ Moltes imatges oficials de Docker suporten el patró `_FILE`, que permet llegir 
 
 Les imatges oficials més comunes que suporten aquest patró són:
 
-| Imatge        | Variables amb suport `_FILE`                                         |
-|---------------|----------------------------------------------------------------------|
-| PostgreSQL    | `POSTGRES_PASSWORD_FILE`, `POSTGRES_USER_FILE`, `POSTGRES_DB_FILE`   |
-| MySQL/MariaDB | `MYSQL_ROOT_PASSWORD_FILE`, `MYSQL_PASSWORD_FILE`, `MYSQL_USER_FILE` |
-| Redis         | `REDIS_PASSWORD_FILE`                                                |
-| MongoDB       | `MONGO_INITDB_ROOT_PASSWORD_FILE`, `MONGO_INITDB_ROOT_USERNAME_FILE` |
+| Imatge     | Variables amb suport `_FILE`                                               |
+|------------|----------------------------------------------------------------------------|
+| PostgreSQL | `POSTGRES_PASSWORD_FILE`, `POSTGRES_USER_FILE`, `POSTGRES_DB_FILE`         |
+| MariaDB    | `MARIADB_ROOT_PASSWORD_FILE`, `MARIADB_PASSWORD_FILE`, `MARIADB_USER_FILE` |
+| MySQL      | `MYSQL_ROOT_PASSWORD_FILE`, `MYSQL_PASSWORD_FILE`, `MYSQL_USER_FILE`       |
+| MongoDB    | `MONGO_INITDB_ROOT_PASSWORD_FILE`, `MONGO_INITDB_ROOT_USERNAME_FILE`       |
+
+> Les imatges oficials de Redis i Valkey no suporten aquest patró. Als exercicis veurem com passar-los la contrasenya des d'un fitxer.
 
 **Exemple amb PostgreSQL**
 
@@ -162,8 +164,10 @@ secrets:
 Amb aquesta configuració:
 
 - Docker munta el contingut del fitxer a `/run/secrets/db_password` dins el contenidor.
-- El fitxer té permisos restrictius (només llegible per l'usuari del procés).
+- El fitxer es munta en mode només lectura i conserva el propietari i els permisos que té a l'amfitrió. Per tant, l'usuari del procés dins el contenidor l'ha de poder llegir.
 - La sintaxi és més neta que muntar volums manualment.
+
+> A diferència de Docker Swarm, Docker Compose ignora les opcions `uid`, `gid` i `mode` dels secrets que provenen d'un fitxer.
 
 ### Des de variables
 
@@ -334,6 +338,7 @@ Crea un stack amb NGINX, una aplicació web (usa `nginx:1.30-alpine` com a *plac
 3. Configura Redis per llegir la contrasenya d'un fitxer.
 4. Assigna a cada servei només els secrets que necessita (principi de mínim privilegi).
 5. Afegeix *healthchecks* als serveis de base de dades.
+6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Pista: Redis no suporta `_FILE` de forma nativa. Pots usar `command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"`.
 
@@ -374,7 +379,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: nginx:alpine
+    image: nginx:1.30-alpine
     depends_on:
       db:
         condition: service_healthy
@@ -403,7 +408,7 @@ services:
     restart: unless-stopped
 
   redis:
-    image: redis:8.8-alpine
+    image: redis:8.12-alpine
     command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"
     secrets:
       - redis_password
@@ -483,7 +488,7 @@ services:
       - ./data:/var/lib/postgresql
 
   redis:
-    image: redis:8.8-alpine
+    image: redis:8.12-alpine
     ports:
       - "6379:6379"
 ```
@@ -562,7 +567,7 @@ Port de Redis exposat sense autenticació:
 
 ```yaml
 redis:
-  image: redis:8-alpine
+  image: redis:8.12-alpine
   ports:
     - "6379:6379"
 ```
@@ -573,7 +578,7 @@ redis:
 
 ```yaml
 redis:
-  image: redis:8-alpine
+  image: redis:8.12-alpine
   command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"
   secrets:
     - redis_password
@@ -659,7 +664,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:8.8-alpine
+    image: redis:8.12-alpine
     command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"
     secrets:
       - redis_password

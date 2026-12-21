@@ -6,7 +6,7 @@ categories: ["teaching", "virtualisation"]
 tags: ["docker", "compose"]
 ---
 
-Aquests articles són els apunts de classe de l'assignatura Desplegament i Administració de Contenidors del segon curs del [*](CFGS) en Desenvolupament d'Aplicacions Web al [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
+Aquests articles són apunts de classe dels cicles formatius d'informàtica del [*](CIFP) [Francesc de Borja Moll](https://cifpfbmoll.eu/) de Palma.
 
 Aquesta sèrie cobreix Docker Compose, l'eina que permet definir i executar aplicacions multi-contenidor a partir d'un fitxer YAML. Partint dels coneixements previs de Docker Engine, el contingut explora l'estructura dels fitxers Compose, la gestió de serveis, xarxes i volums, l'ús de variables d'entorn, i els fluxos de treball habituals en entorns de desenvolupament.
 
@@ -19,7 +19,7 @@ Cada tema combina explicacions teòriques amb exemples pràctics i exercicis, pr
 3. [Xarxes i comunicació]({{<relref "/posts/docker/compose/networks/">}}): Configuració de xarxes Docker Compose, aïllament frontend/backend, resolució DNS i comunicació entre serveis.
 4. [Persistència i seguretat]({{<relref "/posts/docker/compose/volumes/">}}): Gestió de volums Docker Compose, persistència de dades, bind mounts, còpies de seguretat i restauració.
 5. [Construcció d'imatges]({{<relref "/posts/docker/compose/images/">}}): Construcció d'imatges personalitzades amb Docker Compose, multi-stage builds i bones pràctiques.
-6. [Healthchecks i dependències]({{<relref "/posts/docker/compose/healthchecks/">}}): Configuració de healthchecks, gestió de dependències entre serveis i policymes de reinici amb Docker Compose.
+6. [Healthchecks i dependències]({{<relref "/posts/docker/compose/healthchecks/">}}): Configuració de healthchecks, gestió de dependències entre serveis i polítiques de reinici amb Docker Compose.
 7. [Perfils i entorns a Docker Compose]({{<relref "/posts/docker/compose/profiles/">}}): Gestió de perfils per activar serveis selectivament i configuració de múltiples entorns amb Docker Compose.
 8. [Secrets a Docker Compose]({{<relref "/posts/docker/compose/secrets/">}}): Gestió segura de credencials amb variables d'entorn, fitxers i Docker Secrets.
 9. [Tècniques avançades]({{<relref "/posts/docker/compose/advanced/">}}): Escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik.

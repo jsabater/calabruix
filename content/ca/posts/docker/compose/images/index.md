@@ -157,7 +157,7 @@ Amb multi-stage builds, separam les etapes de construcció dins el mateix `Docke
 
 ```dockerfile
 # Etapa 1: Construcció
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm clean-install
@@ -165,7 +165,7 @@ COPY src ./src
 RUN npm run build
 
 # Etapa 2: Producció
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm clean-install --only=production
@@ -179,7 +179,7 @@ Vegem pas a pas què fa cada instrucció:
 
 **Etapa 1 (builder):**
 
-1. `FROM node:24-alpine AS builder` — Partim d'una [imatge amb Node.js](https://hub.docker.com/_/node) i li donam el nom `builder` per poder-la referenciar després.
+1. `FROM node:26-alpine AS builder` — Partim d'una [imatge amb Node.js](https://hub.docker.com/_/node) i li donam el nom `builder` per poder-la referenciar després.
 2. `WORKDIR /app` — Cream el directori de feina i ens situam a dins.
 3. `COPY package.json package-lock.json ./` — Copiam els fitxers que declaren les dependències del projecte.
 4. `RUN npm clean-install` — Instal·lam totes les dependències (producció i desenvolupament) exactament com estan fixades a `package-lock.json`. La comanda `npm clean-install` és més ràpida i reproduïble que `npm install`.
@@ -188,7 +188,7 @@ Vegem pas a pas què fa cada instrucció:
 
 **Etapa 2 (producció):**
 
-1. `FROM node:24-alpine` — Partim d'una imatge neta, sense res de l'etapa anterior.
+1. `FROM node:26-alpine` — Partim d'una imatge neta, sense res de l'etapa anterior.
 2. `COPY package.json package-lock.json ./` — Tornam a copiar els fitxers de dependències.
 3. `RUN npm clean-install --only=production` — Instal·lam només les dependències de producció, excloent les eines de desenvolupament (compiladors, eines de test, etc.).
 4. `COPY --from=builder /app/dist ./dist` — Copiam el codi compilat des de l'etapa `builder`. Aquesta és la clau del multi-stage: agafam només el resultat, no les eines.
@@ -238,6 +238,7 @@ tasks-api/
     ├── Dockerfile
     ├── .dockerignore
     ├── package.json
+    ├── package-lock.json
     └── src/
         ├── app.js
         ├── db.js
@@ -281,9 +282,25 @@ El fitxer `api/package.json` conté la configuració del projecte de Node.js:
 
 Tres aspectes a destacar:
 
-1. 1. L'opció `type` amb valor `module` indica que usam ESModules (sintaxi `import`/`export`) en lloc de CommonJS (sintaxi `require`).
+1. L'opció `type` amb valor `module` indica que usam ESModules (sintaxi `import`/`export`) en lloc de CommonJS (sintaxi `require`).
 2. L'opció `scripts` defineix comandes personalitzades d'execució de l'aplicació.
 3. L'aplicació té dues dependències, el framework web `express` i la llibreria `pg` per gestionar la base de dades PostgreSQL.
+
+### Fitxer `package-lock.json`
+
+El fitxer `api/package-lock.json` fixa la versió exacta de cada dependència, de manera que el nostre `Dockerfile` pugui fer una instal·lació reproduïble. No l'escrivim a mà, sinó que el genera `npm` a partir del `package.json`. Com que no cal tenir Node.js instal·lat a l'amfitrió, ho podem fer amb un contenidor temporal des del directori arrel del projecte:
+
+```bash
+docker run --rm \
+  --user $(id -u):$(id -g) \
+  --env HOME=/tmp \
+  --volume ./api:/app \
+  --workdir /app \
+  node:26-alpine \
+  npm install --package-lock-only
+```
+
+L'opció `--package-lock-only` fa que es generi el fitxer sense instal·lar les dependències. L'opció `--user` fa que el fitxer sigui del nostre usuari i no de `root`. Si més endavant modificam les dependències, haurem de tornar a executar la comanda.
 
 ### Fitxer `db.js`
 
@@ -559,7 +576,7 @@ Com que la nostra aplicació és JavaScript pur i no requereix compilació, no n
 Per tant, el nostre fitxer `api/Dockerfile` queda així:
 
 ```dockerfile
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm clean-install --only=production
@@ -571,7 +588,7 @@ CMD ["node", "src/app.js"]
 
 Analitzem cada instrucció:
 
-1. `FROM node:24-alpine` — Partim de la imatge oficial de Node.js basada en Alpine Linux.
+1. `FROM node:26-alpine` — Partim de la imatge oficial de Node.js basada en Alpine Linux.
 2. `WORKDIR /app` — Cream el directori de feina i ens situam a dins.
 3. `COPY package.json package-lock.json ./` — Copiam els fitxers de dependències abans que el codi font per aprofitar la memòria cau de Docker.
 4. `RUN npm clean-install --only=production` — Instal·lam només les dependències de producció.
@@ -695,7 +712,7 @@ L'ordre de les instruccions al `Dockerfile` afecta directament l'eficiència de 
 
 ```dockerfile
 # 1. Imatge base (canvia rarament)
-FROM node:24-alpine
+FROM node:26-alpine
 
 # 2. Directori de feina (canvia rarament)
 WORKDIR /app
@@ -738,9 +755,9 @@ Prefereix imatges lleugeres com les variants `-alpine`:
 
 | Imatge           | Mida aproximada |
 |------------------|-----------------|
-| `node:24`        | ~1.1 GB         |
-| `node:24-slim`   | ~250 MB         |
-| `node:24-alpine` | ~150 MB         |
+| `node:26`        | ~1.8 GB         |
+| `node:26-slim`   | ~360 MB         |
+| `node:26-alpine` | ~250 MB         |
 
 Les imatges Alpine són més petites però usen `musl` en comptes de `glibc`, cosa que pot causar problemes amb algunes dependències natives. Si tens problemes, prova amb `-slim`.
 
@@ -790,10 +807,11 @@ La teva tasca és:
 
 1. Descarrega i extreu el codi del frontend al directori `frontend/` dins el projecte.
 2. Crea un `Dockerfile` multi-stage per al frontend que:
-   - Etapa 1 (`builder`): Usa `node:24-alpine`, instal·la dependències i compila l'aplicació amb `npm run build`
-   - Etapa 2: Usa `nginx:1.29-alpine` per servir els fitxers estàtics
+   - Etapa 1 (`builder`): Usa `node:26-alpine`, instal·la dependències i compila l'aplicació amb `npm run build`
+   - Etapa 2: Usa `nginx:1.30-alpine` per servir els fitxers estàtics
 3. Modifica el `compose.yaml` per afegir el servei `frontend` al port 8080.
 4. Verifica que pots accedir al frontend a `http://localhost:8080/` i que es comunica correctament amb l'API.
+5. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Pista: El resultat de `npm run build` es genera al directori `dist/`. NGINX serveix fitxers des de `/usr/share/nginx/html`.
 
@@ -811,6 +829,7 @@ tasks-api/
     ├── Dockerfile
     ├── .dockerignore
     ├── package.json
+    ├── package-lock.json
     ├── index.html
     ├── vite.config.js
     └── src/
@@ -833,7 +852,7 @@ Crea el fitxer `frontend/Dockerfile`:
 
 ```dockerfile
 # Etapa 1: Construcció
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm clean-install
@@ -841,7 +860,7 @@ COPY . .
 RUN npm run build
 
 # Etapa 2: Servir amb Nginx
-FROM nginx:1.29-alpine
+FROM nginx:1.30-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
@@ -942,7 +961,7 @@ Problemes a identificar:
 
 **Problemes identificats:**
 
-1. **Imatge base**: Usa `node:19` (1.1 GB) en lloc de `node:24-alpine` (140 MB i LTS).
+1. **Imatge base**: Usa `node:19` (més d'1 GB i sense suport) en lloc de `node:26-alpine` (uns 250 MB i LTS).
 2. **Ordre de les instruccions**: Copia tot el codi abans d'instal·lar dependències, invalidant la cau cada vegada que canvia qualsevol fitxer.
 3. **Instal·lació de dependències**: Usa `npm install` en lloc de `npm ci`, i instal·la dependències de desenvolupament.
 4. **Seguretat**: No crea ni usa un usuari no privilegiat.
@@ -952,13 +971,13 @@ Problemes a identificar:
 
 ```dockerfile
 # Etapa 1: Dependències
-FROM node:24-alpine AS deps
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --only=production
 
 # Etapa 2: Producció
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 
 # Copiar dependències i codi

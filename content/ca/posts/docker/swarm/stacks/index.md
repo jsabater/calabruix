@@ -46,7 +46,7 @@ A la pràctica, la convenció més habitual és crear un fitxer separat `docker-
 # docker-stack.yml
 services:
   web:
-    image: nginx:1.26
+    image: nginx:1.30
     ports:
       - "80:80"
     deploy:
@@ -210,9 +210,9 @@ Un exemple de sortida seria el següent:
 
 ```text
 ID             NAME         MODE         REPLICAS   IMAGE
-abc123         myapp_web    replicated   3/3        nginx:1.26
+abc123         myapp_web    replicated   3/3        nginx:1.30
 def456         myapp_api    replicated   2/2        myapp/api:latest
-ghi789         myapp_db     replicated   1/1        postgres:16
+ghi789         myapp_db     replicated   1/1        postgres:18
 ```
 
 La següent passa seria veure les tasques d'un stack:
@@ -248,7 +248,7 @@ Swarm compararà l'estat actual amb el desitjat i aplicarà els canvis necessari
 Com amb Compose, podem definir variables d'entorn en un fitxer `.env` al mateix directori on tenim el nostre fitxer `docker-compose.yml`:
 
 ```bash
-NGINX_VERSION=1.27
+NGINX_VERSION=1.31
 WEB_REPLICAS=5
 ```
 
@@ -257,7 +257,7 @@ I usar aquestes variables d'entorn al fitxer YAML:
 ```yaml
 services:
   web:
-    image: nginx:${NGINX_VERSION:-1.26}
+    image: nginx:${NGINX_VERSION:-1.30}
     deploy:
       replicas: ${WEB_REPLICAS:-3}
 ```
@@ -265,7 +265,7 @@ services:
 Per conveniència, també tenim l'opció de passar-les directament:
 
 ```bash
-NGINX_VERSION=1.27
+NGINX_VERSION=1.31
 docker stack deploy -c docker-stack.yml myapp
 ```
 
@@ -339,7 +339,7 @@ Vegem un exemple d'una aplicació web amb Traefik com a proxy invers, una API am
 # docker-stack.yml
 services:
   proxy:
-    image: traefik:v3.6
+    image: traefik:v3.8
     command:
       - "--providers.swarm=true"
       - "--providers.swarm.exposedByDefault=false"
@@ -400,7 +400,7 @@ services:
       - backend
 
   cache:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     deploy:
       replicas: 1
       placement:
@@ -478,7 +478,7 @@ Vegem un exemple amb Redis. Imaginem que volem configurar límits de memòria i 
 ```yaml
 services:
   cache:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
 ```
 
@@ -487,7 +487,7 @@ Però si la configuració és més extensa, és més net usar un fitxer `redis.c
 ```yaml
 services:
   cache:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     command: redis-server /etc/redis/redis.conf
     configs:
       - source: redis_config
@@ -498,7 +498,7 @@ configs:
     file: ./redis.conf
 ```
 
-El fitxer `redis.conf` podria contenir, per exemple, les següent directives:
+El fitxer `redis.conf` podria contenir, per exemple, les següents directives:
 
 ```text
 maxmemory 256mb
@@ -549,7 +549,7 @@ Tasques:
    * Crea un fitxer `docker-compose.yml` amb els següents serveis:
      * `frontend`: imatge `nginxdemos/hello`, 3 rèpliques, port 8080 publicat.
      * `backend`: imatge `hashicorp/http-echo` amb l'argument `-text="Hola des del backend"`, 2 rèpliques, sense port publicat.
-     * `monitor`: imatge `prom/prometheus:latest`, 1 rèplica, port 9090 publicat.
+     * `monitor`: imatge `prom/prometheus:v3.17.0`, 1 rèplica, port 9090 publicat.
    * Defineix dues xarxes: `public` i `internal` (aquesta darrera marcada com a interna).
    * Connecta `frontend` a `public`, `backend` a `internal`, i `monitor` a ambdues.
 
@@ -573,7 +573,7 @@ Tasques:
    * Redesplega i observa el rolling update amb `docker stack ps demo`.
 
 6. **Simular un entorn de producció**:
-   * Crea un fitxer `docker-compose.produdction.yml` que:
+   * Crea un fitxer `docker-compose.production.yml` que:
      * Augmenti les rèpliques de `frontend` a 6.
      * Afegeixi límits de recursos a `backend` (256M memòria, 0.5 CPU).
      * Restringeixi `monitor` a nodes amb rol `manager`.

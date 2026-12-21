@@ -10,7 +10,7 @@ weight: 5
 slug: basic
 ---
 
-Aquest article és la introducció a Docker i Docker Compose del mòdul d'Aplicacions Web del segon curs del [*](CFGM) en Sistemes Microinformàtics i Xarxes ([*](SMX)). Al llarg del curs desplegarem gestors de continguts, plataformes d'aprenentatge i serveis al nigul com WordPress, Moodle o Nextcloud, utilitzant contenidors.
+Aquest article és la introducció a Docker i Docker Compose per al [*](CFGM) en Sistemes Microinformàtics i Xarxes ([*](SMX)). Al llarg del curs desplegarem gestors de continguts, plataformes d'aprenentatge i serveis al nigul com WordPress, Moodle o Nextcloud, utilitzant contenidors.
 
 Aquí veurem només el que ens farà falta per desplegar aquestes aplicacions i entendre què estam fent. Qui vulgui aprofundir pot fer ús de les sèries completes de [Docker Engine]({{<relref "/posts/docker/engine/" >}}) i [Docker Compose]({{<relref "/posts/docker/compose/" >}}).
 

@@ -46,14 +46,15 @@ Cada xarxa té un propòsit diferent:
 Quan executam un contenidor sense especificar cap xarxa, Docker el connecta a la xarxa `bridge` per defecte:
 
 ```bash
-docker run --name nginx-test --detach nginx:1.29-alpine
-docker inspect nginx-test --format '{{.NetworkSettings.IPAddress}}'
+docker run --name nginx-test --detach nginx:1.30-alpine
+docker inspect nginx-test \
+  --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
 ```
 
 El contenidor rep una IP de la xarxa bridge (per exemple, `172.17.0.2`). Tanmateix, la xarxa bridge per defecte té una limitació important: **no proporciona resolució DNS automàtica pel nom del contenidor**.
 
 ```bash
-docker run --rm alpine ping -c 2 nginx-test
+docker run --rm alpine:3.24 ping -c 2 nginx-test
 ```
 
 Aquesta comanda fallarà amb "bad address 'nginx-test'" perquè la xarxa bridge per defecte no resol noms de contenidor.
@@ -121,12 +122,12 @@ docker network create test-dns
 docker run --name server-a \
   --network test-dns \
   --detach \
-  alpine sleep 3600
+  alpine:3.24 sleep 3600
 
 docker run --name server-b \
   --network test-dns \
   --detach \
-  alpine sleep 3600
+  alpine:3.24 sleep 3600
 ```
 
 Ara, des de `server-a`, podem fer ping a `server-b` pel seu nom:
@@ -263,7 +264,7 @@ docker run --name webapp-app \
   --workdir /app \
   --env DATABASE_HOST=webapp-db \
   --detach \
-  python:3.13-slim \
+  python:3.14-slim \
   python app.py
 ```
 
@@ -312,7 +313,7 @@ docker run --name webapp-nginx \
   --volume ~/Projects/webapp-demo/nginx:/etc/nginx/conf.d:ro \
   --publish 8080:80 \
   --detach \
-  nginx:1.29-alpine
+  nginx:1.30-alpine
 ```
 
 ### Verificació
@@ -414,7 +415,7 @@ docker network disconnect webapp-net existing-container
 El driver `host` elimina l'aïllament de xarxa entre el contenidor i l'amfitrió. El contenidor usa directament la interfície de xarxa de l'amfitrió:
 
 ```bash
-docker run --rm --network host nginx:1.29-alpine
+docker run --rm --network host nginx:1.30-alpine
 ```
 
 Amb `--network host`:
@@ -438,7 +439,7 @@ La xarxa `host` només funciona a Linux. A MacOS i Windows, Docker s'executa din
 El driver `none` desconnecta completament el contenidor de qualsevol xarxa:
 
 ```bash
-docker run --rm --network none alpine ip addr
+docker run --rm --network none alpine:3.24 ip addr
 ```
 
 El contenidor només tendrà la interfície de loopback (`lo`). Això és útil, per exemple, per a:
@@ -457,7 +458,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 1. Crea una xarxa anomenada `exercici-net`.
 2. Executa un contenidor MariaDB anomenat `exercici-db` connectat a la xarxa, amb una base de dades `testdb`, usuari `testuser` i contrasenya `testpass`.
-3. Executa un contenidor Adminer (`adminer:latest`) anomenat `exercici-adminer` connectat a la mateixa xarxa, publicant el port 8080.
+3. Executa un contenidor Adminer (`adminer:6`) anomenat `exercici-adminer` connectat a la mateixa xarxa, publicant el port 8080.
 4. Accedeix a Adminer des del navegador i connecta't a MariaDB usant el nom del contenidor com a servidor.
 5. Crea una taula i insereix algunes dades per verificar la connexió.
 6. Usa `docker network inspect` per veure els dos contenidors connectats.

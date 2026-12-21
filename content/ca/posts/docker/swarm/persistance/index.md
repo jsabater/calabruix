@@ -61,7 +61,7 @@ I, finalment, també podem muntar un sistema de fitxers temporal:
 docker service create \
   --name cache \
   --mount type=tmpfs,target=/tmp/cache,tmpfs-size=100M \
-  redis:7-alpine
+  redis:8.12-alpine
 ```
 
 ## Estratègies
@@ -322,7 +322,7 @@ docker service create \
   --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
   --mount type=bind,source=/run/docker/plugins,target=/run/docker/plugins \
   --mount type=bind,source=/var/lib/democratic-csi,target=/var/lib/csi \
-  democraticcsi/democratic-csi:latest --config /config/config.yaml
+  democraticcsi/democratic-csi:v1.9.5 --config /config/config.yaml
 ```
 
 **Creació de volums**
@@ -400,7 +400,7 @@ docker service create \
   --name redis-master \
   --constraint 'node.labels.redis==master' \
   --mount type=volume,source=redis-data,target=/data \
-  redis:7-alpine
+  redis:8.12-alpine
 ```
 
 I acabaríem configurant els servei secundari, en aquest cas amb dues rèpliques:
@@ -409,7 +409,7 @@ I acabaríem configurant els servei secundari, en aquest cas amb dues rèpliques
 docker service create \
   --name redis-slave \
   --replicas 2 \
-  redis:7-alpine redis-server --slaveof redis-master 6379
+  redis:8.12-alpine redis-server --slaveof redis-master 6379
 ```
 
 Avantatges:
@@ -431,7 +431,7 @@ El serveis sense estat (stateless) no guarden dades persistents. Tota la informa
 Un servidor web sense estat és fàcil de gestionar:
 
 ```bash
-docker service create --name webserver --replicas 5 nginx:1.26
+docker service create --name webserver --replicas 5 nginx:1.30
 ```
 
 En canvi, els serveis amb estat (stateful) guarden dades que han de persistir entre reinicis o moviments. Per tant, requereixen estratègies especials de persistència. Exemples: bases de dades, cues de missatges, sistemes de fitxers.
@@ -459,12 +459,12 @@ Independentment de l'estratègia de persistència, els *backups* són essencials
 docker run --rm \
   -v db-data:/source:ro \
   -v /backups:/backup \
-  alpine tar czf /backup/db-data-$(date +%Y%m%d).tar.gz -C /source .
+  alpine:3.24 tar czf /backup/db-data-$(date +%Y%m%d).tar.gz -C /source .
 ```
 
 Aquesta comanda crea un arxiu comprimit `.tar.gz` amb els continguts del volum de Docker anomenat `db-data` i el guarda al directori local `/backups`. Ho fa aixecant un contenidor temporal molt lleuger només amb el propòsit d'executar l'ordre `tar`, i llavors immediatament esborrant el contenidor una vegada ha acabat de fer la còpia. Com a mesura de seguretat, munta el volum en mode només lectura per evitar que el procés de *backup* modifiqui accidentalment les dades al volum de base dades.
 
-De totes formes, per a les bases de dades és millor usar les eines natives, que garanteixen consistència i permeten fer-ho mentres l'aplicació s'està executant:
+De totes formes, per a les bases de dades és millor usar les eines natives, que garanteixen consistència i permeten fer-ho mentre l'aplicació s'està executant:
 
 ```bash
 # PostgreSQL
@@ -504,7 +504,7 @@ Requisits:
 Tasques:
 
 1. **Crear un servei amb volum sense restriccions**:
-   * Crea un servei `notes` amb la imatge `caddy:2-alpine` i un volum muntat a `/data`.
+   * Crea un servei `notes` amb la imatge `caddy:2.11-alpine` i un volum muntat a `/data`.
    * No afegeixis cap restricció.
    * Identifica a quin node s'executa amb `docker service ps notes`.
    * Accedeix al contenidor i crea un fitxer a `/data`:
@@ -544,7 +544,7 @@ Tasques:
        --name notes \
        --constraint 'node.labels.storage==local' \
        --mount type=volume,source=notes-data,target=/data \
-       caddy:2-alpine
+       caddy:2.11-alpine
      ```
    * Crea un fitxer a `/data` com abans.
 

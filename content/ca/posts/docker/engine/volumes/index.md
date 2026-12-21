@@ -16,6 +16,8 @@ Els contenidors Docker són **efímers** per disseny: quan eliminam un contenido
 
 En aquest article veurem com els **volums** resolen aquest problema, permetent que les dades sobrevisquin al cicle de vida dels contenidors.
 
+> El contenidor és d'usar i tirar, les dades van als volums i la configuració va al `compose.yaml` i al `.env`.
+
 ## La pèrdua de dades
 
 Per il·lustrar el problema, usarem [MongoDB](https://hub.docker.com/_/mongo), una base de dades documental NoSQL. Començarem executant un contenidor sense cap volum:
@@ -239,13 +241,23 @@ docker volume rm mongo-data
 No podem eliminar un volum que estigui en ús per un contenidor (en execució o aturat). Primer hem d'eliminar el contenidor.
 {{< /alert >}}
 
-Per eliminar tots els volums que no estiguin en ús:
+Per eliminar tots els volums anònims (els veurem més endavant) que no estiguin en ús:
 
 ```bash
-docker volume prune --force
+docker volume prune
+```
+
+Per eliminar també els volums amb nom, hem d'afegir l'opció `--all`:
+
+```bash
+docker volume prune --all
 ```
 
 El paràmetre `--force` farà que Docker no demani confirmació abans d'eliminar els volums.
+
+{{< alert >}}
+L'opció `--all` elimina les dades de tots els projectes que no tenguin cap contenidor creat en aquell moment. Convé revisar abans la sortida de `docker volume ls`.
+{{< /alert >}}
 
 ## Bind mounts
 
@@ -256,11 +268,12 @@ Les diferències principals:
 | Característica | Volums                              | Bind mounts                                 |
 |----------------|-------------------------------------|---------------------------------------------|
 | Ubicació       | Gestionada per Docker[^1]           | Qualsevol directori de l'amfitrió           |
-| Creació        | `docker volume create` o automàtica | El directori ha d'existir                   |
+| Creació        | `docker volume create` o automàtica | Convé que el directori ja existeixi[^2]     |
 | Portabilitat   | Alta (Docker ho gestiona tot)       | Baixa (depèn de l'estructura de l'amfitrió) |
 | Cas d'ús típic | Dades de producció, bases de dades  | Desenvolupament, compartir codi font        |
 
 [^1]: Per defecte `/var/lib/docker/volumes/` a Debian/Ubuntu.
+[^2]: Amb `--volume`, Docker crea el directori si no existeix, però el propietari serà `root`. Amb `--mount`, la comanda falla.
 
 ### Exemple
 
@@ -270,7 +283,7 @@ Suposem que volem compartir un directori de configuració amb un contenidor de [
 mkdir --parents ~/valkey-config
 ```
 
-I, en segon lloc, crearem un fitxer de configuració `~/valkey-config/valkey.conf` amb el segÜent contingut:
+I, en segon lloc, crearem un fitxer de configuració `~/valkey-config/valkey.conf` amb el següent contingut:
 
 ```ini
 maxmemory 100mb
@@ -284,13 +297,13 @@ Ara executam un contenidor Valkey muntant aquest directori:
 docker run --name valkey-demo \
   --volume ~/valkey-config:/usr/local/etc/valkey:ro \
   --detach \
-  valkey/valkey:9.0-alpine \
+  valkey/valkey:9.2-alpine \
   valkey-server /usr/local/etc/valkey/valkey.conf
 ```
 
 Analitzem l'opció `--volume`:
 
-- `~/valkey-config`: Directori de l'amfitrió (ruta absoluta o relativa a home).
+- `~/valkey-config`: Directori de l'amfitrió (ruta absoluta, o relativa si comença per `./`).
 - `/usr/local/etc/valkey`: Directori dins del contenidor.
 - `:ro`: Muntar el volum en mode només lectura (*read-only*).
 
@@ -335,7 +348,7 @@ docker run --name nginx-dev \
   --volume ~/Projects/web:/usr/share/nginx/html:ro \
   --publish 8080:80 \
   --detach \
-  nginx:1.29-alpine
+  nginx:1.30-alpine
 ```
 
 Si carregam `http://localhost:8080/` al navegador veurem el contingut de l'aplicació. Ara, si modificam el fitxer `~/Projects/web/index.html`, els canvis es reflecteixen immediatament sense reiniciar el contenidor:
@@ -370,7 +383,7 @@ Els volums anònims són útils per a proves ràpides, però dificulten la gesti
 
 De vegades necessitam accedir directament a les dades d'un volum sense passar pel contenidor. Hi ha diverses maneres de fer-ho.
 
-Suposem que tenim tenim un volum `nginx-web` amb un contenidor NGINX que en fa ús:
+Suposem que tenim un volum `nginx-web` amb un contenidor NGINX que en fa ús:
 
 ```bash
 docker volume create nginx-web
@@ -378,17 +391,17 @@ docker volume create nginx-web
 docker run --name nginx-temp \
   --volume nginx-web:/usr/share/nginx/html \
   --detach \
-  nginx:1.29-alpine
+  nginx:1.30-alpine
 ```
 
 **Accés amb un contenidor auxiliar**
 
-Una forma habitual es muntar el volum en un contenidor auxiliar per inspeccionar-lo.
+Una forma habitual és muntar el volum en un contenidor auxiliar per inspeccionar-lo.
 
 ```bash
 docker run --rm -it \
   --volume nginx-web:/data:ro \
-  alpine \
+  alpine:3.24 \
   ls -la /data
 ```
 
@@ -415,8 +428,8 @@ Per fer una còpia de seguretat d'un volum que conté fitxers estàtics (com ara
 ```bash
 docker run --rm \
   --volume nginx-web:/source:ro \
-  --volume $(pwd):/backup \
-  alpine \
+  --volume ./:/backup \
+  alpine:3.24 \
   tar --create --gzip --file /backup/nginx-backup.tar.gz \
   --directory /source .
 ```
@@ -424,7 +437,7 @@ docker run --rm \
 Aquesta comanda:
 
 1. Munta el volum `nginx-web` en mode només lectura a `/source`
-2. Munta el directori actual a `/backup`
+2. Munta el directori actual (`./`) a `/backup`
 3. Crea un arxiu comprimit amb el contingut del volum
 
 Per restaurar:
@@ -432,8 +445,8 @@ Per restaurar:
 ```bash
 docker run --rm \
   --volume nginx-web:/target \
-  --volume $(pwd):/backup:ro \
-  alpine \
+  --volume ./:/backup:ro \
+  alpine:3.24 \
   tar --extract --gzip --file /backup/nginx-backup.tar.gz \
   --directory /target
 ```
@@ -457,7 +470,7 @@ I continuarem eliminant els volums:
 docker volume rm mongo-data nginx-web
 ```
 
-Per a eliminar volums no utilitzats, incloent els anònims, podem usam:
+Per a eliminar els volums anònims que ja no s'utilitzen, com el del contenidor `mongo-anon`, podem usar:
 
 ```bash
 docker volume prune --force
@@ -615,7 +628,7 @@ docker volume rm pg-biblioteca
 **Bind mount per a desenvolupament web**
 
 1. Crea un directori al teu directori `~/Projects` anomenat `webapp` amb un fitxer `index.html` que contengui una pàgina HTML bàsica amb un títol i un paràgraf.
-2. Executa un contenidor Caddy (`caddy:2-alpine`) que munti aquest directori com a arrel del servidor web, publicant el port 8080.
+2. Executa un contenidor Caddy (`caddy:2.11-alpine`) que munti aquest directori com a arrel del servidor web, publicant el port 8080.
 3. Accedeix a la pàgina des del navegador a `http://localhost:8080/`.
 4. Modifica el fitxer `index.html` afegint-hi més contingut i comprova que els canvis es reflecteixen sense reiniciar el contenidor.
 5. Crea un subdirectori `css` amb un fitxer `estils.css` i enllaça'l des de l'HTML.
@@ -653,7 +666,7 @@ docker run --name caddy-dev \
   --volume ~/webapp:/usr/share/caddy:ro \
   --publish 8080:80 \
   --detach \
-  caddy:2-alpine
+  caddy:2.11-alpine
 ```
 
 Modificació del fitxer HTML:

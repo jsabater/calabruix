@@ -30,7 +30,7 @@ services:
       - "3000:3000"
 
   adminer:
-    image: adminer:latest
+    image: adminer:6
     profiles:
       - dev
     ports:
@@ -63,7 +63,7 @@ Un servei pot pertànyer a diversos perfils, i s'activarà si qualsevol d'ells e
 ```yaml
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     profiles:
       - monitoring
       - dev
@@ -277,7 +277,7 @@ POSTGRES_PASSWORD=canvia_aquesta_contrasenya
 POSTGRES_DB=n8n
 
 # N8N
-N8N_VERSION=2.17.3
+N8N_VERSION=3.6.8
 N8N_ENCRYPTION_KEY=clau_aleatoria_minim_32_caracters
 N8N_HOST=localhost
 N8N_PORT=5678
@@ -354,7 +354,7 @@ services:
       retries: 5
 
   redis:
-    image: redis:8.6-alpine
+    image: redis:8.12-alpine
     volumes:
       - redis-data:/data
     healthcheck:
@@ -388,7 +388,7 @@ services:
     restart: unless-stopped
 
   mailpit:
-    image: axllent/mailpit:1.29
+    image: axllent/mailpit:v1.35
     ports:
       - "8025:8025"
     environment:
@@ -444,7 +444,7 @@ POSTGRES_PASSWORD=contrasenya_molt_segura_i_llarga
 POSTGRES_DB=n8n
 
 # N8N
-N8N_VERSION=2.17.3
+N8N_VERSION=3.6.8
 N8N_ENCRYPTION_KEY=clau_produccio_aleatoria_32_caracters_minim
 N8N_HOST=n8n.exemple.com
 N8N_PORT=5678
@@ -547,11 +547,12 @@ Es proposen dos exercicis pràctics per facilitar l’aprenentatge progressiu.
 
 Partint d'un stack bàsic amb una aplicació web i PostgreSQL, afegeix serveis opcionals que només s'activin en desenvolupament:
 
-1. Crea un `compose.yaml` amb un servei `web` (usa `nginx:alpine` com a exemple) i un servei `db` amb PostgreSQL.
+1. Crea un `compose.yaml` amb un servei `web` (usa `nginx:1.30-alpine` com a exemple) i un servei `db` amb PostgreSQL.
 2. Afegeix un servei `adminer` (interfície web per gestionar PostgreSQL) amb el perfil `dev`.
 3. Afegeix un servei `mailpit` amb el perfil `dev`.
 4. Verifica que sense perfil només s'arrenquen `web` i `db`.
 5. Verifica que amb el perfil `dev` s'arrenquen tots els serveis.
+6. En acabar, elimina tots els recursos amb `docker compose --profile dev down --volumes`.
 
 > Pista: Adminer usa el port 8080 per defecte i es connecta a PostgreSQL usant el nom del servei (`db`) com a servidor.
 
@@ -578,7 +579,7 @@ Crea el fitxer `compose.yaml`:
 ```yaml
 services:
   web:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     ports:
       - "8080:80"
     depends_on:
@@ -602,7 +603,7 @@ services:
     restart: unless-stopped
 
   adminer:
-    image: adminer:latest
+    image: adminer:6
     profiles:
       - dev
     ports:
@@ -613,7 +614,7 @@ services:
     restart: unless-stopped
 
   mailpit:
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.35
     profiles:
       - dev
     ports:
@@ -663,13 +664,14 @@ Accedeix a Mailpit a `http://localhost:8025/`.
 
 Crea una configuració per a una aplicació amb diferents paràmetres segons l'entorn:
 
-1. Crea un `compose.yaml` base amb un servei `app` (usa `nginx:1.29-alpine`) i un servei `db` amb PostgreSQL.
+1. Crea un `compose.yaml` base amb un servei `app` (usa `nginx:1.30-alpine`) i un servei `db` amb PostgreSQL.
 2. Crea fitxers `.env.development` i `.env.production` amb:
    - Diferents contrasenyes de base de dades.
    - Diferent nivell de log (`debug` vs `warn`).
 3. Crea `compose.dev.yaml` que exposi el port de PostgreSQL per accedir-hi des de l'amfitrió.
 4. Crea `compose.prod.yaml` que no exposi el port de PostgreSQL i configuri `restart: always`.
 5. Verifica que pots arrencar cada entorn correctament.
+6. En acabar, elimina tots els recursos amb `down --volumes`, especificant els mateixos fitxers que en arrencar.
 
 {{< details summary="Respostes" >}}
 
@@ -707,7 +709,7 @@ Crea el fitxer `compose.yaml`:
 ```yaml
 services:
   app:
-    image: nginx:1.29-alpine
+    image: nginx:1.30-alpine
     ports:
       - "80:80"
     environment:

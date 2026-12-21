@@ -81,13 +81,13 @@ Un Dockerfile consisteix en una sèrie d'instruccions, cadascuna amb un propòsi
 Especifica la imatge base sobre la qual construirem. Ha de ser la primera instrucció del Dockerfile (excepte comentaris i `ARG`).
 
 ```dockerfile
-FROM python:3.13-slim
+FROM python:3.14-slim
 ```
 
 Podem usar `AS` per donar nom a una etapa (útil per a multi-stage builds):
 
 ```dockerfile
-FROM python:3.13-slim AS builder
+FROM python:3.14-slim AS builder
 ```
 
 **RUN**
@@ -149,14 +149,14 @@ ENV PYTHONUNBUFFERED=1
 Defineix variables que només estan disponibles durant la construcció (no en temps d'execució):
 
 ```dockerfile
-ARG PYTHON_VERSION=3.13
+ARG PYTHON_VERSION=3.14
 FROM python:${PYTHON_VERSION}-slim
 ```
 
 Les podem passar en temps de construcció:
 
 ```bash
-docker build --build-arg PYTHON_VERSION=3.14 --tag myapp:latest .
+docker build --build-arg PYTHON_VERSION=3.13 --tag myapp:latest .
 ```
 
 **EXPOSE**
@@ -259,7 +259,7 @@ Excloure fitxers innecessaris:
 Cada instrucció del Dockerfile crea una **capa** a la imatge. Docker manté una cache d'aquestes capes i les reutilitza si no han canviat:
 
 ```
-Step 1/7 : FROM python:3.13-slim
+Step 1/7 : FROM python:3.14-slim
  ---> Using cache
 Step 2/7 : WORKDIR /app
  ---> Using cache
@@ -394,7 +394,7 @@ Dockerfile*
 Finalment, el Dockerfile que ho uneix tot:
 
 ```dockerfile
-FROM python:3.13-slim
+FROM python:3.14-slim
 
 # Evitar que Python escrigui fitxers .pyc
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -482,16 +482,13 @@ Hauríem d'obtenir la següent sortida:
 
 ### Documentació
 
-Django Ninja genera documentació interactiva de l'API automàticament. Amb el contenidor en execució, accedim a:
-
-- Swagger UI: http://localhost:8000/api/docs
-- ReDoc: http://localhost:8000/api/redoc
+Django Ninja genera documentació interactiva de l'API automàticament. Amb el contenidor en execució, accedim a `http://localhost:8000/api/docs`, on trobarem Swagger UI.
 
 **Swagger UI** és una interfície interactiva que permet explorar i provar els endpoints de l'API directament des del navegador. Podem veure els paràmetres que accepta cada endpoint, executar peticions i inspeccionar les respostes, tot sense necessitat d'usar `curl` o eines externes.
 
-**ReDoc** és una alternativa de només lectura, amb un disseny net i orientat a la documentació. És ideal per compartir amb altres desenvolupadors o per consultar l'especificació de l'API sense la part interactiva.
+**ReDoc** és una alternativa de només lectura, amb un disseny net i orientat a la documentació. És ideal per compartir amb altres desenvolupadors o per consultar l'especificació de l'API sense la part interactiva. Per usar-la en lloc de Swagger UI, hem d'importar `Redoc` de `ninja` i crear l'API amb `NinjaAPI(docs=Redoc())`.
 
-Ambdues interfícies es generen a partir de l'especificació OpenAPI que Django Ninja crea automàticament, basant-se en els endpoints i els *type hints* de les funcions. No cal cap configuració addicional.
+Ambdues interfícies es generen a partir de l'especificació OpenAPI que Django Ninja crea automàticament, basant-se en els endpoints i els *type hints* de les funcions.
 
 ### Neteja
 
@@ -521,7 +518,7 @@ El compilador de Go, però, ocupa centenars de megabytes. No té sentit incloure
 
 ```dockerfile
 # Etapa 1: Construcció
-FROM golang:1.26-alpine3.23 AS builder
+FROM golang:1.27-alpine3.24 AS builder
 WORKDIR /app
 COPY go.mod go.sum ./
 RUN go mod download
@@ -529,7 +526,7 @@ COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -o /app/server .
 
 # Etapa 2: Imatge final
-FROM alpine:3.23
+FROM alpine:3.24
 RUN apk --no-cache add ca-certificates
 WORKDIR /app
 COPY --from=builder /app/server .
@@ -550,7 +547,7 @@ Els multi-stage builds resolen aquest problema: una primera etapa amb Node.js co
 
 ```dockerfile
 # Etapa 1: Compilar assets amb Node.js
-FROM node:25.9-alpine23.3 AS assets
+FROM node:26-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -558,7 +555,7 @@ COPY frontend/ ./frontend/
 RUN npm run build
 
 # Etapa 2: Imatge Python per a producció
-FROM python:3.13-slim AS production
+FROM python:3.14-slim AS production
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -600,7 +597,7 @@ Les següents pràctiques provenen de l'experiència acumulada de la comunitat i
 
 **Usar imatges base oficials i específiques**
 
-Hem d'usar `python:3.13-slim` en lloc de `python:latest`. L'etiqueta `latest` canvia amb el temps, i el que funciona avui pot fallar demà quan es publiqui una nova versió. Especificar la versió garanteix builds reproduïbles: qualsevol persona que construeixi la imatge obtindrà el mateix resultat.
+Hem d'usar `python:3.14-slim` en lloc de `python:latest`. L'etiqueta `latest` canvia amb el temps, i el que funciona avui pot fallar demà quan es publiqui una nova versió. Especificar la versió garanteix builds reproduïbles: qualsevol persona que construeixi la imatge obtindrà el mateix resultat.
 
 **Minimitzar el nombre de capes**
 
@@ -685,7 +682,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 1. Crea un directori de projecte amb un fitxer `index.html` personalitzat i un fitxer `nginx.conf` amb una configuració bàsica.
 2. Escriu un Dockerfile que:
-   - Parteixi de `nginx:alpine`
+   - Parteixi de `nginx:1.30-alpine`
    - Copiï el fitxer HTML al directori corresponent
    - Copiï la configuració personalitzada
    - Defineixi un `HEALTHCHECK`
@@ -693,6 +690,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 3. Construeix la imatge amb el tag `mynginx:1.0`.
 4. Executa un contenidor i verifica que serveix el contingut personalitzat.
 5. Usa `docker history` per veure les capes de la imatge.
+6. Elimina el contenidor i la imatge.
 
 ### Exercici 2
 
@@ -700,10 +698,11 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 1. Crea una aplicació Java mínima (un "Hello World" que s'executi contínuament mostrant l'hora cada 5 segons).
 2. Escriu un Dockerfile multi-stage que:
-   - Etapa 1: Usi `maven:3.9-eclipse-temurin-21` per compilar l'aplicació
-   - Etapa 2: Usi `eclipse-temurin:21-jre-alpine` per executar-la
+   - Etapa 1: Usi `maven:3.9-eclipse-temurin-25` per compilar l'aplicació
+   - Etapa 2: Usi `eclipse-temurin:25-jre-alpine` per executar-la
 3. Construeix la imatge i compara la mida amb una imatge que inclogui tot el JDK.
 4. Executa el contenidor i verifica que funciona correctament.
 5. Comprova els logs amb `docker logs --follow`.
+6. Elimina el contenidor i la imatge.
 
 > Pista: Consulta la documentació de Maven per a l'estructura bàsica d'un projecte Java.

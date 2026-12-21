@@ -200,17 +200,21 @@ services:
 
 Amb aquesta configuració, si escalem a 3 instàncies, Docker assignarà:
 
-| Instància | Port de l'amfitió | Port del contenidor |
-|-----------|-------------------|---------------------|
-| Primera   | 8080              | 8080                |
-| Segona    | 8081              | 8080                |
-| Tercera   | 8082              | 8080                |
+| Instància | Port de l'amfitrió | Port del contenidor |
+|-----------|--------------------|---------------------|
+| Primera   | 8080               | 8080                |
+| Segona    | 8081               | 8080                |
+| Tercera   | 8082               | 8080                |
 
-Si intentam escalar a més de 3 instàncies, Docker donarà error perquè no hi ha prou ports al rang.
+A destacar:
 
-**Volums**: Si el servei escriu a un volum, cal assegurar-se que les instàncies no entrin en conflicte. Per a dades compartides, usam volums de només lectura o sistemes de fitxers distribuïts, e.g., [CephFS](https://ceph.com/) o [GlusterFS](https://www.gluster.org/).
+* Si intentam escalar a més de 3 instàncies, Docker donarà error perquè no hi ha prou ports al rang.
 
-**Sessions**: Si l'aplicació manté estat en memòria (sessions, caché), cal externalitzar-lo (Redis, Valkey, base de dades) o usar *sticky sessions* al balancejador.
+* **Noms**: Si el servei té un `container_name`, no el podem escalar, perquè no hi pot haver dos contenidors amb el mateix nom.
+
+* **Volums**: Si el servei escriu a un volum, cal assegurar-se que les instàncies no entrin en conflicte. Per a dades compartides, usam volums de només lectura o sistemes de fitxers distribuïts, e.g., [CephFS](https://ceph.com/) o [GlusterFS](https://www.gluster.org/).
+
+* **Sessions**: Si l'aplicació manté estat en memòria (sessions, caché), cal externalitzar-lo (Redis, Valkey, base de dades) o usar *sticky sessions* al balancejador.
 
 ### Escalat declaratiu
 
@@ -228,9 +232,9 @@ Amb aquesta configuració, `docker compose up` crearà automàticament tres inst
 
 ## Logging
 
-Docker Compose permet configurar com es gestionen els logs dels contenidors a través dels control·ladors o *drivers* de *logging*.
+Docker Compose permet configurar com es gestionen els logs dels contenidors a través dels controladors o *drivers* de *logging*.
 
-La configuració bàsica és la seguent:
+La configuració bàsica és la següent:
 
 ```yaml
 services:
@@ -249,14 +253,14 @@ Aquesta configuració:
 - Limita cada fitxer de log a 10 MB.
 - Manté un màxim de 3 fitxers (rotació automàtica).
 
-Els següents control·ladors de *logging* estan disponibles:
+Els següents controladors de *logging* estan disponibles:
 
 | Driver      | Descripció                                                           |
 |-------------|----------------------------------------------------------------------|
 | `json-file` | Guarda els logs en format JSON al sistema de fitxers (predeterminat) |
 | `local`     | Similar a `json-file` però amb compressió                            |
 | `syslog`    | Envia els logs al dèmon `syslog`                                     |
-| `journald`  | Envia els logs a i`systemd-journald`                                 |
+| `journald`  | Envia els logs a `systemd-journald`                                  |
 | `none`      | Desactiva el logging                                                 |
 | `fluentd`   | Envia els logs a Fluentd                                             |
 | `gelf`      | Envia els logs en format GELF (Graylog)                              |
@@ -308,8 +312,10 @@ En aquest exemple:
 Per usar el driver Loki, cal instal·lar-lo prèviament:
 
 ```bash
-docker plugin install grafana/loki-docker-driver:3.7-amd64 --alias loki --grant-all-permissions
+docker plugin install grafana/loki-docker-driver:3.7.11-amd64 --alias loki --grant-all-permissions
 ```
+
+> El sufix de l'etiqueta indica l'arquitectura. En màquines ARM hem d'usar `3.7.11-arm64`.
 
 ## Contenidors d'inicialització
 
@@ -360,7 +366,7 @@ Podem encadenar diverses tasques d'inicialització:
 # compose.yaml
 services:
   create-dirs:
-    image: busybox
+    image: busybox:1.38
     command: mkdir -p /data/uploads /data/cache
     volumes:
       - app-data:/data
@@ -432,7 +438,7 @@ Un exemple de configuració bàsica amb Traefik seria el següent:
 # compose.yaml
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     command:
       - "--api.dashboard=true"
       - "--api.insecure=true"
@@ -469,7 +475,7 @@ De forma anàloga podem configurar múltiples serveis:
 # compose.yaml
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedByDefault=false"
@@ -613,7 +619,7 @@ x-restart-policy: &restart-policy
 
 services:
   traefik:
-    image: traefik:v3.6
+    image: traefik:v3.8
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedByDefault=false"
@@ -940,6 +946,8 @@ Crea un `compose.yaml` per a una aplicació web amb els següents requisits:
    - Serveix contingut al port 80.
 
 4. Usa extensions YAML per evitar repetició.
+
+En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 Proposta d'script SQL d'inicialització `init.sql`:
 

@@ -59,7 +59,7 @@ Els bind mounts munten un directori o fitxer de l'amfitrió directament dins el 
 ```yaml
 services:
   webapp:
-    image: nginx:alpine
+    image: nginx:1.30-alpine
     volumes:
       - ./src:/usr/share/nginx/html:ro
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
@@ -233,8 +233,10 @@ docker volume ls -f dangling=true
 I per eliminar-los usarem:
 
 ```bash
-docker volume prune
+docker volume prune --all
 ```
+
+Sense l'opció `--all`, Docker només elimina els volums anònims i conserva els que tenen nom. Abans de confirmar, convé revisar la llista: s'hi inclouen els volums de qualsevol projecte que hàgim aturat amb `docker compose down`.
 
 ## Exemple pràctic
 
@@ -275,7 +277,7 @@ Per a aquest exemple pràctic usarem dos serveis i un volum al nostre fitxer `co
 ```yaml
 services:
   metabase:
-    image: metabase/metabase:v0.59.x
+    image: metabase/metabase:v0.66.x
     container_name: metabase
     depends_on:
       db:
@@ -471,7 +473,7 @@ ls -lh ~/Projects/metabase/backups/
 En aquest exercici es proposa simular una pèrdua total de dades i restaurar el sistema des d'una còpia de seguretat. Passos:
 
 1. Parteix de l'exemple de Metabase amb la còpia de seguretat de l'exercici anterior.
-2. Assegura't de que tens una còpia de seguretat recent al directori `~/Projects/metabase/backups/`.
+2. Assegura't que tens una còpia de seguretat recent al directori `~/Projects/metabase/backups/`.
 3. Accedeix a Metabase i crea alguna configuració addicional, e.g., afegeix un document usant l'opció `New > Document`, que pots guardar a dins la `Personal collection` del teu usuari.
 4. Fes una nova còpia de seguretat amb `pg_dump`.
    ```bash
@@ -494,6 +496,7 @@ En aquest exercici es proposa simular una pèrdua total de dades i restaurar el 
      /backups/metabase_YYYYMMDD_HHMMSS.pgc
    ```
 8. Accedeix a `http://localhost:3000/` i verifica que les dades s'han recuperat.
+9. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > En un entorn de producció, les còpies de seguretat s'executen de forma automatitzada, e.g., amb cron job o un servei dedicat, i s'emmagatzemen en un lloc segur fora del servidor, e.g., un bucket d'S3 o un servidor de backups.
 

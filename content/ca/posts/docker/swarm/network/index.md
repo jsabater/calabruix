@@ -92,7 +92,7 @@ Imaginem que tenim dos serveis: `api` i `database`, ambdós connectats a la xarx
 
 ```bash
 docker network create --driver overlay backend
-docker service create --name database --network backend postgres:16
+docker service create --name database --network backend postgres:18
 docker service create --name api --network backend myapp/api
 ```
 
@@ -239,7 +239,7 @@ Una vegada creades les xarxes, connectarem els serveis a les xarxes pertinents:
 
 ```bash
 # El proxy invers es connecta al frontend
-docker service create --name proxy --network frontend --publish 80:80 traefik:v3.6
+docker service create --name proxy --network frontend --publish 80:80 traefik:v3.8
 
 # L'API es connecta a ambdues xarxes
 docker service create --name api --network frontend --network backend myapp/api
@@ -325,7 +325,7 @@ Tasques:
    * Verifica que ambdues apareixen a `docker network ls`.
 
 2. **Desplegar una base de dades aïllada**:
-   * Crea un servei `redis` amb la imatge `redis:7-alpine`, connectat només a `db-private`.
+   * Crea un servei `redis` amb la imatge `redis:8.12-alpine`, connectat només a `db-private`.
    * Verifica que el servei està en execució.
 
 3. **Desplegar una aplicació web**:
