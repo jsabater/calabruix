@@ -2,8 +2,8 @@
 title: "Pràctica final de desplegament"
 date: 2026-06-11
 lastmod: 2026-06-13
-description: "Desplegament complet d'una aplicació web amb Docker Compose, amb proxy invers, API, base de dades, cache i cues de missatges"
-summary: "Desplegament complet d'una aplicació web amb proxy invers, API, base de dades, cache i cues de missatges"
+description: "Desplegament complet d'una aplicació web amb Docker Compose, amb proxy invers, API, base de dades, memòria cau i cues de missatges"
+summary: "Desplegament complet d'una aplicació web amb proxy invers, API, base de dades, memòria cau i cues de missatges"
 categories: ["teaching"]
 tags: ["docker", "compose", "assignment"]
 series: ["Docker Compose"]
@@ -14,32 +14,31 @@ slug: practica
 
 En aquesta pràctica final, desplegareu l'aplicació **Sports Club**, una API REST desenvolupada amb Django Ninja que gestiona un petit club d'atletisme, i afegireu nous serveis, aplicant tots els conceptes treballats durant la sèrie de Docker Compose per crear un entorn de desplegament complet, segur i mantenible.
 
-L'aplicació [Sports Club](https://github.com/jsabater/sportsclub) és un projecte de codi obert, disponible a Github, específicament creat perquè l'alumnat disposi d'una API REST per fer pràctiques de front-end, contenidors i ciberseguretat. Haureu de fer un *fork* del repositori i fer feina sobre la vostra còpia.
-
+L'aplicació [Sports Club](https://github.com/jsabater/sportsclub) és un projecte de codi obert, disponible a GitHub, específicament creat perquè l'alumnat disposi d'una API REST per fer pràctiques de frontend, contenidors i ciberseguretat. Haureu de fer un *fork* del repositori i fer feina sobre la vostra còpia.
 
 ## Arquitectura requerida
 
-Heu de desplegar un entorn amb els següents serveis:
+Heu de desplegar un entorn amb els serveis següents:
 
 **Serveis principals**
 
 1. **Traefik**: Proxy invers que encamina les peticions als serveis corresponents.
-2. **NGINX**: Serveix el *front-end* estàtic (HTML/CSS/JS amb HTMX) que consumeix l'API REST.
-3. **API REST**: L'aplicació Django Ninja **Sports Club** que actua com a *back-end* (un únic servei)
+2. **NGINX**: Serveix el *frontend* estàtic (HTML/CSS/JS amb HTMX) que consumeix l'API REST.
+3. **API REST**: L'aplicació Django Ninja **Sports Club** que actua com a *backend* (un únic servei).
 4. **PostgreSQL**: Base de dades principal de l'aplicació.
-5. **Valkey**: Cache de dades.
+5. **Valkey**: Memòria cau de dades.
 6. **RabbitMQ**: Broker de missatges per a tasques asíncrones.
 7. **Worker**: Consumidor de missatges de RabbitMQ (se us proporciona el codi).
 
 **Serveis de desenvolupament**
 
 8. **Adminer**: Interfície web per gestionar PostgreSQL.
-9. **Mailpit**: Servidor SMTP de proves per capturar emails.
+9. **Mailpit**: Servidor SMTP de proves per capturar correus.
 
 
 ## Metodologia de feina
 
-A diferència dels exercicis que hem anat fent al llarg d'aquesta sèrie, en aquesta pràctica partim d'un projecte existent, que funciona de forma autònoma i que necessitam modificar per adaptar-lo als requeriments. Això no només vol dir afegir serveis, sinó també modificar-los i, si escau, eliminar-los.
+A diferència dels exercicis que hem anat fent al llarg d'aquesta sèrie, en aquesta pràctica partim d'un projecte existent, que funciona de manera autònoma i que necessitam modificar per adaptar-lo als requeriments. Això no només vol dir afegir serveis, sinó també modificar-los i, si escau, eliminar-los.
 
 
 ### Aproximació recomanada
@@ -48,13 +47,13 @@ La manera més directa de realitzar aquesta pràctica és fer feina sobre el vos
 
 1. Feu un *fork* del repositori [sportsclub](https://github.com/jsabater/sportsclub) al vostre compte.
 2. Clonau el *fork* al vostre ordinador.
-3. Segui les instruccions d'instal·lació del projecte que trobareu al `README.md`.
+3. Seguiu les instruccions d'instal·lació del projecte que trobareu al `README.md`.
 4. Ampliau i millorau el `compose.yaml` i els `Dockerfiles` al directori `docker/` existent.
 5. Afegiu els nous serveis (Traefik, Valkey, RabbitMQ, worker, etc.) al mateix projecte, modificant els existents segons considereu necessari.
 
 Aquesta aproximació reflecteix un escenari real: teniu un projecte existent i l'heu de preparar per a un desplegament complet.
 
-> Fixau-vos que heretau un repositori que usa blue/green deployment però l'arquitectura requerida usa un únic servei de back-end.
+> Fixau-vos que heretau un repositori que usa un desplegament *blue/green*, però l'arquitectura requerida usa un únic servei de backend.
 
 Opcionalment, afegiu el domini `sportsclub.local` al vostre `/etc/hosts` i configurau el proxy invers amb aquest domini en comptes de `localhost`.
 
@@ -71,7 +70,7 @@ Aquestes alternatives afegeixen complexitat i requereixen coordinar configuracio
 
 ## Tasques
 
-Com a part d'aquesta pràctica, heu de dur a terme les següents tasques.
+Com a part d'aquesta pràctica, heu de dur a terme les tasques següents.
 
 ### Disseny de l'arquitectura
 
@@ -89,7 +88,7 @@ Abans d'escriure cap fitxer de configuració, dissenyau l'arquitectura:
    - Quins serveis necessiten accés a múltiples xarxes i per què?
    - Quines dades necessiten persistència?
 
-Podeu usar l'eina de diagrama com a codi que vulgueu, e.g., D2, Mermaid, PlantUML, etc. Haureu d'entregar el codi font del diagrama així com una imatge amb l'exportació.
+Podeu usar l'eina de diagrama com a codi que vulgueu, p. ex., D2, Mermaid, PlantUML, etc. Haureu d'entregar el codi font del diagrama així com una imatge amb l'exportació.
 
 ### Configuració de l'entorn
 
@@ -109,7 +108,7 @@ sportsclub/
 │   ├── app/
 │   │   └── Dockerfile        # Existent: corregir i millorar, si escau
 │   ├── frontend/
-│   │   ├── Dockerfile        # Nou: Dockerfile del front-end
+│   │   ├── Dockerfile        # Nou: Dockerfile del frontend
 │   │   └── index.html        # Proporcionat
 │   ├── postgres/
 │   │   └── Dockerfile        # Existent: actualitzar, si escau
@@ -143,13 +142,13 @@ Identificau quins serveis necessiten persistència de dades i configurau volums 
 
 ### Healthchecks i dependències
 
-Configureu *healthchecks* per a **tots** els serveis:
+Configurau *healthchecks* per a **tots** els serveis:
 
 - Investigau quina és la manera recomanada de verificar l'estat de cada servei.
 - Configurau les dependències entre serveis de manera que cap servei arrenqui abans que les seves dependències estiguin realment disponibles.
 - Triau la condició de dependència adequada per a cada cas i justificau la vostra elecció.
 
-> L'API de Sports Club disposa d'un endpoint `/api/v1/health` per verificar-ne l'estat.
+> L'API de Sports Club disposa d'un endpoint `/api/v1/core/health` per verificar-ne l'estat.
 
 ### Dockerfile de l'API
 
@@ -174,8 +173,8 @@ Investigau els requisits de recursos de cada servei i definiu límits de CPU i m
 
 Configurau l'entorn perquè:
 
-- En mode "producció", només s'arrenquin els serveis principals.
-- En mode "desenvolupament", també s'arrenquin les eines de desenvolupament:
+- En mode «producció», només s'arrenquin els serveis principals.
+- En mode «desenvolupament», també s'arrenquin les eines de desenvolupament:
   - Adminer
   - Mailpit
   - Worker (consumidor de RabbitMQ)
@@ -188,7 +187,7 @@ Usau la característica de perfils de Docker Compose o l'estratègia de múltipl
 Configurau Traefik com a proxy invers amb:
 
 - Descobriment automàtic de serveis
-- Routing basat en *path* (decidiu vosaltres l'esquema de rutes)
+- Encaminament basat en *path* (decidiu vosaltres l'esquema de rutes)
 - *Healthcheck* configurat
 
 
@@ -201,11 +200,11 @@ Se us proporciona un *worker* en [Node.js](https://nodejs.org/) que consumeix mi
 3. Assegurar-vos que les dependències i *healthchecks* estan ben configurats.
 
 
-### Front-end
+### Frontend
 
 Se us proporciona un fitxer `docker/frontend/index.html` amb [HTMX](https://htmx.org/) que consumeix l'API. Configurau NGINX per servir aquest fitxer i encaminar les peticions a l'API quan correspongui.
 
-Functionalitats:
+Funcionalitats:
 
 - *Health check* a `/api/v1/core/health` amb indicadors visuals
 - Llistar atletes amb taula que mostra identificador públic, nom i dorsal
@@ -221,14 +220,14 @@ Aspectes tècnics:
 - Missatges de feedback d'èxit i d'error
 - El `public_id` és visible a la taula i al detall per facilitar l'ús amb RabbitMQ
 
-> A través d'aquest front-end podreu obtenir un llistat d'atletes on consultar els identificadors públics que necessitareu per a ficar tasques a la cua de RabbitMQ.
+> A través d'aquest frontend podreu obtenir un llistat d'atletes on consultar els identificadors públics que necessitareu per ficar tasques a la cua de RabbitMQ.
 
 
 ## Mailpit
 
-[Mailpit](https://mailpit.axllent.org/) és un servidor SMTP de proves que captura tots els emails enviats i els mostra en una interfície web. És molt útil durant el desenvolupament per verificar que els emails s'envien correctament sense necessitat de configurar un servidor de correu real ni arriscar-se a enviar correus electrònics a adreces reals.
+[Mailpit](https://mailpit.axllent.org/) és un servidor SMTP de proves que captura tots els correus enviats i els mostra en una interfície web. És molt útil durant el desenvolupament per verificar que els correus s'envien correctament sense necessitat de configurar un servidor real ni d'arriscar-se a enviar missatges a adreces reals.
 
-En aquest projecte, Mailpit rep els emails que envia el worker quan processa tasques de la cua.
+En aquest projecte, Mailpit rep els correus que envia el worker quan processa tasques de la cua.
 
 Mailpit només està disponible quan s'arrenca l'entorn amb el perfil `dev`:
 
@@ -243,9 +242,9 @@ La interfície web és accessible a través del [port 8025 exposat directament a
 
 ## RabbitMQ
 
-[RabbitMQ](https://www.rabbitmq.com/) és un broker de missatges que implementa el protocol [*](AMQP). Permet desacoblar els components d'una aplicació mitjançant cues de missatges, de manera que un servei pot publicar tasques i un altre les pot consumir de forma asíncrona.
+[RabbitMQ](https://www.rabbitmq.com/) és un broker de missatges que implementa el protocol [*](AMQP). Permet desacoblar els components d'una aplicació mitjançant cues de missatges, de manera que un servei pot publicar tasques i un altre les pot consumir de manera asíncrona.
 
-A aquest projecte, RabbitMQ gestiona la cua `tasks` on es publiquen les tasques que el *worker* ha de processar.
+En aquest projecte, RabbitMQ gestiona la cua `tasks` on es publiquen les tasques que el *worker* ha de processar.
 
 La interfície de gestió de RabbitMQ és accessible a través del [port 15672 exposat directament al localhost](http://localhost:15672). Les credencials per accedir a la interfície s'obtenen de les variables d'entorn `RABBITMQ_DEFAULT_USER` i `RABBITMQ_DEFAULT_PASS` del fitxer `.env`.
 
@@ -258,13 +257,13 @@ El projecte inclou un sistema de tasques asíncrones format per RabbitMQ (broker
 
 Flux de funcionament:
 
-1. Es publica un missatge a la cua `tasks` de RabbitMQ a través del CLI.
+1. Es publica un missatge a la cua `tasks` de RabbitMQ a través de la CLI.
 2. El *worker* consumeix el missatge.
-3. El *worker* crida a l'API per obtenir les dades de l'atleta indicat.
-4. El *worker* compon i envia un email de benvinguda a Mailpit.
-5. El correu electrònic es pot visualitzar a la interfície web de Mailpit.
+3. El *worker* crida l'API per obtenir les dades de l'atleta indicat.
+4. El *worker* compon i envia un correu de benvinguda a Mailpit.
+5. El correu es pot visualitzar a la interfície web de Mailpit.
 
-> En un entorn real, el front-end cridaria a un endpoint de l'API REST i aquesta s'encarregaria de publicar el job a la cua de RabbitMQ. Per simplicitat, en aquesta pràctica simulam la introducció de jobs directament a través del CLI o de la interfície web de RabbitMQ.
+> En un entorn real, el frontend cridaria un endpoint de l'API REST i aquesta s'encarregaria de publicar la tasca a la cua de RabbitMQ. Per simplicitat, en aquesta pràctica simulam la introducció de tasques directament a través de la CLI o de la interfície web de RabbitMQ.
 
 **Format del missatge**
 
@@ -278,7 +277,7 @@ On `public_id` és l'identificador públic d'un atleta existent a la base de dad
 
 **Publicar missatges via CLI**
 
-Per a public missatges a la cua via CLI (terminal), usarem el CLI `rabbitmqadmin` de RabbitMQ:
+Per publicar missatges a la cua via CLI (terminal), usarem l'eina `rabbitmqadmin` de RabbitMQ:
 
 ```bash
 source .env
@@ -304,14 +303,14 @@ Alternativament, podeu fer ús de la interfície web de RabbitMQ, seguint aquest
 
 **Verificar el processament**
 
-Per a verificar que el processament s'ha dut a terme correctament teniu dues opcions:
+Per verificar que el processament s'ha dut a terme correctament teniu dues opcions:
 
 1. Revisau els logs del *worker*:
    ```bash
    docker compose logs worker -f
    ```
 
-2. Visualitzau els [emails a Mailpit](http://localhost:8025) (amb el perfil `dev`).
+2. Visualitzau els [correus a Mailpit](http://localhost:8025/) (amb el perfil `dev`).
 
 > El *worker* i Mailpit només s'arrenquen amb el perfil `dev`. Per tant, per provar el sistema de cues i notificacions, cal arrencar l'entorn amb `--profile dev`.
 
@@ -341,17 +340,17 @@ Heu de publicar les imatges que hagueu creat a Docker Hub:
 
 ## Fitxers proporcionats
 
-Per aquest projecte se us proporcionen els fitxers següents:
+Per a aquest projecte se us proporcionen els fitxers següents:
 
-1. `docker/frontend/index.html`: [Front-end estàtic amb HTMX](/downloads/docker/compose/assignment/docker/frontend/index.html) {{< icon "download" >}}.
+1. `docker/frontend/index.html`: [Frontend estàtic amb HTMX](/downloads/docker/compose/assignment/docker/frontend/index.html) {{< icon "download" >}}.
 2. `docker/worker/worker.js`: [Worker de Node.js](/downloads/docker/compose/assignment/docker/worker/worker.js) {{< icon "download" >}} per consumir missatges de RabbitMQ.
 3. `docker/worker/package.json`: [Dependències del worker](/downloads/docker/compose/assignment/docker/worker/package.json) {{< icon "download" >}}.
 
 A continuació es fa una breu explicació de cada fitxer, per contextualitzar.
 
-**Front-end estàtic amb HTMX**
+**Frontend estàtic amb HTMX**
 
-Front-end estàtic que, fent ús de la llibreria HTMX:
+Frontend estàtic que, fent ús de la biblioteca HTMX:
 
 - Mostra l'estat de l'API i la base de dades amb indicadors de color
 - Llista atletes, entrenadors, instal·lacions i entrenaments
@@ -361,19 +360,19 @@ Front-end estàtic que, fent ús de la llibreria HTMX:
 
 **Worker de Node.js per consumir missatges de RabbitMQ**
 
-Worker de Node.js que, fent ús de la llibreria [amqp](https://www.npmjs.com/package/amqp):
+Worker de Node.js que, fent ús de la biblioteca [amqplib](https://www.npmjs.com/package/amqplib):
 
 - Es connecta a RabbitMQ amb reintents automàtics
 - Consumeix missatges de la cua `tasks`
 - Processa diferents tipus de missatges (email, notification, report)
-- Gestiona el tancament graciós (`SIGINT`, `SIGTERM`)
+- Gestiona el tancament controlat (`SIGINT`, `SIGTERM`)
 - Llegeix la configuració de variables d'entorn
 
 **Dependències del worker**
 
-Fitxer `package.json` que defineix les dependències del worker de Node.js, amb les següents característiques:
+Fitxer `package.json` que defineix les dependències del worker de Node.js, amb les característiques següents:
 
-- Només `amqplib` com a dependència
+- Només dues dependències: `amqplib` i `nodemailer`
 - Requereix Node.js 20+
 
 > No necessitau instal·lar Node.js a la vostra màquina, car la compilació es fa directament en la imatge Docker.
@@ -381,7 +380,7 @@ Fitxer `package.json` que defineix les dependències del worker de Node.js, amb 
 
 ## Documentació
 
-El fitxer `PRACTICA.md` ha d'incloure els següents apartats, en aquest ordre:
+El fitxer `PRACTICA.md` ha d'incloure els apartats següents, en aquest ordre:
 
 1. **Descripció del projecte**: Breu descripció de què és i què fa.
 
@@ -391,7 +390,7 @@ El fitxer `PRACTICA.md` ha d'incloure els següents apartats, en aquest ordre:
 
 4. **Configuració**:
    - On s'emmagatzemen les credencials i per què
-   - Com se'n fa ús d'aquesta configuració, incloses les credencials
+   - Com es fa ús d'aquesta configuració, incloses les credencials
    - Com preparar l'entorn abans de la primera execució
 
 5. **Instruccions d'execució**:
@@ -405,7 +404,7 @@ El fitxer `PRACTICA.md` ha d'incloure els següents apartats, en aquest ordre:
    - Quina informació aporta
    - Quin resultat s'espera
 
-8. **Decisions tècniques**: Explicació de les decisions que heu pres, incloent:
+8. **Decisions tècniques**: Explicació de les decisions que heu pres, incloses:
    - Situació inicial del repositori
    - Gestió de credencials i secrets
    - Estratègia de xarxes
@@ -426,33 +425,33 @@ El fitxer `PRACTICA.md` ha d'incloure els següents apartats, en aquest ordre:
 El vostre repositori ha de contenir, com a mínim:
 
 **Fitxers de configuració de Docker Compose:**
-- `compose.yaml` — Configuració base amb tots els serveis
-- `compose.override.yaml` — Si s'usa l'estratègia de fitxers *override*
-- `.env.example` — Plantilla de variables d'entorn
+- `compose.yaml`: Configuració base amb tots els serveis
+- `compose.override.yaml`: Si s'usa l'estratègia de fitxers *override*
+- `.env.example`: Plantilla de variables d'entorn
 
 **Dockerfiles:**
-- `docker/app/Dockerfile` — Dockerfile de l'API (corregit i millorat)
-- `docker/frontend/Dockerfile` — Dockerfile del frontend (nou)
-- `docker/worker/Dockerfile` — Dockerfile del worker (nou)
+- `docker/app/Dockerfile`: Dockerfile de l'API (corregit i millorat)
+- `docker/frontend/Dockerfile`: Dockerfile del frontend (nou)
+- `docker/worker/Dockerfile`: Dockerfile del worker (nou)
 
 **Fitxers del worker proporcionats:**
 - `docker/worker/worker.js`
 - `docker/worker/package.json`
 
-**Fitxer del front-end proporcionat:**
+**Fitxer del frontend proporcionat:**
 - `docker/frontend/index.html`
 
 **Documentació:**
-- `docs/PRACTICA.md` — Documentació completa de la pràctica
-- `docs/arquitectura.mmd` — Diagrama de l'arquitectura (en el format i extensió pertinent)
-- `docs/arquitectura.png` — Exportació a imatge del diagrama de l'arquitectura
+- `docs/PRACTICA.md`: Documentació completa de la pràctica
+- `docs/arquitectura.mmd`: Diagrama de l'arquitectura (en el format i extensió pertinent)
+- `docs/arquitectura.png`: Exportació a imatge del diagrama de l'arquitectura
 
 **Altres:**
-- `.gitignore` — Actualitzat per excloure fitxers sensibles
-- `sportsclub/` — Codi del back-end clonat des del *fork*
+- `.gitignore`: Actualitzat per excloure fitxers sensibles
+- `sportsclub/`: Codi del backend clonat des del *fork*
 
 
-## Checklist de verificació
+## Llista de verificació
 
 Abans d'entregar, revisau:
 
@@ -462,7 +461,7 @@ Abans d'entregar, revisau:
    - La documentació conté tot el que es demana i és útil?
 
 2. Configuració:
-   - Les credencials estan gestionades de forma segura i justificada?
+   - Les credencials estan gestionades de manera segura i justificada?
    - Els serveis estan aïllats en xarxes segons les seves necessitats?
    - Les dades persistents usen volums amb nom?
    - Tots els serveis tenen *healthchecks*?
@@ -473,7 +472,7 @@ Abans d'entregar, revisau:
    - L'entorn arrenca correctament en mode producció?
    - L'entorn arrenca correctament en mode desenvolupament?
    - Tots els serveis arriben a l'estat *healthy*?
-   - El front-end és accessible i mostra dades de l'API?
+   - El frontend és accessible i mostra dades de l'API?
    - El proxy encamina les peticions correctament?
 
 4. Publicació:
@@ -490,12 +489,12 @@ Abans d'entregar, revisau:
 Heu d'entregar:
 
 1. Enllaç al vostre **fork del repositori**[^1] `sportsclub`:
-   - Amb tots els fitxers necessaris, incloent `PRACTICA.md` amb la documentació
+   - Amb tots els fitxers necessaris, inclòs `PRACTICA.md` amb la documentació
    - Amb *commits* petits i atòmics (un canvi concret per *commit*)
    - Cada *commit* ha de deixar el projecte en un estat funcional
    - Els missatges de *commit* han de ser descriptius i explicar què canvia i per què
    
-   > Es penalitzaran commits grans que canvien massa coses alhora o missatges genèrics com "fix", "update" o "canvis"
+   > Es penalitzaran commits grans que canvien massa coses alhora o missatges genèrics com «fix», «update» o «canvis».
 
 2. Un únic **arxiu ZIP** amb el contingut del projecte (sense `.git/`, `node_modules/`, `__pycache__/`, `.venv/`, etc.).
 
@@ -504,7 +503,7 @@ Heu d'entregar:
 
 > Si heu optat per una aproximació alternativa amb repositoris separats, heu d'entregar els enllaços a tots els repositoris implicats.
 
-[^1]: Podeu fer un *fork* a Github mateix, o usar alternatives com Codeberg, GitLab, etc.
+[^1]: Podeu fer un *fork* a GitHub mateix, o usar alternatives com Codeberg, GitLab, etc.
 
 
 ## Defensa oral

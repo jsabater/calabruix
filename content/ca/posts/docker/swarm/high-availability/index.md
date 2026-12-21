@@ -12,15 +12,15 @@ weight: 120
 slug: alta-disponibilitat
 ---
 
-Fins ara hem fet feina amb clústers de proves on la disponibilitat no era crítica. En aquest article veurem com configurar un clúster Docker Swarm per a entorns de producció, garantint alta disponibilitat, seguretat i capacitat de recuperació davant fallades.
+Fins ara hem fet feina amb clústers de proves on la disponibilitat no era crítica. En aquest article veurem com configurar un clúster Docker Swarm per a entorns de producció, per garantir alta disponibilitat, seguretat i capacitat de recuperació davant fallades.
 
 ## Múltiples managers
 
-En un clúster de producció, tenir un sol manager és un punt únic de fallada. Si el manager cau, no es poden fer canvis al clúster fins que es recuperi. Per evitar-ho, Docker Swarm permet tenir múltiples managers que mantenen l'estat del clúster de forma distribuïda usant l'[algorisme de consens Raft](https://en.wikipedia.org/wiki/Raft_(algorithm)).
+En un clúster de producció, tenir un sol manager és un punt únic de fallada. Si el manager cau, no es poden fer canvis al clúster fins que es recuperi. Per evitar-ho, Docker Swarm permet tenir múltiples managers que mantenen l'estat del clúster de manera distribuïda usant l'[algorisme de consens Raft](https://en.wikipedia.org/wiki/Raft_(algorithm)).
 
 ### Quòrum
 
-El quòrum és el nombre mínim de managers que han d'estar disponibles perquè el clúster pugui funcionar. Swarm requereix que més de la meitat dels managers estiguin actius:
+El quòrum és el nombre mínim de managers que han d'estar disponibles perquè el clúster pugui funcionar. Swarm requereix que més de la meitat dels managers estiguin actius.
 
 Es calcula com `(n/2) + 1`, on `n` és el nombre total de managers:
 
@@ -36,7 +36,7 @@ Observacions:
 
 * Amb 2 managers no hi ha cap avantatge respecte a 1, perquè si un cau, es perd el quòrum.
 * El nombre de managers ha de ser senar per maximitzar la tolerància a fallades.
-* La recomanació per a producció és 3 ò 5 managers.
+* La recomanació per a producció és 3 o 5 managers.
 * Més de 7 managers no és recomanable perquè el temps de consens augmenta.
 
 ### Afegir managers
@@ -53,7 +53,7 @@ Això mostra una comanda que executarem als nodes que volem afegir com a manager
 docker swarm join --token SWMTKN-1-xxx <ip_manager>:2377
 ```
 
-Per verificar l'estat dels managers usarem la següent comanda:
+Per verificar l'estat dels managers usarem la comanda següent:
 
 ```bash
 docker node ls
@@ -77,13 +77,13 @@ El camp `Manager status` determina el rol del node gestor al clúster:
 
 ### Promoció i degradació
 
-Podem canviar el rol d'un node en qualsevol moment. Per promoure un worker a manager usarem la següent ordre:
+Podem canviar el rol d'un node en qualsevol moment. Per promoure un worker a manager usarem la comanda següent:
 
 ```bash
 docker node promote node4
 ```
 
-I per a degradar un node manager a worker usarem la següent:
+I per degradar un node manager a worker usarem la següent:
 
 ```bash
 docker node demote node3
@@ -95,13 +95,13 @@ Si degradam massa managers i perdem el quòrum, el clúster queda inoperatiu.
 
 ### Disponibilitat
 
-Els managers, per defecte, també executen tasques com a workers. Però podem canviar aquest comportament. Per exemple, per evitar que un gestor executi tasques usarem la següent comanda:
+Els managers, per defecte, també executen tasques com a workers. Però podem canviar aquest comportament. Per exemple, per evitar que un gestor executi tasques usarem la comanda següent:
 
 ```bash
 docker node update --availability drain node1
 ```
 
-I per a permetre que un node gestor torni a executar tasques usarem aquesta:
+I per permetre que un node gestor torni a executar tasques usarem aquesta:
 
 ```bash
 docker node update --availability active node1
@@ -119,7 +119,7 @@ En clústers petits (3 nodes), és habitual que els managers també siguin worke
 
 ### Recuperació
 
-Si perdem el quòrum (per exemple, 2 de 3 managers cauen), el clúster no pot fer canvis. Per recuperar-lo, hem de reinicialitzar el quòrum des d'un manager que hagi sobreviscut la catàstrofe:
+Si perdem el quòrum (per exemple, 2 de 3 managers cauen), el clúster no pot fer canvis. Per recuperar-lo, hem de reinicialitzar el quòrum des d'un manager que hagi sobreviscut a la catàstrofe:
 
 ```bash
 docker swarm init --force-new-cluster --advertise-addr <ip_manager>
@@ -134,9 +134,9 @@ Una vegada inicialitzat, els altres managers i workers s'han de tornar a unir al
 
 ## Xifratge de xarxes
 
-Docker Swarm xifra automàticament el tràfic del pla de control (gestió del clúster, Raft log, comunicació entre managers). Però el tràfic de dades entre contenidors a les xarxes overlay **no està xifrat per defecte**.
+Docker Swarm xifra automàticament el trànsit del pla de control (gestió del clúster, Raft log, comunicació entre managers). Però el trànsit de dades entre contenidors a les xarxes overlay **no està xifrat per defecte**.
 
-Per xifrar el tràfic de dades, afegim l'opció `encrypted` a la xarxa overlay:
+Per xifrar el trànsit de dades, afegim l'opció `encrypted` a la xarxa overlay:
 
 ```yaml
 networks:
@@ -147,7 +147,7 @@ networks:
     internal: true
 ```
 
-Això activa el xifratge IPsec per a tot el tràfic que passa per aquesta xarxa.
+Això activa el xifratge IPsec per a tot el trànsit que passa per aquesta xarxa.
 
 La necessitat de xifratge depèn de l'entorn:
 
@@ -161,13 +161,13 @@ La necessitat de xifratge depèn de l'entorn:
 
 [^1]: Exemples serien salut o finances.
 
-Els proveïdors de VPS com Hetzner, OVH o Hostinger ofereixen xarxes privades virtuals (vSwitch, vRack, etc.), però el tràfic no està xifrat. Tot i que no és accessible des d'Internet, teòricament altres clients al mateix segment físic podrien interceptar-lo.
+Els proveïdors de VPS com Hetzner, OVH o Hostinger ofereixen xarxes privades virtuals (vSwitch, vRack, etc.), però el trànsit no està xifrat. Tot i que no és accessible des d'Internet, teòricament altres clients al mateix segment físic podrien interceptar-lo.
 
 **Impacte en el rendiment**
 
-El xifratge IPsec té un cost computacional. En la majoria de casos, l'impacte és mínim (5-10%), però pot ser significatiu en aplicacions amb molt tràfic intern. És recomanable fer proves de rendiment abans i després d'activar el xifratge.
+El xifratge IPsec té un cost computacional. En la majoria de casos, l'impacte és mínim (5-10%), però pot ser significatiu en aplicacions amb molt trànsit intern. És recomanable fer proves de rendiment abans i després d'activar el xifratge.
 
-Per a xarxes amb molt tràfic que no requereixen xifratge (per exemple, entre l'aplicació i una base de dades a la mateixa màquina física), podem mantenir xarxes separades:
+Per a xarxes amb molt trànsit que no requereixen xifratge (per exemple, entre l'aplicació i una base de dades a la mateixa màquina física), podem mantenir xarxes separades:
 
 ```yaml
 networks:
@@ -180,14 +180,14 @@ networks:
   database:
     driver: overlay
     internal: true
-    # Sense xifratge, només per a tràfic local
+    # Sense xifratge, només per a trànsit local
 ```
 
 ## Etiquetatge de nodes
 
 Les etiquetes permeten organitzar els nodes i controlar on s'executen els serveis. Són clau per a una arquitectura de producció ben estructurada.
 
-A l'hora d'afegir etiquetes, podem fer-ho per funció, per ubicació o per capacitat, entre d'altres. Exemples d'etiquetatge per funció podrien ser els següents:
+A l'hora d'afegir etiquetes, podem fer-ho per funció, per ubicació o per capacitat, entre altres. Exemples d'etiquetatge per funció podrien ser els següents:
 
 ```bash
 docker node update --label-add role=database node1
@@ -210,13 +210,13 @@ docker node update --label-add storage=ssd node1
 docker node update --label-add storage=hdd node2
 ```
 
-Per veure les etiquetes d'un node usarem la següent comanda:
+Per veure les etiquetes d'un node usarem la comanda següent:
 
 ```bash
 docker node inspect --pretty node1
 ```
 
-I per veure les etiquetes de tots els nodes usarem la següent ordre:
+I per veure les etiquetes de tots els nodes usarem la comanda següent:
 
 ```bash
 docker node ls -q | xargs -I {} docker node inspect \
@@ -272,9 +272,9 @@ Un pla de còpies de seguretat és essencial per a qualsevol entorn de producci�
 
 L'estat del clúster (serveis, xarxes, secrets i configuracions) es guarda al directori `/var/lib/docker/swarm` dels managers. La còpia de seguretat del clúster guarda informació que no és trivial de recrear:
 
-* Secrets: Els valors dels secrets no es poden recuperar un cop creats. Sense backup, caldria regenerar-los tots i actualitzar les aplicacions i serveis externs que en depenen.
+* Secrets: Els valors dels secrets no es poden recuperar una vegada creats. Sense backup, caldria regenerar-los tots i actualitzar les aplicacions i serveis externs que en depenen.
 * Configs: Fitxers de configuració versionats que caldria recrear manualment.
-* Històric de Raft: L'estat de consens del clúster, incloent l'historial de canvis als serveis.
+* Històric de Raft: L'estat de consens del clúster, inclòs l'historial de canvis als serveis.
 * Certificats interns: Els certificats TLS que Swarm genera automàticament per a la comunicació entre nodes.
 * Tokens d'unió: Els tokens per afegir nous managers i workers.
 
@@ -292,7 +292,7 @@ Per fer-ne còpia de seguretat:
    tar -czvf swarm-backup-$(date +%Y%m%d).tar.gz /var/lib/docker/swarm
 ```
 
-3. Arrancar Docker de nou:
+3. Arrencar Docker de nou:
 ```bash
    sudo systemctl start docker
 ```
@@ -300,13 +300,13 @@ Per fer-ne còpia de seguretat:
 Consideracions:
 
 * Fer la còpia des d'un manager, preferiblement el líder.
-* Quan aturem Docker a un manager, un altre manager assumeix el lideratge automàticament. Els serveis continuen funcionant als altres nodes. En un clúster amb 3+ managers, aquesta operació és segura.
-* Si no aturem Docker, podem fer la còpia en calent, però hi ha risc d'inconsistència.
+* Quan aturam Docker a un manager, un altre manager assumeix el lideratge automàticament. Els serveis continuen funcionant als altres nodes. En un clúster amb 3+ managers, aquesta operació és segura.
+* Si no aturam Docker, podem fer la còpia en calent, però hi ha risc d'inconsistència.
 * Guardar les còpies fora del clúster.
 
 ### Dades dels volums
 
-Els volums contenen les dades persistents de les aplicacions: bases de dades, fitxers pujats, etc. La forma recomanada de gestionar aquestes còpies és amb [Borgmatic](https://torsion.org/borgmatic/), una eina que integra Borg Backup amb suport per a bases de dades.
+Els volums contenen les dades persistents de les aplicacions: bases de dades, fitxers pujats, etc. La manera recomanada de gestionar aquestes còpies és amb [Borgmatic](https://torsion.org/borgmatic/), una eina que integra Borg Backup amb suport per a bases de dades.
 
 Borgmatic permet:
 
@@ -316,7 +316,7 @@ Borgmatic permet:
 * Xifrar, comprimir i deduplicar automàticament.
 * Verificar i netejar còpies antigues.
 
-Exemple de configuració de Borgmatic per al nostre stack, tenint en compte que Borgmatic s'executi com a servei de l'stack amb accés a la xarxa overlay del clúster, el que permet fer *streaming* directe sense passar per `docker exec`:
+Exemple de configuració de Borgmatic per al nostre stack, suposant que Borgmatic s'executa com a servei de l'stack amb accés a la xarxa overlay del clúster, cosa que permet fer *streaming* directe sense passar per `docker exec`:
 
 ```yaml
 # docker/borgmatic/config.yaml
@@ -382,10 +382,10 @@ tar --create --gzip --file=uploads-$(date +%Y%m%d).tar.gz \
 
 ### Servei Borgmatic
 
-Si volguéssim tenir [Borgmatic com a servei](https://github.com/borgmatic-collective/docker-borgmatic) a l'stack, podríem modificar el nostre fitxer `docker-stack.yml` amb el següent exemple:
+Si volguéssim tenir [Borgmatic com a servei](https://github.com/borgmatic-collective/docker-borgmatic) a l'stack, podríem modificar el nostre fitxer `stack.yaml` amb l'exemple següent:
 
 ```yaml
-# docker-stack.yml
+# stack.yaml
 
 services:
   # ...
@@ -433,10 +433,10 @@ secrets:
     external: true
 ```
 
-Deixar el servei amb replicas: 1 permanentment és la manera més senzilla. El contenidor consumeix recursos mínims quan no està fent backup, i tenim l'avantatge de:
+Deixar el servei amb `replicas: 1` permanentment és la manera més senzilla. El contenidor consumeix recursos mínims quan no està fent backup, i tenim l'avantatge de:
 
 * Programació integrada amb la variable `CRON_SCHEDULE`.
-* Logs centralitzats amb docker service logs.
+* Logs centralitzats amb `docker service logs`.
 * Reinici automàtic si el contenidor falla.
 
 Cal inicialitzar el repositori de Borg abans del primer backup:
@@ -450,18 +450,18 @@ borgmatic init --encryption repokey
 ### Bones pràctiques
 
 1. Regla 3-2-1: 3 còpies, 2 mitjans diferents, 1 fora del lloc.
-2. Verificar les còpies, restaurant-les periòdicament per confirmar que funcionen, idealment cada dia i de forma automatitzada.
-3. Xifrar les còpies, especialment si es guarden fora del clúster, i guardar la clau de xifratge en una bòveda.
+2. Verificar les còpies, restaurant-les periòdicament per confirmar que funcionen, idealment cada dia i de manera automatitzada.
+3. Xifrar les còpies, especialment si es guarden fora del clúster, i guardar la clau de xifratge en un magatzem de secrets.
 4. Documentar el procés, tant de backup com de restauració.
-5. Monitoritzar l'execució, configurant alertes que enviïn missatges en cas que un backup falli.
+5. Monitorar l'execució, configurant alertes que enviïn missatges en cas que un backup falli.
 
 ## Xarxa
 
-Un seguit de consideracions importants per a un entorn de producció hostejat a proveïdors de servidors dedicats o màquines virtuals.
+Vegem un seguit de consideracions importants per a un entorn de producció allotjat en proveïdors de servidors dedicats o màquines virtuals.
 
 ### Xarxes privades
 
-En proveïdors de VPS, és recomanable usar xarxes privades per al tràfic intern del clúster:
+En proveïdors de VPS, és recomanable usar xarxes privades per al trànsit intern del clúster:
 
 * Hetzner: vSwitch o Cloud Networks.
 * OVH: vRack.
@@ -481,16 +481,16 @@ Els nodes del clúster necessiten comunicar-se entre ells a través de diversos 
 |:-----|:---------|:----------------------------------|
 | 2377 | TCP      | Gestió del clúster (API de Swarm) |
 | 7946 | TCP/UDP  | Comunicació entre nodes (gossip)  |
-| 4789 | UDP      | Tràfic de xarxes overlay (VXLAN)  |
+| 4789 | UDP      | Trànsit de xarxes overlay (VXLAN) |
 
-A més, si usem xifratge de xarxes overlay, cal permetre el protocol ESP (IP protocol 50).
+A més, si usam xifratge de xarxes overlay, cal permetre el protocol ESP (IP protocol 50).
 
 ### Tallafocs
 
 Al marge dels serveis que ens ofereixi el proveïdor de VPS, és necessari configurar un tallafocs a cada servidor o VPS. Exemple amb `ufw`:
 
 ```bash
-# Ports de Swarm (només des d'IPs del clúster)
+# Ports de Swarm (només des d'IP del clúster)
 ufw allow from 10.0.0.0/24 to any port 2377 proto tcp
 ufw allow from 10.0.0.0/24 to any port 7946 proto tcp
 ufw allow from 10.0.0.0/24 to any port 7946 proto udp
@@ -506,23 +506,23 @@ ufw allow 443/tcp
 
 ## Verificació
 
-Abans de posar un clúster en producció, cal verificar els següents punts:
+Abans de posar un clúster en producció, cal verificar els punts següents:
 
 Infraestructura:
 
 * [ ] Mínim 3 managers en nodes separats.
 * [ ] Nodes distribuïts en diferents racks o zones (si és possible).
 * [ ] Xarxa privada configurada entre nodes.
-* [ ] Firewall configurat amb els ports necessaris.
+* [ ] Tallafocs configurat amb els ports necessaris.
 * [ ] Accés SSH amb claus (sense contrasenyes).
 
 Seguretat:
 
 * [ ] Xifratge activat a les xarxes overlay amb dades sensibles.
 * [ ] Secrets de Docker per a credencials (no variables d'entorn).
-* [ ] Certificats TLS per al tràfic extern.
+* [ ] Certificats TLS per al trànsit extern.
 * [ ] Usuari no-root als contenidors (quan sigui possible).
-* [ ] Imatges actualitzades i escanejades per vulnerabilitats.
+* [ ] Imatges actualitzades i escanejades a la cerca de vulnerabilitats.
 
 Alta disponibilitat:
 
@@ -538,7 +538,7 @@ Backups:
 * [ ] Backups verificats (proves de restauració).
 * [ ] Backups guardats fora del clúster.
 
-Monitorització:
+Monitoratge:
 
 * [ ] Logs centralitzats.
 * [ ] Mètriques de recursos (CPU, memòria, disc).
@@ -554,7 +554,7 @@ Documentació:
 
 ## Exercicis pràctics
 
-Es proposen tres exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
@@ -613,7 +613,7 @@ Tasques:
    docker node update --label-add role=application node3
    ```
 
-2. Modifica el fitxer `docker-stack.yml` per usar xarxes xifrades:
+2. Modifica el fitxer `stack.yaml` per usar xarxes xifrades:
    ```yaml
    networks:
      backend:
@@ -640,7 +640,7 @@ Tasques:
 
 4. Desplega l'stack i verifica que els serveis s'executen als nodes correctes:
    ```bash
-   docker stack deploy -c docker-stack.yml myapp
+   docker stack deploy -c stack.yaml myapp
    docker service ps myapp_postgres
    docker service ps myapp_web
    ```
@@ -655,7 +655,7 @@ Tasques:
 
 1. Crea el fitxer de configuració de Borgmatic a `docker/borgmatic/config.yaml` seguint l'exemple de l'article.
 
-2. Afegeix el servei Borgmatic al fitxer `docker-stack.yml` amb la configuració de volums, configs, secrets i xarxa.
+2. Afegeix el servei Borgmatic al fitxer `stack.yaml` amb la configuració de volums, configs, secrets i xarxa.
 
 3. Crea el secret per a la passphrase de Borg:
    ```bash
@@ -665,7 +665,7 @@ Tasques:
 
 4. Desplega l'stack i inicialitza el repositori de Borg:
    ```bash
-   docker stack deploy -c docker-stack.yml myapp
+   docker stack deploy -c stack.yaml myapp
    BORGMATIC_CONTAINER=$(docker ps -q -f name=myapp_borgmatic)
    docker exec -it ${BORGMATIC_CONTAINER} \
    borgmatic init --encryption repokey
@@ -679,7 +679,7 @@ Tasques:
    ```
 
 6. Simula una pèrdua de dades:
-   * Connecta a PostgreSQL i elimina algunes dades.
+   * Connecta't a PostgreSQL i elimina algunes dades.
    * Restaura la base de dades des del backup:
    ```bash
    BORGMATIC_CONTAINER=$(docker ps -q -f name=myapp_borgmatic)

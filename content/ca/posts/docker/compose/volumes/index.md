@@ -48,13 +48,13 @@ volumes:
 Avantatges:
 
 - Docker gestiona la ubicació i els permisos automàticament.
-- Fàcils de fer backup i restaurar.
+- És fàcil fer-ne còpies de seguretat i restaurar-les.
 - Funcionen igual en qualsevol sistema operatiu.
-- Poden ser compartits entre múltiples contenidors.
+- Es poden compartir entre múltiples contenidors.
 
 ### Bind mounts
 
-Els bind mounts munten un directori o fitxer de l'amfitrió directament dins el contenidor. Són útils per a desenvolupament o quan necessitem accedir a les dades des de l'amfitrió.
+Els bind mounts munten un directori o fitxer de l'amfitrió directament dins el contenidor. Són útils per a desenvolupament o quan necessitam accedir a les dades des de l'amfitrió.
 
 ```yaml
 services:
@@ -96,7 +96,7 @@ Casos d'ús:
 
 - Dades temporals que no necessiten persistència.
 - Informació sensible que no volem escriure al disc.
-- Millora del rendiment per a caus temporals.
+- Millora del rendiment per a memòries cau temporals.
 
 ## Declaració de volums
 
@@ -131,8 +131,8 @@ services:
 
 Podem afegir opcions al final de la definició del volum:
 
-- **`:ro`** — Només lectura (*read-only*). El contenidor no pot modificar el contingut.
-- **`:rw`** — Lectura i escriptura (per defecte).
+- **`:ro`**: Només lectura (*read-only*). El contenidor no pot modificar el contingut.
+- **`:rw`**: Lectura i escriptura (per defecte).
 
 ```yaml
 volumes:
@@ -155,7 +155,7 @@ services:
       - postgres-data:/var/lib/postgresql
 ```
 
-Bé en format llarg:
+O bé en format llarg:
 
 ```yaml
 volumes:
@@ -236,13 +236,13 @@ I per eliminar-los usarem:
 docker volume prune --all
 ```
 
-Sense l'opció `--all`, Docker només elimina els volums anònims i conserva els que tenen nom. Abans de confirmar, convé revisar la llista: s'hi inclouen els volums de qualsevol projecte que hàgim aturat amb `docker compose down`.
+Sense l'opció `--all`, Docker només elimina els volums anònims i conserva els que tenen nom. Abans de confirmar, convé revisar la llista: s'hi inclouen els volums de qualsevol projecte que haguem aturat amb `docker compose down`.
 
 ## Exemple pràctic
 
 Posem en pràctica el que hem après amb [Metabase](https://www.metabase.com/), una eina de *business intelligence* que permet crear dashboards i analitzar dades. Metabase necessita una base de dades per emmagatzemar la seva configuració, usuaris i dashboards.
 
-Abans de res, anem a crear el directori de feina:
+Abans de res, cream el directori de feina:
 
 ```bash
 mkdir --parents ~/Projects/metabase
@@ -251,7 +251,7 @@ cd ~/Projects/metabase
 
 ### Estructura del projecte
 
-L'estructura necessària per aquest projecte és molt simple:
+L'estructura necessària per a aquest projecte és molt simple:
 
 ```
 metabase/
@@ -327,7 +327,7 @@ Usarem la comanda habitual per arrencar els serveis:
 docker compose up --detach
 ```
 
-Metabase tarda uns minuts en inicialitzar-se la primera vegada. Podem seguir el progrés amb:
+Metabase tarda uns minuts a inicialitzar-se la primera vegada. Podem seguir el progrés amb:
 
 ```bash
 docker compose logs --follow metabase
@@ -373,7 +373,7 @@ Algunes recomanacions per gestionar volums de manera efectiva en entorns de prod
 
 **Persistència:**
 - Usa sempre volums amb nom per a dades importants (bases de dades, fitxers d'usuari).
-- Mai eliminis volums sense estar segur que tens una còpia de seguretat.
+- No eliminis mai volums sense estar segur que tens una còpia de seguretat.
 - Documenta quins volums conté cada projecte i què emmagatzemen.
 
 **Bind mounts:**
@@ -384,9 +384,9 @@ Algunes recomanacions per gestionar volums de manera efectiva en entorns de prod
 **Seguretat:**
 - Fes còpies de seguretat regulars dels volums amb dades crítiques.
 - Revisa periòdicament els volums orfes i elimina'ls.
-- Si el volum emmagatzema dades sensibles, avalua usar xifrat al sistema de fitxers de l'amfitrió[^1], o a nivell d'aplicació, si aquesta ho suporta[^2].
+- Si el volum emmagatzema dades sensibles, valora usar xifratge al sistema de fitxers de l'amfitrió[^1], o a nivell d'aplicació, si aquesta ho suporta[^2].
 
-[^1]: Per exemple, usant [fscrypt](https://www.kernel.org/doc/html/latest/filesystems/fscrypt.html) per a xifrar fitxers o [LUKS](https://en.wikipedia.org/wiki/Linux_Unified_Key_Setup) per a xifrar el disc.
+[^1]: Per exemple, usant [fscrypt](https://www.kernel.org/doc/html/latest/filesystems/fscrypt.html) per xifrar fitxers o [LUKS](https://en.wikipedia.org/wiki/Linux_Unified_Key_Setup) per xifrar el disc.
 [^2]: Per exemple, si usam PostgreSQL, usant [Transparent Data Encryption](https://www.postgresql.org/docs/current/transparent-data-encryption.html).
 
 **Organització:**
@@ -408,7 +408,7 @@ En aquest exercici es proposa configurar un sistema de còpies de seguretat per 
    ```bash
    mkdir --parents ~/Projects/metabase/backups
    ```
-3. Modifica el `compose.yaml` per afegir un bind mount que munti el directori `/backups/` dins el contenidor de PostgreSQL.
+3. Modifica el `compose.yaml` per afegir un bind mount que munti el directori `backups/` dins el contenidor de PostgreSQL.
 4. Executa una còpia de seguretat manualment amb `pg_dump`:
    ```bash
    docker exec metabase-db pg_dump --username=metabase \
@@ -474,7 +474,7 @@ En aquest exercici es proposa simular una pèrdua total de dades i restaurar el 
 
 1. Parteix de l'exemple de Metabase amb la còpia de seguretat de l'exercici anterior.
 2. Assegura't que tens una còpia de seguretat recent al directori `~/Projects/metabase/backups/`.
-3. Accedeix a Metabase i crea alguna configuració addicional, e.g., afegeix un document usant l'opció `New > Document`, que pots guardar a dins la `Personal collection` del teu usuari.
+3. Accedeix a Metabase i crea alguna configuració addicional, p. ex., afegeix un document usant l'opció `New > Document`, que pots guardar dins la `Personal collection` del teu usuari.
 4. Fes una nova còpia de seguretat amb `pg_dump`.
    ```bash
    docker exec metabase-db pg_dump --username=metabase \
@@ -498,7 +498,7 @@ En aquest exercici es proposa simular una pèrdua total de dades i restaurar el 
 8. Accedeix a `http://localhost:3000/` i verifica que les dades s'han recuperat.
 9. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
-> En un entorn de producció, les còpies de seguretat s'executen de forma automatitzada, e.g., amb cron job o un servei dedicat, i s'emmagatzemen en un lloc segur fora del servidor, e.g., un bucket d'S3 o un servidor de backups.
+> En un entorn de producció, les còpies de seguretat s'executen de manera automatitzada, p. ex., amb un *cron job* o un servei dedicat, i s'emmagatzemen en un lloc segur fora del servidor, p. ex., un bucket d'S3 o un servidor de backups.
 
 {{< details summary="Respostes" >}}
 

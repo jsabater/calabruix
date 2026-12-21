@@ -32,7 +32,7 @@ Construïm imatges pròpies quan:
 
 ## La clau `build`
 
-La forma més senzilla d'usar `build` és indicar el directori que conté el `Dockerfile`:
+La manera més senzilla d'usar `build` és indicar el directori que conté el `Dockerfile`:
 
 ```yaml
 services:
@@ -59,7 +59,7 @@ services:
 
 Les opcions usades són:
 
-- `context`: Directori que conté els fitxers necessaris per a la construcció, que podem entendre com el context sota el qual s'executarà la construcció.
+- `context`: Directori que conté els fitxers necessaris per a la construcció, que podem entendre com el context en què s'executarà la construcció.
 - `dockerfile`: Nom del Dockerfile (per defecte, `Dockerfile`).
 - `args`: Arguments de construcció que es passen al Dockerfile.
 
@@ -69,7 +69,7 @@ La clau `image` és opcional però recomanable. Si la definim, la imatge constru
 
 ## Comandes
 
-Docker Compose ofereix diverses comandes per gestionar la construcció d'imatges. Per a construir totes les imatges definides amb build usarem:
+Docker Compose ofereix diverses comandes per gestionar la construcció d'imatges. Per construir totes les imatges definides amb `build` usarem:
 
 ```bash
 docker compose build
@@ -147,9 +147,9 @@ Sense multi-stage, una imatge per a una aplicació [Node.js](https://nodejs.org/
 - El codi font.
 - Les dependències de producció (`node_modules`).
 - Les dependències de desenvolupament (eines de build, compiladors).
-- Fitxers temporals i cau.
+- Fitxers temporals i memòria cau.
 
-Això resulta en imatges innecessàriament grans.
+El resultat són imatges innecessàriament grans.
 
 ### Múltiples etapes
 
@@ -179,21 +179,21 @@ Vegem pas a pas què fa cada instrucció:
 
 **Etapa 1 (builder):**
 
-1. `FROM node:26-alpine AS builder` — Partim d'una [imatge amb Node.js](https://hub.docker.com/_/node) i li donam el nom `builder` per poder-la referenciar després.
-2. `WORKDIR /app` — Cream el directori de feina i ens situam a dins.
-3. `COPY package.json package-lock.json ./` — Copiam els fitxers que declaren les dependències del projecte.
-4. `RUN npm clean-install` — Instal·lam totes les dependències (producció i desenvolupament) exactament com estan fixades a `package-lock.json`. La comanda `npm clean-install` és més ràpida i reproduïble que `npm install`.
-5. `COPY src ./src` — Copiam tot el codi font de l'aplicació.
-6. `RUN npm run build` — Executam l'script de construcció definit a `package.json`, que normalment compila el codi i genera els fitxers optimitzats al directori `dist/`.
+1. `FROM node:26-alpine AS builder`: Partim d'una [imatge amb Node.js](https://hub.docker.com/_/node) i li donam el nom `builder` per poder-la referenciar després.
+2. `WORKDIR /app`: Cream el directori de feina i ens situam a dins.
+3. `COPY package.json package-lock.json ./`: Copiam els fitxers que declaren les dependències del projecte.
+4. `RUN npm clean-install`: Instal·lam totes les dependències (producció i desenvolupament) exactament com estan fixades a `package-lock.json`. La comanda `npm clean-install` és més ràpida i reproduïble que `npm install`.
+5. `COPY src ./src`: Copiam tot el codi font de l'aplicació.
+6. `RUN npm run build`: Executam l'script de construcció definit a `package.json`, que normalment compila el codi i genera els fitxers optimitzats al directori `dist/`.
 
 **Etapa 2 (producció):**
 
-1. `FROM node:26-alpine` — Partim d'una imatge neta, sense res de l'etapa anterior.
-2. `COPY package.json package-lock.json ./` — Tornam a copiar els fitxers de dependències.
-3. `RUN npm clean-install --only=production` — Instal·lam només les dependències de producció, excloent les eines de desenvolupament (compiladors, eines de test, etc.).
-4. `COPY --from=builder /app/dist ./dist` — Copiam el codi compilat des de l'etapa `builder`. Aquesta és la clau del multi-stage: agafam només el resultat, no les eines.
-5. `USER node` — Canviam a un usuari no privilegiat per seguretat.
-6. `CMD ["node", "dist/index.js"]` — Definim la comanda per arrencar l'aplicació.
+1. `FROM node:26-alpine`: Partim d'una imatge neta, sense res de l'etapa anterior.
+2. `COPY package.json package-lock.json ./`: Tornam a copiar els fitxers de dependències.
+3. `RUN npm clean-install --only=production`: Instal·lam només les dependències de producció, excloent les eines de desenvolupament (compiladors, eines de test, etc.).
+4. `COPY --from=builder /app/dist ./dist`: Copiam el codi compilat des de l'etapa `builder`. Aquesta és la clau del multi-stage: agafam només el resultat, no les eines.
+5. `USER node`: Canviam a un usuari no privilegiat per seguretat.
+6. `CMD ["node", "dist/index.js"]`: Definim la comanda per arrencar l'aplicació.
 
 L'etapa final només conté les dependències de producció i el codi compilat. Les eines de build (TypeScript, Webpack, Vite, etc.) i els fitxers temporals queden a l'etapa `builder` i no s'inclouen a la imatge final.
 
@@ -219,7 +219,7 @@ Això és útil per a desenvolupament, on podem voler una imatge amb les eines d
 
 ## Exemple pràctic
 
-Per demostrar i practicar la construcció d'imatges personalitzades amb multi-stage, vegem com crear una API REST amb [Express.js](https://expressjs.com/) i PostgreSQL per gestionar una llista de tasques. Abans de res, anem a crear el directori de feina:
+Per demostrar i practicar la construcció d'imatges personalitzades amb multi-stage, vegem com crear una API REST amb [Express.js](https://expressjs.com/) i PostgreSQL per gestionar una llista de tasques. Abans de res, cream el directori de feina:
 
 ```bash
 mkdir --parents ~/Projects/tasks-api/api/src/middlewares
@@ -280,11 +280,11 @@ El fitxer `api/package.json` conté la configuració del projecte de Node.js:
 }
 ```
 
-Tres aspectes a destacar:
+Cal destacar-ne tres aspectes:
 
 1. L'opció `type` amb valor `module` indica que usam ESModules (sintaxi `import`/`export`) en lloc de CommonJS (sintaxi `require`).
 2. L'opció `scripts` defineix comandes personalitzades d'execució de l'aplicació.
-3. L'aplicació té dues dependències, el framework web `express` i la llibreria `pg` per gestionar la base de dades PostgreSQL.
+3. L'aplicació té dues dependències, el framework web `express` i la biblioteca `pg` per gestionar la base de dades PostgreSQL.
 
 ### Fitxer `package-lock.json`
 
@@ -304,7 +304,7 @@ L'opció `--package-lock-only` fa que es generi el fitxer sense instal·lar les 
 
 ### Fitxer `db.js`
 
-El mòdul `api/src/db.js` gestiona la connexió a PostgreSQL i les operacions amb la taula de tasques. Usam la llibreria `pg`, que és el client natiu de PostgreSQL per a Node.js.
+El mòdul `api/src/db.js` gestiona la connexió a PostgreSQL i les operacions amb la taula de tasques. Usam la biblioteca `pg`, que és el client natiu de PostgreSQL per a Node.js.
 
 ```javascript
 import pg from "pg";
@@ -312,7 +312,7 @@ import pg from "pg";
 /**
  * Pool de connexions a PostgreSQL.
  * Un pool manté múltiples connexions obertes i les reutilitza,
- * evitant el cost de crear una connexió nova per cada consulta.
+ * evitant el cost de crear una connexió nova per a cada consulta.
  */
 const pool = new pg.Pool({
   host: process.env.DB_HOST || "localhost",
@@ -395,7 +395,7 @@ export async function deleteTask(id) {
 export default pool;
 ```
 
-> En projectes més grans, és habitual usar un ORM (Object-Relational Mapping) com Prisma, Sequelize o Drizzle per gestionar la base de dades. Aquí usem consultes SQL directes per claredat i perquè l'alumnat ja coneix SQL d'altres assignatures.
+> En projectes més grans, és habitual usar un ORM (Object-Relational Mapping) com Prisma, Sequelize o Drizzle per gestionar la base de dades. Aquí usam consultes SQL directes per claredat i perquè l'alumnat ja coneix SQL d'altres assignatures.
 
 ### Fitxer `logger.js`
 
@@ -547,7 +547,7 @@ initDB()
 
 ### Fitxer `.dockerignore`
 
-El fitxer `api/.dockerignore` funciona com `.gitignore` però per a Docker. Exclou fitxers i directoris del context de construcció, reduint el temps de build i evitant incloure fitxers innecessaris a la imatge.
+El fitxer `api/.dockerignore` funciona com `.gitignore` però per a Docker. Exclou fitxers i directoris del context de construcció, cosa que redueix el temps de construcció i evita incloure fitxers innecessaris a la imatge.
 
 ```
 node_modules
@@ -571,7 +571,7 @@ En aquest exemple s'exclouen:
 
 ### Fitxer `Dockerfile`
 
-Com que la nostra aplicació és JavaScript pur i no requereix compilació, no necessitem un multi-stage build. El multi-stage és útil quan hi ha un pas de build que genera artefactes (com el directori `dist/`) i volem excloure les eines de compilació de la imatge final. En el nostre cas, un Dockerfile d'una sola etapa és suficient.
+Com que la nostra aplicació és JavaScript pur i no requereix compilació, no necessitam un multi-stage build. El multi-stage és útil quan hi ha un pas de build que genera artefactes (com el directori `dist/`) i volem excloure les eines de compilació de la imatge final. En el nostre cas, un Dockerfile d'una sola etapa és suficient.
 
 Per tant, el nostre fitxer `api/Dockerfile` queda així:
 
@@ -588,14 +588,14 @@ CMD ["node", "src/app.js"]
 
 Analitzem cada instrucció:
 
-1. `FROM node:26-alpine` — Partim de la imatge oficial de Node.js basada en Alpine Linux.
-2. `WORKDIR /app` — Cream el directori de feina i ens situam a dins.
-3. `COPY package.json package-lock.json ./` — Copiam els fitxers de dependències abans que el codi font per aprofitar la memòria cau de Docker.
-4. `RUN npm clean-install --only=production` — Instal·lam només les dependències de producció.
-5. `COPY src ./src` — Copiam el codi font de l'aplicació.
-6. `USER node` — Executam l'aplicació amb l'usuari `node`, que ja ve inclòs a les imatges oficials de Node.js.
-7. `EXPOSE 3000` — Documentam el port que usa l'aplicació (no el publica, només informa).
-8. `CMD ["node", "src/app.js"]` — Definim la comanda per arrencar l'aplicació.
+1. `FROM node:26-alpine`: Partim de la imatge oficial de Node.js basada en Alpine Linux.
+2. `WORKDIR /app`: Cream el directori de feina i ens situam a dins.
+3. `COPY package.json package-lock.json ./`: Copiam els fitxers de dependències abans que el codi font per aprofitar la memòria cau de Docker.
+4. `RUN npm clean-install --only=production`: Instal·lam només les dependències de producció.
+5. `COPY src ./src`: Copiam el codi font de l'aplicació.
+6. `USER node`: Executam l'aplicació amb l'usuari `node`, que ja ve inclòs a les imatges oficials de Node.js.
+7. `EXPOSE 3000`: Documentam el port que usa l'aplicació (no el publica, només informa).
+8. `CMD ["node", "src/app.js"]`: Definim la comanda per arrencar l'aplicació.
 
 ### Fitxer `compose.yaml`
 
@@ -644,7 +644,7 @@ Observa com el servei `api` usa `build.context` per indicar el directori que con
 
 ### Arrencada
 
-Usarem la comanda habitual per a arrencar els serveis:
+Usarem la comanda habitual per arrencar els serveis:
 
 ```bash
 docker compose up --build --detach
@@ -763,7 +763,7 @@ Les imatges Alpine són més petites però usen `musl` en comptes de `glibc`, co
 
 **Usuari no privilegiat**
 
-Mai executis aplicacions com a `root` dins el contenidor. Les imatges oficials de Node.js ja inclouen un usuari `node` que podem usar directament:
+No executis mai aplicacions com a `root` dins el contenidor. Les imatges oficials de Node.js ja inclouen un usuari `node` que podem usar directament:
 
 ```dockerfile
 USER node
@@ -785,13 +785,13 @@ Prefereix la sintaxi *exec* (amb claudàtors) per a la instrucció `CMD`:
 CMD ["node", "src/app.js"]
 ```
 
-Evita la sintaxi *shell*
+Evita la sintaxi *shell*:
 
 ```dockerfile
 CMD node src/app.js
 ```
 
-La sintaxi *exec* executa el procés directament, sense passar per una *shell*. Això permet que els senyals del sistema (com `SIGTERM` per aturar el contenidor) arribin correctament al procés Node.js.
+La sintaxi *exec* executa el procés directament, sense passar per un *shell*. Això permet que els senyals del sistema (com `SIGTERM` per aturar el contenidor) arribin correctament al procés Node.js.
 
 ## Exercicis
 
@@ -859,7 +859,7 @@ RUN npm clean-install
 COPY . .
 RUN npm run build
 
-# Etapa 2: Servir amb Nginx
+# Etapa 2: Servir amb NGINX
 FROM nginx:1.30-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 EXPOSE 80
@@ -937,7 +937,7 @@ I, finalment, obre el navegador a `http://localhost:8080/` per veure l'aplicaci�
 
 **Optimització d'un Dockerfile**
 
-El següent Dockerfile funciona però té diversos problemes d'optimització. Identifica els problemes i reescriu-lo seguint les bones pràctiques:
+El Dockerfile següent funciona però té diversos problemes d'optimització. Identifica els problemes i reescriu-lo seguint les bones pràctiques:
 
 ```dockerfile
 FROM node:19
@@ -949,7 +949,7 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
-Problemes a identificar:
+Preguntes per identificar els problemes:
 
 1. Quin tipus d'imatge base s'hauria d'usar?
 2. Quin és el problema amb l'ordre de les instruccions?
@@ -962,10 +962,10 @@ Problemes a identificar:
 **Problemes identificats:**
 
 1. **Imatge base**: Usa `node:19` (més d'1 GB i sense suport) en lloc de `node:26-alpine` (uns 250 MB i LTS).
-2. **Ordre de les instruccions**: Copia tot el codi abans d'instal·lar dependències, invalidant la cau cada vegada que canvia qualsevol fitxer.
+2. **Ordre de les instruccions**: Copia tot el codi abans d'instal·lar dependències, cosa que invalida la memòria cau cada vegada que canvia qualsevol fitxer.
 3. **Instal·lació de dependències**: Usa `npm install` en lloc de `npm ci`, i instal·la dependències de desenvolupament.
 4. **Seguretat**: No crea ni usa un usuari no privilegiat.
-5. **Instruccions separades**: `npm install` i `npm cache clean` podrien combinar-se, però millor no fer `cache clean` amb `npm ci`.
+5. **Instruccions separades**: `npm install` i `npm cache clean` podrien combinar-se, però és millor no fer `cache clean` amb `npm ci`.
 
 **Dockerfile optimitzat:**
 

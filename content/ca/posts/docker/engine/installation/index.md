@@ -2,8 +2,8 @@
 title: "Instal·lació de Docker i primers passos"
 date: 2026-03-25
 lastmod: 2026-03-25
-description: "Instal·lació de Docker a Debian/Ubuntu, primers comandaments i gestió bàsica d'imatges"
-summary: "Instal·lació de Docker a Debian/Ubuntu, primers comandaments i gestió bàsica d'imatges"
+description: "Instal·lació de Docker a Debian/Ubuntu, primeres comandes i gestió bàsica d'imatges"
+summary: "Instal·lació de Docker a Debian/Ubuntu, primeres comandes i gestió bàsica d'imatges"
 categories: ["teaching"]
 tags: ["docker", "engine", "containers"]
 series: ["Docker Engine"]
@@ -12,7 +12,7 @@ weight: 20
 slug: installacio
 ---
 
-En aquest article instal·larem Docker Engine a una distribució Debian o derivada (com Ubuntu o Linux Mint), i aprendrem els primers comandaments per fer feina amb imatges i contenidors.
+En aquest article instal·larem Docker Engine a una distribució Debian o derivada (com Ubuntu o Linux Mint), i aprendrem les primeres comandes per fer feina amb imatges i contenidors.
 
 ## La CLI
 
@@ -27,7 +27,7 @@ En aquest article ens centrarem en les dues primeres categories. Els volums i le
 
 ## Instal·lació
 
-Per a instal·lar Docker hem de seguir les [instruccions d'instal·lació per a la nostra distribució](https://docs.docker.com/engine/install/). En aquest curs farem feina principalment amb Debian o distribucions basades en Debian (Ubuntu, Linux Mint, etc.). La majoria de comandes d'aquesta secció requereixen privilegis de `root`, per tant fem servir `sudo`.
+Per instal·lar Docker hem de seguir les [instruccions d'instal·lació per a la nostra distribució](https://docs.docker.com/engine/install/). En aquest curs farem feina principalment amb Debian o distribucions basades en Debian (Ubuntu, Linux Mint, etc.). La majoria de comandes d'aquesta secció requereixen privilegis de `root` i, per tant, fem servir `sudo`.
 
 > A Windows, la manera habitual d'usar Docker és amb [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), que funciona sobre [WSL 2](https://learn.microsoft.com/windows/wsl/). Una vegada instal·lat, les comandes d'aquesta sèrie són les mateixes.
 
@@ -47,7 +47,7 @@ sudo apt-get update
 sudo apt-get install ca-certificates curl
 ```
 
-A continuació, afegeim la clau GPG oficial de Docker al *keyring* del sistema:
+A continuació, afegim la clau GPG oficial de Docker al *keyring* del sistema:
 
 ```bash
 sudo install --mode=0755 --directory /etc/apt/keyrings
@@ -58,7 +58,7 @@ sudo chmod 0644 /etc/apt/keyrings/docker.asc
 
 > Si utilitzam Ubuntu, hem de substituir `debian` per `ubuntu` a la URL.
 
-Ara ja podem afegir el repositori de Docker a les fonts d'APT. El següent exemple usa el [format DEB822](https://repolib.readthedocs.io/en/latest/deb822-format.html):
+Ara ja podem afegir el repositori de Docker a les fonts d'APT. L'exemple següent usa el [format DEB822](https://repolib.readthedocs.io/en/latest/deb822-format.html):
 
 ```bash
 ARCH=$(dpkg --print-architecture)
@@ -93,7 +93,7 @@ Els paquets instal·lats són:
 | `docker-buildx-plugin`  | Plugin per a construccions avançades |
 | `docker-compose-plugin` | Plugin de Docker Compose             |
 
-El servei Docker s'inicia automàticament després de la instal·lació. Podem usar la següent comanda per verificar que està en execució:
+El servei Docker s'inicia automàticament després de la instal·lació. Podem usar la comanda següent per verificar que està en execució:
 
 ```bash
 systemctl status docker
@@ -197,9 +197,9 @@ nginx:1.30.9         3508df231534        243MB         66.6MB
 nginx:latest         de707b1306d4        255MB         69.8MB        
 ```
 
-> La columna `EXTRA` mostra flags (estats/atributs) de la imatge. Específicament, el flag `U` vol dir "In Use", i.e., hi ha algun contenidor, en execució o aturat, que usa la imatge.
+> La columna `EXTRA` mostra indicadors d'estat (*flags*) de la imatge. Específicament, l'indicador `U` vol dir *in use*, és a dir, hi ha algun contenidor, en execució o aturat, que usa la imatge.
 
-Observa que `nginx:1.30` i `nginx:1.30.9` tenen el mateix `IMAGE ID`: això indica que són la mateixa imatge amb dues etiquetes diferents. En canvi, `nginx:latest` és una altra imatge, perquè NGINX manté dues branques: l'estable (en aquest cas, la 1.30) i la *mainline* (la 1.31), que és la que rep l'etiqueta `latest`.
+Observem que `nginx:1.30` i `nginx:1.30.9` tenen el mateix `IMAGE ID`: això indica que són la mateixa imatge amb dues etiquetes diferents. En canvi, `nginx:latest` és una altra imatge, perquè NGINX manté dues branques: l'estable (en aquest cas, la 1.30) i la *mainline* (la 1.31), que és la que rep l'etiqueta `latest`.
 
 Per eliminar una imatge que ja no necessitam:
 
@@ -230,7 +230,7 @@ $ docker pull alpine:3.24
 ...
 ```
 
-Si ara descarreguem la imatge `nginx:1.30-alpine3.24`:
+Si ara descarregam la imatge `nginx:1.30-alpine3.24`:
 
 ```bash
 $ docker pull nginx:1.30-alpine3.24
@@ -259,8 +259,8 @@ Podem veure com Docker ha reutilitzat la capa amb identificador `881fc932939e` d
 Aquest sistema de capes permet:
 
 - Eficiència d'emmagatzematge, car les capes comunes entre imatges només s'emmagatzemen una vegada.
-- Descàrregues ràpides, car només es descarreguen les capes que no tens localment.
-- Construccions incrementals, car Docker reutilitza les capes que no han canviat quan construeixes imatges.
+- Descàrregues ràpides, car només es descarreguen les capes que no tenim localment.
+- Construccions incrementals, car Docker reutilitza les capes que no han canviat quan construïm imatges.
 
 ## Execució de contenidors
 
@@ -279,7 +279,7 @@ Aquesta comanda:
 3. Crea un nou contenidor a partir de la imatge.
 4. Executa el contenidor en primer pla (*foreground*).
 
-Per aturar el contenidor, prem `Ctrl+C`.
+Per aturar el contenidor, premem `Ctrl+C`.
 
 Per executar un contenidor en segon pla (*background*), utilitzam l'opció `--detach` o `-d`:
 
@@ -299,14 +299,14 @@ El nom ha de ser únic: no podem tenir dos contenidors amb el mateix nom, encara
 
 ### Publicar ports
 
-Els contenidors, per defecte, estan aïllats de la xarxa de l'amfitrió. Per accedir a un servei dins del contenidor, hem de **publicar** el port amb l'opció `--publish` o `-p`. Com que ja tenim un contenidor anomenat `web`, abans l'eliminam:
+Els contenidors, per defecte, estan aïllats de la xarxa de l'amfitrió. Per accedir a un servei dins el contenidor, hem de **publicar** el port amb l'opció `--publish` o `-p`. Com que ja tenim un contenidor anomenat `web`, abans l'eliminam:
 
 ```bash
 docker rm --force web
 docker run --detach --name web --publish 8080:80 nginx
 ```
 
-Aquesta comanda mapeja el port 8080 de l'amfitrió al port 80 del contenidor. Ara podem accedir a NGINX des del navegador a `http://localhost:8080/`.
+Aquesta comanda assigna el port 8080 de l'amfitrió al port 80 del contenidor. Ara podem accedir a NGINX des del navegador a `http://localhost:8080/`.
 
 La sintaxi és `--publish PORT_AMFITRIÓ:PORT_CONTENIDOR`.
 
@@ -320,7 +320,7 @@ Per llistar els contenidors en execució:
 docker ps
 ```
 
-Per veure tots els contenidors, incloent els aturats:
+Per veure tots els contenidors, inclosos els aturats:
 
 ```bash
 docker ps --all
@@ -340,7 +340,7 @@ Per eliminar un contenidor aturat:
 docker rm web
 ```
 
-Pots combinar ambdues accions amb l'opció `--force`:
+Podem combinar ambdues accions amb l'opció `--force`:
 
 ```bash
 docker rm --force web
@@ -352,10 +352,10 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
-**Explorar Docker Hub.**
+**Explorar Docker Hub**
 
 1. Accedeix a Docker Hub i cerca la imatge oficial de Caddy (un servidor web modern amb HTTPS automàtic).
-2. Identifica quines etiquetes (tags) estan disponibles i quina és la mida de la imatge `caddy:alpine`.
+2. Identifica quines etiquetes (*tags*) estan disponibles i quina és la mida de la imatge `caddy:alpine`.
 3. Descarrega la imatge `caddy:2.11-alpine` al teu sistema.
 4. Compara la mida de `caddy:2.11-alpine` amb la de `nginx:1.30-alpine` que hem vist durant la lliçó. Quina és més lleugera?
 5. Elimina ambdues imatges del sistema.
@@ -371,7 +371,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 5. Verifica amb `docker ps` que ambdós contenidors estan en execució.
 6. Atura i elimina ambdós contenidors amb una sola comanda `docker rm`.
 
-> Pista: Usa `docker rm --help` per a averiguar com esborrar múltiples contenidors amb una sola comanda.
+> Pista: Usa `docker rm --help` per esbrinar com esborrar múltiples contenidors amb una sola comanda.
 
 ### Exercici 3
 
@@ -381,7 +381,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 2. Descarrega aquesta imatge.
 3. Consulta la documentació de la imatge a Docker Hub i identifica quines variables d'entorn són obligatòries per executar el contenidor.
 4. Executa un contenidor anomenat `mariadb-test` en segon pla, publicant el port 3306 i configurant les variables d'entorn necessàries.
-5. Verifica que el contenidor està en execució amb docker ps.
+5. Verifica que el contenidor està en execució amb `docker ps`.
 6. Atura i elimina el contenidor.
 
-> Pista: Usa `docker run --help` per a averiguar com executar un contenidor amb variables d'entorn.
+> Pista: Usa `docker run --help` per esbrinar com executar un contenidor amb variables d'entorn.

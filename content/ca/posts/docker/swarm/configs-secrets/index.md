@@ -21,20 +21,20 @@ Totes les aplicacions necessiten valors de configuració, fitxers de configuraci
 | Imatges personalitzades | Cal reconstruir la imatge per cada canvi              |
 | Repositoris de codi     | Les credencials no s'han de ser mai part del codi     |
 
-A més de les ja conegudes variables d'entorn, Docker Swarm proporciona dos mecanismes addicionals i específics per a gestionar aquesta informació de forma segura i distribuïda:
+A més de les ja conegudes variables d'entorn, Docker Swarm proporciona dos mecanismes addicionals i específics per gestionar aquesta informació de manera segura i distribuïda:
 
 * **Docker Configs** per a fitxers de configuració amb dades no sensibles.
 * **Docker Secrets** per a dades confidencials.
 
 Docker Swarm distribueix automàticament els **configs** i els **secrets** als nodes que els necessiten.
 
-> Les variables d'entorn que ja gestionàvem via `environment:` a Docker Compose continuen estan disponibles.
+> Les variables d'entorn que ja gestionàvem via `environment:` a Docker Compose continuen estant disponibles.
 
 ## Docker Configs
 
 Els **configs** permeten emmagatzemar fitxers de configuració amb dades no sensibles al clúster i distribuir-los als serveis que els necessitin.
 
-Tenim tres formes de crear una configuració:
+Tenim tres maneres de crear una configuració:
 
 * Des d'un fitxer.
   ```bash
@@ -52,7 +52,7 @@ Tenim tres formes de crear una configuració:
     traefik_config traefik.yml
   ```
 
-Les configuracions, és clar, es poden llistar i inspeccionar. Per a llistar-les usarem la següent comanda:
+Les configuracions, és clar, es poden llistar i inspeccionar. Per llistar-les usarem la comanda següent:
 
 ```bash
 docker config ls
@@ -90,7 +90,7 @@ docker service create \
   myapp:latest
 ```
 
-Les configuracions són **immutables**, és a dir, no es poden modificar un cop creades. Per actualitzar la configuració d'un servei cal:
+Les configuracions són **immutables**, és a dir, no es poden modificar una vegada creades. Per actualitzar la configuració d'un servei cal:
 
 1. Crear una nova configuració amb el contingut actualitzat.
    ```bash
@@ -113,7 +113,7 @@ No hi ha manera d'evitar aquest ball de noms amb Docker Configs. És una de les 
 
 ## Docker Secrets
 
-Els **secrets** són similars a les configuracions, però dissenyats per a dades sensibles. Les diferències principals es resumeixen a la següent taula:
+Els **secrets** són similars a les configuracions, però dissenyats per a dades sensibles. Les diferències principals es resumeixen a la taula següent:
 
 | Aspecte                      | Configs                      | Secrets           |
 |:-----------------------------|:-----------------------------|:------------------|
@@ -122,11 +122,11 @@ Els **secrets** són similars a les configuracions, però dissenyats per a dades
 | Emmagatzematge al contenidor | Fitxer al sistema de fitxers | `tmpfs` (memòria) |
 | Visibilitat amb `inspect`    | Contingut visible            | Contingut ocult   |
 
-Raft és l'algoritme de consens que usen els nodes gestors de Docker Swarm per mantenir un estat consistent del clúster. Quan fem un canvi, el líder del clúster propaga aquest canvi a la majoria dels gestors abans de confirmar-lo. El Raft log és el registre on s'emmagatzemen tots aquests canvis de forma ordenada.
+Raft és l'algorisme de consens que usen els nodes gestors de Docker Swarm per mantenir un estat consistent del clúster. Quan fem un canvi, el líder del clúster propaga aquest canvi a la majoria dels gestors abans de confirmar-lo. El Raft log és el registre on s'emmagatzemen tots aquests canvis de manera ordenada.
 
 Quan deim que els secrets estan xifrats al *Raft log*, significa que les dades sensibles es guarden xifrades en aquest registre distribuït entre els gestors, de manera que ni accedint directament al disc d'un node gestor es podrien llegir en clar.
 
-Comencem per crear un secret. Tenim dues formes:
+Comencem creant un secret. Tenim dues maneres de fer-ho:
 
 * Des d'un fitxer.
   ```bash
@@ -138,7 +138,7 @@ Comencem per crear un secret. Tenim dues formes:
   echo "MyS3cr3tP@ssw0rd" | docker secret create db_password -
   ```
 
-Podem usar OpenSSL per a generar secret aleatoris. La següent comanda genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
+Podem usar OpenSSL per generar secrets aleatoris. La comanda següent genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
 
 ```bash
 openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
@@ -146,13 +146,13 @@ openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
 
 > Evita passar secrets com a arguments de línia de comandes, ja que queden registrats a l'historial del terminal. Usa l'entrada estàndard o fitxers temporals que eliminis immediatament.
 
-Anàlogament a les configuracions, també podem llistar i inspeccionar secrets. Per a llistar tots els secrets usarem la següent comanda:
+Anàlogament a les configuracions, també podem llistar i inspeccionar secrets. Per llistar tots els secrets usarem la comanda següent:
 
 ```bash
 docker secret ls
 ```
 
-Per a inspeccionar-les usarem la següent comanda, la qual mostra les metadades, però no el contingut, que no es mostra mai:
+Per inspeccionar-los usarem la comanda següent, la qual mostra les metadades, però no el contingut, que no es mostra mai:
 
 ```bash
 docker secret inspect db_password
@@ -225,7 +225,7 @@ Els secrets, com els configs, són immutables. Per actualitzar-los cal:
 
 ## Fitxers stack
 
-La forma més habitual de gestionar configuracions i secrets és dins el fitxer YAML de l'stack. Un exemple de definició bàsica seria el següent:
+La manera més habitual de gestionar configuracions i secrets és dins el fitxer YAML de l'stack. Un exemple de definició bàsica seria el següent:
 
 ```yaml
 services:
@@ -277,7 +277,7 @@ docker secret create db_password ./secrets/db_password.txt
 
 A partir d'aquest moment, els fitxers originals ja no són necessaris: el contingut queda emmagatzemat al clúster (específicament, al *Raft log* dels managers) i es distribuirà automàticament a qualsevol node que l'hagi de menester.
 
-D'altra banda, les seccions `configs` i `secrets` dins dels serveis indiquen quins serveis necessiten quines configuracions i quins secrets, i on es muntaran dins del contenidor. El paràmetre `source` referencia el nom definit a la secció superior, mentre que `target` especifica la ruta dins el contenidor.
+D'altra banda, les seccions `configs` i `secrets` dins els serveis indiquen quins serveis necessiten quines configuracions i quins secrets, i on es muntaran dins el contenidor. El paràmetre `source` referencia el nom definit a la secció superior, mentre que `target` especifica la ruta dins el contenidor.
 
 ```yaml
 services:
@@ -290,11 +290,11 @@ services:
       - source: db_password
 ```
 
-Pels secrets, si no s'especifica `target`, es munten a `/run/secrets/<nom>`. Per tant, `db_password` serà accessible a `/run/secrets/db_password`. Per les configuracions, si no s'especifica `target`, es munten a `/run/configs/<nom>`.
+Per als secrets, si no s'especifica `target`, es munten a `/run/secrets/<nom>`. Per tant, `db_password` serà accessible a `/run/secrets/db_password`. Per a les configuracions, si no s'especifica `target`, es munten a `/run/configs/<nom>`.
 
 **Cicle de vida de configs i secrets**
 
-El següent diagrama reflecteix el cicle de vida de configuracions i secrets en un procés de desplegament a Docker Swarm:
+El diagrama següent reflecteix el cicle de vida de configuracions i secrets en un procés de desplegament a Docker Swarm:
 
 {{< mermaid >}}
 %%{init: {'theme': 'base'}}%%
@@ -305,7 +305,7 @@ flowchart LR
     D --> E["Munta<br>dins els<br>contenidors"]   
 {{< /mermaid >}}
 
-> Quan canviem la configuració de secrets d'un servei, encara que la imatge i el codi siguin idèntics, Swarm ho detecta com un canvi de configuració i fa un rolling update de les tasques afectades.
+> Quan canviam la configuració de secrets d'un servei, encara que la imatge i el codi siguin idèntics, Swarm ho detecta com un canvi de configuració i fa un rolling update de les tasques afectades.
 
 **Configs i secrets externs**
 
@@ -318,7 +318,7 @@ secrets:
     file: ./secrets/db_password.txt
 ```
 
-Això implica que el fitxer `db_password.txt` ha d'existir a la màquina des d'on executam `docker stack deploy`. Si la configuració o secret ja existeix al clúster, llavors podem usar la clau `external: true` per a marcar-lo com a tal.
+Això implica que el fitxer `db_password.txt` ha d'existir a la màquina des d'on executam `docker stack deploy`. Si la configuració o secret ja existeix al clúster, llavors podem usar la clau `external: true` per marcar-lo com a tal.
 
 ```yaml
 secrets:
@@ -326,7 +326,7 @@ secrets:
     external: true  # El secret ja existeix, no el creïs
 ```
 
-Això implica que, prèviament a l'execució de la comanda `docker stack deploy`, haurem executat l'ordre següent:
+Això implica que, prèviament a l'execució de la comanda `docker stack deploy`, haurem executat la comanda següent:
 
 ```bash
 docker secret create db_password db_password.txt
@@ -336,20 +336,20 @@ docker secret create db_password db_password.txt
 
 Ens interessa usar aquesta clau `external` quan volem evitar que el secret hagi d'existir al repositori o a la màquina des de la qual es faci el desplegament. En aquest context, el flux de desplegament seria el següent:
 
-1. L'administrador de sistemes crea els secrets al clúster una sola vegada, des d'una màquina segura, idealment usant una bòveda.
+1. L'administrador de sistemes crea els secrets al clúster una sola vegada, des d'una màquina segura, idealment usant un magatzem de secrets.
 2. Els desenvolupadors fan `docker stack deploy` sense tenir accés als valors reals dels secrets.
-3. El fitxer `docker-stack.yml` pot formar part del repositori sense cap risc, car només referencia secrets que ja existeixen al clúster.
+3. El fitxer `stack.yaml` pot formar part del repositori sense cap risc, car només referencia secrets que ja existeixen al clúster.
 
 Sense `external: true`, caldria tenir el fitxer `./secrets/db_password.txt` disponible cada pic que es fes un desplegament, cosa que és un risc de seguretat.
 
-> Si desplegam des d'un conducte CI/CD, llavors els secrets hauran d'estar guardats a qualque bòveda accessible des de la *pipeline*.
+> Si desplegam des d'un conducte de CI/CD, llavors els secrets hauran d'estar guardats a qualque magatzem de secrets accessible des del conducte.
 
 ## Desenvolupament
 
-Per al nostre entorn de desenvolupament seguirem usant el fitxer `docker-compose.yml`. En aquest entorn carregarem tots els valors via variables d'entorn, des del fitxer `.env`. No cal Docker Secrets perquè no hi ha requisits de seguretat, ni Docker Configs perquè ja tenim els fitxers al nostre disc. Així simplificam el flux.
+Per al nostre entorn de desenvolupament continuarem usant el fitxer `compose.yaml`. En aquest entorn carregarem tots els valors via variables d'entorn, des del fitxer `.env`. No cal Docker Secrets perquè no hi ha requisits de seguretat, ni Docker Configs perquè ja tenim els fitxers al nostre disc. Així simplificam el flux.
 
 ```yaml
-# docker-compose.yml
+# compose.yaml
 services:
   web:
     build:
@@ -379,10 +379,10 @@ services:
 
 ## Producció
 
-Per al nostre entorn de producciód usarem un nou fitxer, que anomenarem `docker-stack.yml`. En aquest fitxer farem ús de la clau `environment:` per a definir variables d'entorn, de la clau `configs:` per a definir fitxers de Docker Configs i de la clau `secrets:` per a definir fitxers de Docker Secrets. Així aprofitam al màxim la potència de Docker Swarm.
+Per al nostre entorn de producció usarem un nou fitxer, que anomenarem `stack.yaml`. En aquest fitxer farem ús de la clau `environment:` per definir variables d'entorn, de la clau `configs:` per definir fitxers de Docker Configs i de la clau `secrets:` per definir fitxers de Docker Secrets. Així aprofitam al màxim la potència de Docker Swarm.
 
 ```yaml
-# docker-stack.yml
+# stack.yaml
 services:
   web:
     image: username/myapp:${VERSION:-latest}
@@ -430,7 +430,7 @@ secrets:
     external: true
 ```
 
-Com ja hem vist en apartats anteriors, abans de fer el deploy crearem els secrets al clúster:
+Com ja hem vist en apartats anteriors, abans de fer el desplegament crearem els secrets al clúster:
 
 ```bash
 docker secret create django_secret_key django_secret_key.txt
@@ -439,24 +439,24 @@ docker secret create postgres_password postgres_password.txt
 
 ## Fitxers separats
 
-Es presenten a continuació els motius pels quals aquesta sèrie d'articles recomana usar fitxers separats (`docker-compose.yml` per a desenvolupament, `docker-stack.yml` per a producció) per a cada entorn (en comptes d'overrides de Compose):
+Es presenten a continuació els motius pels quals aquesta sèrie d'articles recomana usar fitxers separats (`compose.yaml` per a desenvolupament, `stack.yaml` per a producció) per a cada entorn (en comptes d'overrides de Compose):
 
 1. Cada fitxer és complet i autocontingut (claredat).
 2. Separació de diferències estructurals.
-   * Docker Compose usa `build:` per a la generació d'imatges, `volumes:` per al codi font i `ports:` per a la publicació de ports (per a facilitar la depuració).
-   * Docker Stack  usa `deploy:` per a la configuració de paràmetres de desplegament, `configs:` per als fitxers de configuració i `secrets:` per als secrets.
-3. Cada fitxer s'usa des de comandes diferentes:
-   * Docker Compose s'executa amb `docker compose up` i usa `docker-compose.yml`.
-   * Docker Swarm s'executa amb `docker stack deploy` i usa `docker-stack.yml`.
+   * Docker Compose usa `build:` per a la generació d'imatges, `volumes:` per al codi font i `ports:` per a la publicació de ports (per facilitar la depuració).
+   * Docker Stack usa `deploy:` per a la configuració de paràmetres de desplegament, `configs:` per als fitxers de configuració i `secrets:` per als secrets.
+3. Cada fitxer s'usa des de comandes diferents:
+   * Docker Compose s'executa amb `docker compose up` i usa `compose.yaml`.
+   * Docker Swarm s'executa amb `docker stack deploy` i usa `stack.yaml`.
 4. No hi ha risc de desplegar accidentalment una configuració de desenvolupament a producció.
 
-> Quant a la publicació de ports, a producció només Traefik exposa ports (80 i 443). La resta de serveis són accessibles únicament dins de la xarxa interna del clúster.
+> Quant a la publicació de ports, a producció només Traefik exposa ports (80 i 443). La resta de serveis són accessibles únicament dins la xarxa interna del clúster.
 
 ## Resum
 
 Bones pràctiques de seguretat:
 
-* **Mai** pugis secrets al repositori de codi.
+* No pugis **mai** secrets al repositori de codi.
 * Usa `external: true` per a secrets en producció.
 * Limita els permisos dels fitxers de secrets (mode `0400`).
 * Genera secrets aleatoris amb `openssl`.
@@ -470,7 +470,7 @@ Bones pràctiques d'organització:
 
 Bones pràctiques d'entorns de desenvolupament i producció:
 
-* Usa fitxer `.env` per a desenvolupament local.
+* Usa el fitxer `.env` per a desenvolupament local.
 * Usa secrets externs per a producció.
 * El codi ha de suportar ambdós mecanismes.
 
@@ -495,7 +495,7 @@ L'objectiu d'aquest exercici és practicar la gestió de configs i secrets en un
 
 Requisits:
 
-* Un clúster Docker Swarm amb almenys 2 nodes.
+* Un clúster Docker Swarm amb almanco 2 nodes.
 * Connectivitat de xarxa entre els nodes.
 
 Tasques:
@@ -506,7 +506,7 @@ Tasques:
    * Verifica que el config s'ha creat amb `docker config ls`.
 
 2. **Usar configs en un servei**:
-   * Crea un servei nginx que munti el config a `/usr/share/nginx/html/index.html`.
+   * Crea un servei NGINX que munti el config a `/usr/share/nginx/html/index.html`.
    * Publica el port 8080.
    * Verifica que el contingut es serveix correctament.
 
@@ -528,8 +528,8 @@ Tasques:
    * Executa `docker exec` per verificar que el fitxer existeix i conté el valor correcte.
 
 6. **Stack amb configs i secrets**:
-   * Crea un fitxer `docker-stack.yml` amb:
-     * Un servei nginx amb un config per a `index.html`.
+   * Crea un fitxer `stack.yaml` amb:
+     * Un servei NGINX amb un config per a `index.html`.
      * Un servei de base de dades (postgres) que usi un secret per a la contrasenya.
    * Desplega l'stack i verifica que ambdós serveis funcionen.
 

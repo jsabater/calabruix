@@ -2,8 +2,8 @@
 title: "De Compose a Swarm amb Stacks"
 date: 2026-01-31
 lastmod: 2026-04-23
-description: "Desplegament d'aplicacions multi-servei amb Docker Stack i fitxers Compose"
-summary: "Desplegament d'aplicacions multi-servei amb Docker Stack i fitxers Compose"
+description: "Desplegament d'aplicacions multiservei amb Docker Stack i fitxers Compose"
+summary: "Desplegament d'aplicacions multiservei amb Docker Stack i fitxers Compose"
 categories: ["teaching"]
 tags: ["docker", "swarm", "stack", "compose"]
 series: ["Docker Swarm"]
@@ -12,13 +12,13 @@ weight: 70
 slug: stacks
 ---
 
-Fins ara hem creat serveis individualment amb `docker service create`. Això funciona per a serveis senzills, però quan una aplicació consta de múltiples serveis interconnectats (web, API, base de dades, cache, etc.), gestionar-los un per un es torna feixuc i propens a errors.
+Fins ara hem creat serveis individualment amb `docker service create`. Això funciona per a serveis senzills, però quan una aplicació consta de múltiples serveis interconnectats (web, API, base de dades, memòria cau, etc.), gestionar-los un per un es torna feixuc i propens a errors.
 
 Docker Swarm ofereix el concepte de **stack**: un conjunt de serveis, xarxes i volums definits en un fitxer YAML que es despleguen com una unitat. El format del fitxer és pràcticament idèntic al de Docker Compose, cosa que facilita la transició d'entorns de desenvolupament a producció.
 
 ## De Compose a Swarm
 
-Havent fet feina amb Docker Compose, ja coneixem la idea: un fitxer `docker-compose.yml` que descriu tots els components de l'aplicació. A Docker Swarm, aquest mateix fitxer es desplega amb `docker stack deploy`, amb alguns ajustos.
+Havent fet feina amb Docker Compose, ja coneixem la idea: un fitxer `compose.yaml` que descriu tots els components de l'aplicació. A Docker Swarm, aquest mateix fitxer es desplega amb `docker stack deploy`, amb alguns ajustos.
 
 Diferències principals:
 
@@ -35,15 +35,19 @@ La diferència més important és que `depends_on` s'ignora a Swarm. Això és p
 
 ## El fitxer stack
 
-A diferència de Docker Compose, que cerca automàticament `docker-compose.yml` al directori actual, `docker stack deploy` no fa aquesta cerca automàtica. Per tant, per a gestionar els nostres entorns tenim dues possibilitats:
+Docker Compose cerca automàticament el fitxer `compose.yaml` al directori actual. En canvi, `docker stack deploy` no té cap nom de fitxer per defecte: sempre l'hem d'indicar amb l'opció `--compose-file`, o `-c`, i si no ho feim la comanda acaba amb un error.
 
-* Crear un fitxer base `docker-compose.yml` per a desenvolupament i usar *overrides* pels altres entorns, e.g., `docker-compose.production.yml`.
-* Mantenir el nostre fitxer actual `docker-compose.yml` per a desenvolupament i crear un nou fitxer `docker-stack.yml` per a producció.
+> La documentació oficial de Docker usa el nom `docker-compose.yml` als exemples de `docker stack deploy`, però és només un costum heretat de les primeres versions de Compose. Swarm accepta qualsevol nom. En aquesta sèrie usam `compose.yaml` per a Docker Compose i `stack.yaml` per a Docker Swarm.
 
-A la pràctica, la convenció més habitual és crear un fitxer separat `docker-stack.yml` per a l'entorn de producció, amb totes aquelles opcions que són pròpies de Docker Swarm i, alhora, eliminant aquelles opcions de Docker Compose que no són d'aplicació:
+Per gestionar els nostres entorns tenim dues possibilitats:
+
+* Crear un fitxer base `compose.yaml` per a desenvolupament i usar *overrides* per als altres entorns, p. ex., `compose.prod.yaml`.
+* Mantenir el nostre fitxer actual `compose.yaml` per a desenvolupament i crear un nou fitxer `stack.yaml` per a producció.
+
+A la pràctica, la convenció més habitual és crear un fitxer separat, que aquí anomenam `stack.yaml`, per a l'entorn de producció, amb totes aquelles opcions que són pròpies de Docker Swarm i sense aquelles opcions de Docker Compose que no s'hi apliquen:
 
 ```yaml
-# docker-stack.yml
+# stack.yaml
 services:
   web:
     image: nginx:1.30
@@ -133,7 +137,7 @@ deploy:
       - spread: node.labels.zone
 ```
 
-També permet determinar el procés a seguir a l'hora d'aplicar actualitzacions, incloses les reversions:
+També permet determinar el procés que se segueix a l'hora d'aplicar actualitzacions, incloses les reversions:
 
 ```yaml
 deploy:
@@ -176,10 +180,10 @@ deploy:
 La comanda `docker stack deploy` desplega un stack al clúster:
 
 ```bash
-docker stack deploy --compose-file docker-stack.yml myapp
+docker stack deploy --compose-file stack.yaml myapp
 ```
 
-En executar aquesta comanda, Swarm crearà els serveis, les xarxes i els volums especificats al fitxer, amb el prefix del stack:
+En executar aquesta comanda, Swarm crearà els serveis, les xarxes i els volums especificats al fitxer, amb el prefix de l'stack:
 
 * Serveis: `myapp_web`, `myapp_api`, `myapp_db`.
 * Xarxes: `myapp_frontend`, `myapp_backend`.
@@ -200,7 +204,7 @@ NAME      SERVICES   ORCHESTRATOR
 myapp     3          Swarm
 ```
 
-La següent passa seria veure serveis d'un stack:
+La passa següent seria veure els serveis d'un stack:
 
 ```bash
 docker stack services myapp
@@ -215,13 +219,13 @@ def456         myapp_api    replicated   2/2        myapp/api:latest
 ghi789         myapp_db     replicated   1/1        postgres:18
 ```
 
-La següent passa seria veure les tasques d'un stack:
+La passa següent seria veure les tasques d'un stack:
 
 ```bash
 docker stack ps myapp
 ```
 
-Aquest ordre mostra totes les tasques de tots els serveis del stack, incloent l'historial.
+Aquesta comanda mostra totes les tasques de tots els serveis de l'stack, inclòs l'historial.
 
 Si escau, podem eliminar un stack:
 
@@ -229,12 +233,12 @@ Si escau, podem eliminar un stack:
 docker stack rm myapp
 ```
 
-Això elimina tots els serveis i xarxes del stack. Els volums es mantenen per defecte (per evitar pèrdua de dades accidental).
+Això elimina tots els serveis i xarxes de l'stack. Els volums es mantenen per defecte (per evitar pèrdua de dades accidental).
 
 Molt possiblement haurem d'actualitzar l'stack. Per actualitzar un stack, simplement modificarem el fitxer [*](YAML) i tornarem a executar `docker stack deploy`:
 
 ```bash
-docker stack deploy -c docker-stack.yml myapp
+docker stack deploy -c stack.yaml myapp
 ```
 
 Swarm compararà l'estat actual amb el desitjat i aplicarà els canvis necessaris:
@@ -245,10 +249,11 @@ Swarm compararà l'estat actual amb el desitjat i aplicarà els canvis necessari
 
 ## Variables d'entorn
 
-Com amb Compose, podem definir variables d'entorn en un fitxer `.env` al mateix directori on tenim el nostre fitxer `docker-compose.yml`:
+Com amb Compose, podem definir variables d'entorn en un fitxer `.env`, al mateix directori on tenim el nostre fitxer `stack.yaml`:
 
 ```bash
-NGINX_VERSION=1.31
+# .env
+NGINX_VERSION=1.30
 WEB_REPLICAS=5
 ```
 
@@ -257,38 +262,71 @@ I usar aquestes variables d'entorn al fitxer YAML:
 ```yaml
 services:
   web:
-    image: nginx:${NGINX_VERSION:-1.30}
+    image: nginx:${NGINX_VERSION:-1.29}
     deploy:
       replicas: ${WEB_REPLICAS:-3}
 ```
 
-Per conveniència, també tenim l'opció de passar-les directament:
+Ara bé, a diferència de Docker Compose, `docker stack deploy` no carrega el fitxer `.env` automàticament ni té cap opció equivalent a `--env-file`. Només substitueix les variables que ja existeixen a l'entorn del *shell*. Per tant, abans de desplegar les hem d'exportar:
 
 ```bash
-NGINX_VERSION=1.31
-docker stack deploy -c docker-stack.yml myapp
+set -a       # Exporta totes les variables que es defineixin a partir d'ara
+source .env
+set +a       # Deixa d'exportar-les
+docker stack deploy -c stack.yaml myapp
 ```
+
+> Si oblidam aquest pas, Swarm no mostra cap error: usa els valors per defecte del fitxer YAML (`1.29` i `3`, a l'exemple).
+
+Podem comprovar el resultat de la substitució, sense desplegar res, amb `docker stack config`:
+
+```bash
+docker stack config -c stack.yaml
+```
+
+Per conveniència, també tenim l'opció de passar les variables directament, a la mateixa línia que la comanda:
+
+```bash
+NGINX_VERSION=1.30 docker stack deploy -c stack.yaml myapp
+```
+
+**I la directiva `env_file`?**
+
+La directiva `env_file`, que ja coneixem de [Docker Compose]({{<relref "/posts/docker/compose/environment/">}}), també funciona a Swarm, però no serveix per a aquest cas: carrega les variables dins el contenidor, no substitueix les expressions `${VARIABLE}` del fitxer `stack.yaml`. L'usarem per a la configuració que llegeix l'aplicació:
+
+```yaml
+services:
+  api:
+    image: myapp/api:1.0
+    env_file: api.env
+```
+
+A Swarm cal tenir en compte que:
+
+* Només admet la forma curta, és a dir, un nom de fitxer o una llista de noms. La forma llarga de Compose, amb `path` i `required`, dona un error.
+* El fitxer es llegeix en el moment de desplegar, a la màquina on executam la comanda. No cal copiar-lo als nodes però, si el modificam, hem de tornar a desplegar l'stack.
+* No és adequada per a credencials, ja que els valors es poden consultar amb `docker service inspect`. Per a això tenim Docker Secrets.
 
 ## Múltiples fitxers
 
-Si, en comptes de tenir un fitxer separat `docker-stack.yml`, preferim seguir el paradigma de Docker Compose, podem combinar múltiples fitxers per separar la configuració base de la configuració específica d'entorn:
+Si, en comptes de tenir un fitxer separat `stack.yaml`, preferim seguir el paradigma de Docker Compose, podem combinar múltiples fitxers per separar la configuració base de la configuració específica d'entorn:
 
 ```bash
 docker stack deploy \
-  -c docker-compose.yml \
-  -c docker-compose.production.yml \
+  -c compose.yaml \
+  -c compose.prod.yaml \
   myapp
 ```
 
-El segon fitxer sobreescriu o amplia el primer. Això permet fer la següent combinació:
+El segon fitxer sobreescriu o amplia el primer. Això permet fer la combinació següent:
 
-* `docker-compose.yml`: Configuració base per a desenvolupament.
-* `docker-compose.production.yml`: Configuració per a producció.
+* `compose.yaml`: Configuració base per a desenvolupament.
+* `compose.prod.yaml`: Configuració per a producció.
 
-Per exemple, podríem tenir el següent fitxer de configuració de producció:
+Per exemple, podríem tenir el fitxer de configuració de producció següent:
 
 ```yaml
-# docker-compose.production.yml
+# compose.prod.yaml
 services:
   web:
     deploy:
@@ -308,7 +346,7 @@ En aquest cas, tres paràmetres defineixen característiques de l'entorn de prod
 
 1. Usarem cinc rèpliques del servei `web`.
 2. Limitarem cadascun d'aquests serveis a 1G de RAM.
-3. Restringirem l'ubicació del servidor de base de dades als nodes amb discos d'estat sòlid.
+3. Restringirem la ubicació del servidor de base de dades als nodes amb discos d'estat sòlid.
 
 Ara bé, cal tenir en compte que algunes opcions de Docker Compose no funcionen a Swarm:
 
@@ -320,7 +358,7 @@ Ara bé, cal tenir en compte que algunes opcions de Docker Compose no funcionen 
 | `links`              | Obsolet; cal usar xarxes                                             |
 | `network_mode: host` | No suportat per a serveis replicats                                  |
 
-> Docker Swarm ignora silenciosament les opcions no suportades (mostra un avís), però continua amb el desplegament. Això permet usar el mateix fitxer Compose per a desenvolupament i producció.
+> Docker Swarm ignora les opcions no suportades (només mostra un avís) i continua amb el desplegament. Això permet usar el mateix fitxer Compose per a desenvolupament i producció.
 
 Si el fitxer conté `build`, cal construir les imatges primer i pujar-les a un registre:
 
@@ -331,12 +369,12 @@ docker compose push
 
 I després ja podem fer el desplegament.
 
-## Exemple complet     
+## Exemple complet
 
-Vegem un exemple d'una aplicació web amb Traefik com a proxy invers, una API amb Python i Redis per a cache. A Docker Compose hem usat NGINX com a proxy invers, però a Swarm és més natural usar Traefik, car s'integra nativament amb l'orquestrador, descobreix automàticament els serveis mitjançant labels i gestiona el balanceig de càrrega sense configuració addicional.
+Vegem un exemple d'una aplicació web amb Traefik com a proxy invers, una API amb Python i Redis per a memòria cau. A Docker Compose hem usat NGINX com a proxy invers, però a Swarm és més natural usar Traefik, car s'integra nativament amb l'orquestrador, descobreix automàticament els serveis mitjançant etiquetes (*labels*) i gestiona el balanceig de càrrega sense configuració addicional.
 
 ```yaml
-# docker-stack.yml
+# stack.yaml
 services:
   proxy:
     image: traefik:v3.8
@@ -427,31 +465,31 @@ volumes:
   cache-data:
 ```
 
-Alguns aspectes a destacar de la configuració de Traefik:
+Alguns aspectes destacables de la configuració de Traefik:
 
 - L'element `--providers.swarm=true` habilita el descobriment automàtic de serveis a Swarm.
-- L'element `--providers.swarm.exposedByDefault=false` indica que els serveis no s'exposin automàticament; cal habilitar-los explícitament amb el label `traefik.enable=true`.
-- Els elements `--ping=true` i `--ping.entryPoint=ping` habiliten l'*endpoint* `/ping` per a *healthchecks*, exposat al port 8082 (separat del tràfic web).
+- L'element `--providers.swarm.exposedByDefault=false` indica que els serveis no s'exposin automàticament; cal habilitar-los explícitament amb l'etiqueta `traefik.enable=true`.
+- Els elements `--ping=true` i `--ping.entryPoint=ping` habiliten l'*endpoint* `/ping` per a *healthchecks*, exposat al port 8082 (separat del trànsit web).
 - El *healthcheck* usa la comanda nativa `traefik healthcheck --ping` en comptes de `curl` o `wget`.
-- El servei `api` inclou etiquetes que indiquen a Traefik com enrutar el tràfic: les peticions a `/api` es redirigeixen al port 8000 del servei.
+- El servei `api` inclou etiquetes que indiquen a Traefik com encaminar el trànsit: les peticions a `/api` es redirigeixen al port 8000 del servei.
 
-> Nota: A diferència de NGINX, Traefik no requereix un fitxer de configuració extern per a l'enrutament bàsic. Tot es configura mitjançant etiquetes (*labels*) als serveis.
+> Nota: A diferència d'NGINX, Traefik no requereix un fitxer de configuració extern per a l'encaminament bàsic. Tot es configura mitjançant etiquetes (*labels*) als serveis.
 
-Per desplegar aquesta configuració usaríem la següent comanda:
+Per desplegar aquesta configuració usaríem la comanda següent:
 
 ```bash
-docker stack deploy -c docker-stack.yml webapp
+docker stack deploy -c stack.yaml webapp
 ```
 
-Imaginem que editam el fitxer `docker-stack.yml` i modificam la imatge de la nostra API a `myapp/api:1.1`. Llavors, per actualitzar l'API a aquesta nova versió, usaríem la següent ordre:
+Imaginem que editam el fitxer `stack.yaml` i modificam la imatge de la nostra API a `myapp/api:1.1`. Llavors, per actualitzar l'API a aquesta nova versió, usaríem la comanda següent:
 
 ```bash
-docker stack deploy -c docker-stack.yml webapp
+docker stack deploy -c stack.yaml webapp
 ```
 
 Swarm farà *rolling update* de l'API sense afectar el proxy invers (Traefik) ni la memòria cau (Redis).
 
-> La pràctica recomanada és definir el `HEALTHCHECK` complet al `Dockerfile`, usant el `docker-compose.yml` només per a ajustar certs valors o quan la imatge és d'un tercer i no inclou aquesta configuració.
+> La pràctica recomanada és definir el `HEALTHCHECK` complet al `Dockerfile`, usant el `compose.yaml` només per ajustar certs valors o quan la imatge és d'un tercer i no inclou aquesta configuració.
 
 ## Bind mounts
 
@@ -462,7 +500,7 @@ A l'exemple anterior, Traefik necessita accés al socket de Docker (`/var/run/do
 * Ens arriscam a tenir versions diferents a cada node.
 * Si un node nou s'uneix al clúster, no tendrà el fitxer.
 
-Per a solventar aquests problemes tenim diverses opcions:
+Per resoldre aquests problemes tenim diverses opcions:
 
 | Mètode                | Cas d'ús                | Avantatge                             |
 |-----------------------|-------------------------|---------------------------------------|
@@ -471,9 +509,9 @@ Per a solventar aquests problemes tenim diverses opcions:
 | Imatge personalitzada | Configuració estàtica   | Immutable, versionada                 |
 | Volums NFS            | Fitxers compartits      | Accessible des de tots els nodes      |
 
-> Docker Configs i Docker Secrets es tracten al [següent article]({{< relref "/posts/docker/swarm/configs-secrets/" >}}).
+> Docker Configs i Docker Secrets es tracten a l'[article següent]({{< relref "/posts/docker/swarm/configs-secrets/" >}}).
 
-Vegem un exemple amb Redis. Imaginem que volem configurar límits de memòria i política d'evicció. Podríem passar-ho com a arguments:
+Vegem un exemple amb Redis. Imaginem que volem configurar límits de memòria i política d'expulsió (*eviction*). Podríem passar-ho com a arguments:
 
 ```yaml
 services:
@@ -498,7 +536,7 @@ configs:
     file: ./redis.conf
 ```
 
-El fitxer `redis.conf` podria contenir, per exemple, les següents directives:
+El fitxer `redis.conf` podria contenir, per exemple, les directives següents:
 
 ```text
 maxmemory 256mb
@@ -508,10 +546,10 @@ save 900 1
 save 300 10
 ```
 
-Per desplegar aquesta configuració usaríem la següent comanda:
+Per desplegar aquesta configuració usaríem la comanda següent:
 
 ```bash
-docker stack deploy -c docker-stack.yml mystack
+docker stack deploy -c stack.yaml mystack
 ```
 
 Docker Swarm crearà automàticament el config i el distribuirà als nodes on s'executi el servei.
@@ -519,10 +557,10 @@ Docker Swarm crearà automàticament el config i el distribuirà als nodes on s'
 Això no vol dir que no tenguem escenaris on els bind mounts siguin necessaris a producció, com per exemple:
 
 * Sockets (com `/var/run/docker.sock` per a Traefik).
-* Fitxers de logs que han de persistir al host.
+* Fitxers de logs que han de persistir al node.
 * Dades locals amb *constraint* de node (el servei sempre s'executa al mateix node).
 
-> Aquesta secció només introdueix el concepte de Docker Configs. Al [següent article]({{< relref "/posts/docker/swarm/configs-secrets/" >}}) es profunditza en la gestió.
+> Aquesta secció només introdueix el concepte de Docker Configs. A l'[article següent]({{< relref "/posts/docker/swarm/configs-secrets/" >}}) s'aprofundeix en la seva gestió.
 
 ## Resum
 
@@ -536,25 +574,25 @@ Això no vol dir que no tenguem escenaris on els bind mounts siguin necessaris a
 
 ## Exercici pràctic
 
-L'objectiu d'aquest exercici és desplegar una aplicació multi-servei usant docker Stack.
+L'objectiu d'aquest exercici és desplegar una aplicació multiservei usant Docker Stack.
 
 Requisits:
 
-* Un clúster docker Swarm amb almanco 3 nodes.
+* Un clúster Docker Swarm amb almanco 3 nodes.
 * Connectivitat de xarxa entre els nodes.
 
 Tasques:
 
 1. **Crear el fitxer stack**:
-   * Crea un fitxer `docker-compose.yml` amb els següents serveis:
+   * Crea un fitxer `stack.yaml` amb els serveis següents:
      * `frontend`: imatge `nginxdemos/hello`, 3 rèpliques, port 8080 publicat.
      * `backend`: imatge `hashicorp/http-echo` amb l'argument `-text="Hola des del backend"`, 2 rèpliques, sense port publicat.
      * `monitor`: imatge `prom/prometheus:v3.17.0`, 1 rèplica, port 9090 publicat.
    * Defineix dues xarxes: `public` i `internal` (aquesta darrera marcada com a interna).
    * Connecta `frontend` a `public`, `backend` a `internal`, i `monitor` a ambdues.
 
-2. **Desplegar el stack**:
-   * Desplega el stack amb el nom `demo`.
+2. **Desplegar l'stack**:
+   * Desplega l'stack amb el nom `demo`.
    * Verifica que els serveis s'han creat amb `docker stack services demo`.
    * Comprova que les tasques estan distribuïdes entre els nodes.
 
@@ -564,29 +602,29 @@ Tasques:
 
 4. **Escalar un servei**:
    * Modifica el fitxer per augmentar les rèpliques de `frontend` a 5.
-   * Redesplega el stack amb `docker stack deploy`.
+   * Redesplega l'stack amb `docker stack deploy`.
    * Verifica que ara hi ha 5 rèpliques de `frontend`.
 
 5. **Actualitzar un servei**:
-   * Canvia la imatge de `backend` per `hashicorp/http-echo` amb el text "Backend actualitzat".
-   * Afegeix configuració d'actualització: 1 tasca simultània, 10 segons de delay.
+   * Canvia el text que mostra `backend` a «Backend actualitzat».
+   * Afegeix configuració d'actualització: 1 tasca simultània, 10 segons d'espera.
    * Redesplega i observa el rolling update amb `docker stack ps demo`.
 
 6. **Simular un entorn de producció**:
-   * Crea un fitxer `docker-compose.production.yml` que:
+   * Crea un fitxer `stack.prod.yaml` que:
      * Augmenti les rèpliques de `frontend` a 6.
      * Afegeixi límits de recursos a `backend` (256M memòria, 0.5 CPU).
      * Restringeixi `monitor` a nodes amb rol `manager`.
    * Desplega combinant els dos fitxers:
      ```bash
      docker stack deploy \
-       -c docker-compose.yml \
-       -c docker-compose.production.yml \
+       -c stack.yaml \
+       -c stack.prod.yaml \
        demo
      ```
    * Verifica que els canvis s'han aplicat.
 
 7. **Neteja**:
-   * Elimina el stack `demo`.
+   * Elimina l'stack `demo`.
    * Verifica que els serveis i xarxes s'han eliminat.
    * Comprova si els volums (si n'hi havia) s'han mantingut.

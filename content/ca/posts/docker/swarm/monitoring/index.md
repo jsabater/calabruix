@@ -1,9 +1,9 @@
 ---
-title: "Monitorització i troubleshooting"
+title: "Monitoratge i troubleshooting"
 date: 2026-03-02
 lastmod: 2026-03-02
-description: "Diagnòstic, depuració, logs centralitzats i monitorització amb Grafana Stack"
-summary: "Diagnòstic, depuració, logs centralitzats i monitorització amb Grafana Stack"
+description: "Diagnòstic, depuració, logs centralitzats i monitoratge amb Grafana Stack"
+summary: "Diagnòstic, depuració, logs centralitzats i monitoratge amb Grafana Stack"
 categories: ["teaching"]
 tags: ["docker", "swarm", "monitoring", "troubleshooting", "grafana", "loki", "prometheus"]
 series: ["Docker Swarm"]
@@ -12,15 +12,15 @@ weight: 130
 slug: monitoritzacio-troubleshooting
 ---
 
-Quan un servei falla o es comporta de manera inesperada, cal tenir les eines i el coneixement per diagnosticar i resoldre el problema ràpidament. En aquest article veurem com fer diagnòstic amb eines de terminal, interpretar els errors més comuns, i configurar un sistema de monitorització centralitzat amb l'stack de Grafana.
+Quan un servei falla o es comporta de manera inesperada, cal tenir les eines i el coneixement per diagnosticar i resoldre el problema ràpidament. En aquest article veurem com fer diagnòstic amb eines de terminal, interpretar els errors més comuns i configurar un sistema de monitoratge centralitzat amb l'stack de Grafana.
 
 ## Diagnòstic ràpid
 
-Quan alguna cosa no funciona, necessitem eines que ens donin informació immediata. Aquesta secció recull les comandes més útils per a diagnòstic en temps real.
+Quan alguna cosa no funciona, necessitam eines que ens donin informació immediata. Aquesta secció recull les comandes més útils per a diagnòstic en temps real.
 
 ### Visió ràpida
 
-En primer lloc ens interessarà obtenir una visió ràpida de l'estat general del clúster. Com ja hem vist en anteriors articles, comptam amb les següents comandes `docker`:
+En primer lloc ens interessarà obtenir una visió ràpida de l'estat general del clúster. Com ja hem vist en articles anteriors, comptam amb les comandes `docker` següents:
 
 * Nodes del clúster i el seu estat:
   ```bash
@@ -128,9 +128,9 @@ Per veure per què una tasca ha fallat podem:
 
 ### Interactivitat
 
-Finalment, és possible que necessitem accedir dins d'un contenidor en execució per a depurar-lo. Per això usarem la ja coneguda comanda `docker exec`:
+Finalment, és possible que necessitem accedir dins un contenidor en execució per depurar-lo. Per això usarem la ja coneguda comanda `docker exec`:
 
-* Shell interactiva:
+* Shell interactiu:
   ```bash
   docker exec -it $(docker ps -q -f name=myapp_web) sh
   ```
@@ -143,7 +143,7 @@ Finalment, és possible que necessitem accedir dins d'un contenidor en execució
   docker exec $(docker ps -q -f name=myapp_web) env
   ```
 
-> Les eines de les que disposarem dins d'un contenidor en execució depenen de la imatge que haguem usat. Imatges més lleugeres, com les basades en Alpine Linux, no inclouen moltes de les eines d'usuari habituals, com `find` o `grep`, mentre que les basades en Debian Linux sí.
+> Les eines de què disposarem dins un contenidor en execució depenen de la imatge que haguem usat. Imatges més lleugeres, com les basades en Alpine Linux, no inclouen moltes de les eines d'usuari habituals, com `find` o `grep`, mentre que les basades en Debian Linux sí.
 
 ## Estats possibles
 
@@ -166,7 +166,7 @@ Docker Swarm assigna un estat a cada tasca que indica en quin punt del seu cicle
 
 ## Errors comuns
 
-Quan una tasca no pot iniciar-se o falla durant l'execució, Docker Swarm mostra un missatge d'error a la columna `ERROR` de la sortida de `docker stack ps` o `docker service ps`. Aquests missatges provenen del planificador de Swarm (quan no pot assignar la tasca a cap node) o del propi contenidor (quan l'aplicació falla). A continuació es mostren els errors més comuns i el seu significat.
+Quan una tasca no pot iniciar-se o falla durant l'execució, Docker Swarm mostra un missatge d'error a la columna `ERROR` de la sortida de `docker stack ps` o `docker service ps`. Aquests missatges provenen del planificador de Swarm (quan no pot assignar la tasca a cap node) o del mateix contenidor (quan l'aplicació falla). A continuació es mostren els errors més comuns i el seu significat.
 
 **No suitable node**
 
@@ -174,7 +174,7 @@ Quan una tasca no pot iniciar-se o falla durant l'execució, Docker Swarm mostra
 no suitable node (scheduling constraints not satisfied on X nodes)
 ```
 
-Swarm no troba cap node que compleixi les restriccions (constraints). Causes:
+Swarm no troba cap node que compleixi les restriccions (*constraints*). Causes:
 
 * Etiqueta requerida no existeix a cap node.
 * Tots els nodes amb l'etiqueta estan en `drain`.
@@ -258,20 +258,20 @@ Depurar errors és ciència, però també art. S'aprèn amb el temps, practicant
 
 ## Problemes i solucions
 
-Taula de referència ràpida dels problemes més comuns que pots trobar-te en un clúster de Docker Swarm, amb les seves solucions (troubleshooting):
+Taula de referència ràpida dels problemes més comuns que et pots trobar en un clúster de Docker Swarm, amb les seves solucions (*troubleshooting*):
 
-| Símptoma                          | Causa probable            | Solució                                        |
-|:----------------------------------|:--------------------------|:-----------------------------------------------|
-| Tasca en `pending` indefinidament | Constraints impossibles   | Revisar etiquetes i constraints                |
-| Tasca en `preparing` molt temps   | Imatge gran o xarxa lenta | Usar imatges més lleugeres, verificar connexió |
-| Servei reinicia constantment      | Aplicació falla a l'inici | Revisar logs, verificar configuració           |
-| `no suitable node`                | Constraint no satisfet    | Revisar etiquetes dels nodes                   |
-| `insufficient resources`          | Recursos insuficients     | Reduir reserves o afegir nodes                 |
-| Contenidor `unhealthy`            | Healthcheck falla         | Ajustar interval/timeout del healthcheck       |
-| Connexió refusada entre serveis   | Xarxa mal configurada     | Verificar que els serveis comparteixen xarxa   |
-| Volum no accessible               | Volum en un altre node    | Usar constraint per fixar el servei al node    |
+| Símptoma                           | Causa probable            | Solució                                        |
+|:-----------------------------------|:--------------------------|:-----------------------------------------------|
+| Tasca en `pending` indefinidament  | Constraints impossibles   | Revisar etiquetes i constraints                |
+| Tasca en `preparing` molt temps    | Imatge gran o xarxa lenta | Usar imatges més lleugeres, verificar connexió |
+| El servei es reinicia constantment | Aplicació falla a l'inici | Revisar logs, verificar configuració           |
+| `no suitable node`                 | Constraint no satisfet    | Revisar etiquetes dels nodes                   |
+| `insufficient resources`           | Recursos insuficients     | Reduir reserves o afegir nodes                 |
+| Contenidor `unhealthy`             | Healthcheck falla         | Ajustar interval/timeout del healthcheck       |
+| Connexió refusada entre serveis    | Xarxa mal configurada     | Verificar que els serveis comparteixen xarxa   |
+| Volum no accessible                | Volum en un altre node    | Usar constraint per fixar el servei al node    |
 
-Exemples pràctics per a trobar i solucionar aquesta problemes més comuns:
+Exemples pràctics per trobar i solucionar aquests problemes més comuns:
 
 **Servei que no arrenca per constraint**
 
@@ -332,7 +332,7 @@ Solució: Afegir la variable d'entorn al servei.
 
 **Connexió refusada entre serveis**
 
-Problema: L'aplicació no pot connectar a PostgreSQL.
+Problema: L'aplicació no es pot connectar a PostgreSQL.
 
 Diagnòstic:
 
@@ -358,7 +358,7 @@ Solució: Els serveis estan en xarxes diferents. Cal afegir ambdós a la mateixa
 
 ## Configuració de logs
 
-Docker Swarm permet configurar on i com s'emmagatzemen els logs dels contenidors. Amb aquest objectiu suporta un seguit de controladors, resumits a la següent taula:
+Docker Swarm permet configurar on i com s'emmagatzemen els logs dels contenidors. Amb aquest objectiu suporta un seguit de controladors, resumits a la taula següent:
 
 | Driver      | Descripció                                       |
 |:------------|:-------------------------------------------------|
@@ -369,7 +369,7 @@ Docker Swarm permet configurar on i com s'emmagatzemen els logs dels contenidors
 | `gelf`      | Envia logs en format GELF (Graylog)              |
 | `none`      | Desactiva els logs                               |
 
-La configuració del controlador i la resta de paràmetres de *logging* es fa al servei, dins el fitxer `docker-stack.yml`:
+La configuració del controlador i la resta de paràmetres de *logging* es fa al servei, dins el fitxer `stack.yaml`:
 
 ```yaml
 services:
@@ -407,9 +407,9 @@ docker plugin install grafana/loki-docker-driver:3.7.11-amd64 \
 
 Una alternativa més flexible és usar Grafana Alloy per recollir els logs, com veurem a la secció següent.
 
-## Monitorització
+## Monitoratge
 
-Per a una monitorització completa, l'stack de Grafana ofereix una solució integrada:
+Per a un monitoratge complet, l'stack de Grafana ofereix una solució integrada:
 
 * Grafana Alloy és l'agent que recull mètriques i logs.
 * Prometheus és la base de dades de mètriques.
@@ -452,7 +452,7 @@ Per a una monitorització completa, l'stack de Grafana ofereix una solució inte
 [Grafana Alloy](https://grafana.com/docs/alloy/latest/) és l'agent unificat de Grafana per recollir mètriques, logs i traces. Cal afegir-lo a l'stack, com un servei més:
 
 ```yaml
-# docker-stack.yml
+# stack.yaml
 
 services:
   # ...
@@ -478,7 +478,7 @@ configs:
     file: docker/alloy/config.alloy
 ```
 
-El fitxer de configuració d'Alloy usa el format HCL (HashiCorp Configuration Language). Com a versió inicial podem crear el següent fitxer dins `docker/alloy/config.alloy` al nostre repositori, que només inclou logs:
+El fitxer de configuració d'Alloy usa el format HCL (HashiCorp Configuration Language). Com a versió inicial podem crear el fitxer següent dins `docker/alloy/config.alloy` al nostre repositori, que només inclou logs:
 
 ```hcl
 // Descobriment de contenidors Docker
@@ -506,7 +506,7 @@ loki.write "default" {
 
 ### Mètriques amb cAdvisor
 
-La configuració d'Alloy que hem vist anteriorment només recull logs. Per a mètriques dels contenidors, necessitem [cAdvisor](https://github.com/google/cadvisor) (Container Advisor), una eina de Google que exposa mètriques de CPU, memòria, xarxa i disc de cada contenidor.
+La configuració d'Alloy que hem vist anteriorment només recull logs. Per a mètriques dels contenidors, necessitam [cAdvisor](https://github.com/google/cadvisor) (Container Advisor), una eina de Google que exposa mètriques de CPU, memòria, xarxa i disc de cada contenidor.
 
 També ens cal afegir-lo com a servei:
 
@@ -560,21 +560,21 @@ Grafana Labs ofereix dashboards predefinits per a Docker Swarm:
 * Docker Swarm Services: Detall per servei.
 * Docker Container Metrics: Mètriques de contenidors individuals.
 
-Es poden importar des de [Grafana Dashboards](https://grafana.com/grafana/dashboards/) cercant "docker swarm".
+Es poden importar des de [Grafana Dashboards](https://grafana.com/grafana/dashboards/) cercant «docker swarm».
 
 ### Consideracions
 
 L'stack complet de Grafana (Alloy + Prometheus + Loki + Grafana) requereix recursos significatius i és un tema extens per si mateix. Per a entorns de producció, es recomana:
 
 - Desplegar Prometheus, Loki i Grafana fora del clúster d'aplicació, o en nodes dedicats.
-- Usar Grafana Cloud per evitar la gestió de la infraestructura de monitorització.
+- Usar Grafana Cloud per evitar la gestió de la infraestructura de monitoratge.
 - Començar amb logs centralitzats (Alloy + Loki) i afegir mètriques progressivament.
 
 La configuració detallada d'aquest stack queda fora de l'abast d'aquest article, però els exemples proporcionats serveixen com a punt de partida.
 
 ## Exercicis pràctics
 
-Es proposen tres exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
@@ -586,7 +586,7 @@ Tasques:
 
 1. Desplega l'stack de l'aplicació i verifica l'estat:
    ```bash
-   docker stack deploy -c docker-stack.yml myapp
+   docker stack deploy -c stack.yaml myapp
    docker stack services myapp
    docker stack ps myapp
    ```
@@ -622,7 +622,7 @@ Tasques:
 
 1. Simula un problema de restricció impossible:
    ```bash
-   # Afegeix una constraint que no es pot satisfer
+   # Afegeix un constraint que no es pot satisfer
    docker service update \
    --constraint-add "node.labels.gpu==true" myapp_web
    ```

@@ -10,7 +10,7 @@ Aquests articles són apunts de classe dels cicles formatius d'informàtica del 
 
 Aquesta sèrie introdueix l'orquestració de contenidors amb Docker Swarm, la solució nativa de Docker per gestionar aplicacions distribuïdes en múltiples màquines.
 
-Partint dels coneixements previs de [Docker]({{<relref "/posts/docker/engine/">}}) i [Docker Compose]({{<relref "/posts/docker/compose/">}}), el contingut avança progressivament des dels conceptes fonamentals d'arquitectura (nodes manager i worker, serveis, tasques) fins a aspectes avançats com les actualitzacions sense downtime, la gestió de xarxes overlay, la persistència de dades en entorns distribuïts, i la configuració segura amb secrets.
+Partint dels coneixements previs de [Docker]({{<relref "/posts/docker/engine/">}}) i [Docker Compose]({{<relref "/posts/docker/compose/">}}), el contingut avança progressivament des dels conceptes fonamentals d'arquitectura (nodes manager i worker, serveis, tasques) fins a aspectes avançats com les actualitzacions sense downtime, la gestió de xarxes overlay, la persistència de dades en entorns distribuïts i la configuració segura amb secrets.
 
 Cada tema combina explicacions teòriques amb exemples pràctics i exercicis per consolidar els coneixements, preparant l'alumnat per desplegar i mantenir aplicacions en clústers Docker Swarm.
 
@@ -22,11 +22,11 @@ Cada tema combina explicacions teòriques amb exemples pràctics i exercicis per
 4. [Actualització i manteniment de serveis]({{< relref "/posts/docker/swarm/update/" >}}): Rolling updates, rollback, gestió de fallades i actualitzacions sense downtime.
 5. [Xarxes a Docker Swarm]({{< relref "/posts/docker/swarm/network/" >}}): Xarxes overlay, descobriment de serveis, balanceig de càrrega i routing mesh.
 6. [Persistència de dades a Swarm]({{< relref "/posts/docker/swarm/persistance/" >}}): Reptes de la persistència en entorns distribuïts, volums locals i estratègies per a serveis amb estat.
-7. [De Docker Compose a Docker Swarm amb Stacks]({{< relref "/posts/docker/swarm/stacks/" >}}): Desplegament d'aplicacions multi-servei amb Docker Stack i fitxers Compose.
-8. [Configuració i secrets]({{< relref "/posts/docker/swarm/configs-secrets/" >}}): Gestió segura de configuració i credencials amb Docker Configs i Docker Secrets.
+7. [De Compose a Swarm amb Stacks]({{< relref "/posts/docker/swarm/stacks/" >}}): Desplegament d'aplicacions multiservei amb Docker Stack i fitxers Compose.
+8. [Configuració i secrets a Docker Swarm]({{< relref "/posts/docker/swarm/configs-secrets/" >}}): Gestió segura de configuració i credencials amb Docker Configs i Docker Secrets.
 9. [Desplegament d'una aplicació Django amb Swarm]({{< relref "/posts/docker/swarm/example/" >}}): Cas pràctic complet: desplegament d'una aplicació Django amb Traefik, PostgreSQL, Redis i Celery.
-10. [Automatització del desplegament]({{< relref "/posts/docker/swarm/automation/" >}}): Scripts de desplegament, gestió automatitzada de configs i secrets, i pipelines de desplegament.
+10. [Automatització del desplegament]({{< relref "/posts/docker/swarm/automation/" >}}): Scripts de desplegament, gestió automatitzada de secrets i conductes de CI/CD.
 11. [Estratègies de desplegament avançades]({{< relref "/posts/docker/swarm/deployment-strategies/" >}}): Rolling updates, desplegaments Blue-Green, rollback i gestió de fallades.
 12. [Alta disponibilitat i producció]({{< relref "/posts/docker/swarm/high-availability" >}}): Múltiples managers, xifratge de xarxes, backups i consideracions per a entorns de producció.
-13. [Monitorització i troubleshooting]({{< relref "/posts/docker/swarm/monitoring/" >}}): Diagnòstic, depuració, logs centralitzats i monitorització amb Grafana Stack.
+13. [Monitoratge i troubleshooting]({{< relref "/posts/docker/swarm/monitoring/" >}}): Diagnòstic, depuració, logs centralitzats i monitoratge amb Grafana Stack.
 14. [Pràctica final de Docker Swarm]({{< relref "/posts/docker/swarm/assignment" >}}): Exercici integrador: desplegament complet d'una aplicació Django en un clúster Docker Swarm.

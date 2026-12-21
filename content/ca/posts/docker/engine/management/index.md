@@ -12,7 +12,7 @@ weight: 30
 slug: contenidors
 ---
 
-A l'article anterior vàrem veure com descarregar imatges i executar contenidors de forma bàsica. En aquest article aprofundirem en la gestió del cicle de vida dels contenidors: com configurar-los, inspeccionar-los, interactuar-hi i gestionar-ne l'execució.
+A l'article anterior vàrem veure com descarregar imatges i executar contenidors de manera bàsica. En aquest article aprofundirem en la gestió del cicle de vida dels contenidors: com configurar-los, inspeccionar-los, interactuar-hi i gestionar-ne l'execució.
 
 Per il·lustrar els conceptes, farem feina amb dos serveis: [MariaDB](https://hub.docker.com/_/mariadb), la base de dades relacional, i [Adminer](https://hub.docker.com/_/adminer), la interfície web per gestionar bases de dades.
 
@@ -33,18 +33,18 @@ docker run --name mariadb-demo \
 
 Analitzem les opcions utilitzades:
 
-| Opció                  | Descripció                                                    |
-|------------------------|---------------------------------------------------------------|
-| `--name mariadb-demo`  | Assigna un nom descriptiu al contenidor                       |
-| `--env VARIABLE=valor` | Defineix variables d'entorn dins del contenidor               |
-| `--publish 3306:3306`  | Mapeja el port 3306 de l'amfitrió al port 3306 del contenidor |
-| `--detach`             | Executa el contenidor en segon pla                            |
-| `mariadb:12.3`         | La imatge i etiqueta a utilitzar                              |
+| Opció                  | Descripció                                                     |
+|------------------------|----------------------------------------------------------------|
+| `--name mariadb-demo`  | Assigna un nom descriptiu al contenidor                        |
+| `--env VARIABLE=valor` | Defineix variables d'entorn dins el contenidor                 |
+| `--publish 3306:3306`  | Assigna el port 3306 de l'amfitrió al port 3306 del contenidor |
+| `--detach`             | Executa el contenidor en segon pla                             |
+| `mariadb:12.3`         | La imatge i l'etiqueta que utilitzam                           |
 
 Les **variables d'entorn** són el mecanisme estàndard per configurar contenidors. Cada imatge defineix les seves pròpies variables; en el cas de MariaDB:
 
 - `MARIADB_ROOT_PASSWORD`: Contrasenya de l'usuari root (obligatòria).
-- `MARIADB_DATABASE`: Nom d'una base de dades a crear automàticament.
+- `MARIADB_DATABASE`: Nom d'una base de dades que es crearà automàticament.
 - `MARIADB_USER` i `MARIADB_PASSWORD`: Usuari i contrasenya amb accés a la base de dades creada.
 
 {{< alert >}}
@@ -66,7 +66,7 @@ CONTAINER ID   IMAGE         COMMAND                  CREATED          STATUS   
 968c157c2e0f   mariadb:12.3  "docker-entrypoint.s…"   30 seconds ago   Up 29 seconds   0.0.0.0:3306->3306/tcp   mariadb-demo
 ```
 
-Per veure tots els contenidors, incloent els aturats, afegim l'opció `--all`:
+Per veure tots els contenidors, inclosos els aturats, afegim l'opció `--all`:
 
 ```bash
 docker ps --all
@@ -98,12 +98,12 @@ docker logs mariadb-demo
 
 Opcions més útils:
 
-| Opció             | Descripció                                                  |
-|-------------------|-------------------------------------------------------------|
-| `--tail N`        | Mostra només les últimes N línies                           |
-| `--follow` o `-f` | Segueix els logs en temps real (com `tail -f`)              |
-| `--timestamps`    | Afegeix marca temporal a cada línia                         |
-| `--since TEMPS`   | Mostra logs des d'un moment específic (p.ex. `--since 10m`) |
+| Opció             | Descripció                                                    |
+|-------------------|---------------------------------------------------------------|
+| `--tail N`        | Mostra només les últimes N línies                             |
+| `--follow` o `-f` | Segueix els logs en temps real (com `tail -f`)                |
+| `--timestamps`    | Afegeix marca temporal a cada línia                           |
+| `--since TEMPS`   | Mostra logs des d'un moment específic (p. ex., `--since 10m`) |
 
 Per exemple, per seguir els logs en temps real mostrant només les últimes 20 línies:
 
@@ -166,7 +166,7 @@ docker rm --force mariadb-demo
 
 ## Interacció
 
-Sovint necessitam executar comandes dins d'un contenidor en execució, ja sigui per depurar problemes, consultar dades o realitzar tasques administratives.
+Sovint necessitam executar comandes dins un contenidor en execució, ja sigui per depurar problemes, consultar dades o realitzar tasques administratives.
 
 Primer, tornem a crear el contenidor de MariaDB:
 
@@ -181,13 +181,13 @@ docker run --name mariadb-demo \
   mariadb:12.3
 ```
 
-La comanda `docker exec` permet executar comandes dins d'un contenidor en execució. Per exemple, podem executar una comanda simple:
+La comanda `docker exec` permet executar comandes dins un contenidor en execució. Per exemple, podem executar una comanda simple:
 
 ```bash
 docker exec mariadb-demo ls -la /var/lib/mysql
 ```
 
-Però també podem executar comandes interactives, per exemple obrir un shell:
+Però també podem executar comandes interactives, per exemple, obrir un shell:
 
 ```bash
 docker exec --interactive --tty mariadb-demo /bin/bash
@@ -196,7 +196,7 @@ docker exec --interactive --tty mariadb-demo /bin/bash
 Les opcions `--interactive` (`-i`) i `--tty` (`-t`) són necessàries per a sessions interactives:
 
 - `--interactive`: Manté l'entrada estàndard (stdin) oberta.
-- `--tty`: Assigna un pseudo-terminal (necessari per a shells i editors).
+- `--tty`: Assigna un pseudoterminal (necessari per a shells i editors).
 
 Normalment s'usen combinades com `-it`:
 
@@ -206,7 +206,7 @@ docker exec -it mariadb-demo /bin/bash
 
 > Algunes imatges minimalistes (com les basades en Alpine o les *distroless*) no inclouen Bash. En aquests casos, usarem `/bin/sh`.
 
-Un pic dins del contenidor, podem executar comandes com si estiguéssim en un sistema Linux normal. Les eines disponibles depenen del que estigui instal·lat a la imatge. Per sortir del shell, escrivim `exit` o premem `Ctrl+D`.
+Un pic dins el contenidor, podem executar comandes com si estiguéssim en un sistema Linux normal. Les eines disponibles depenen del que estigui instal·lat a la imatge. Per sortir del shell, escrivim `exit` o premem `Ctrl+D`.
 
 ### Connexió a MariaDB
 
@@ -217,7 +217,7 @@ docker exec -it mariadb-demo mariadb \
   --user=demouser --password=demopass demo
 ```
 
-Un pic dins del client MariaDB, podem executar consultes SQL:
+Un pic dins el client MariaDB, podem executar consultes SQL:
 
 ```sql
 -- Mostrar les bases de dades disponibles
@@ -245,7 +245,7 @@ EXIT;
 
 ### Des de l'amfitrió
 
-Com que hem publicat el port 3306, també podem connectar-nos des de l'amfitrió si tenim el client MariaDB instal·lat. En cas de no ser així, ho podem fer amb la següent comanda:
+Com que hem publicat el port 3306, també podem connectar-nos des de l'amfitrió si tenim el client MariaDB instal·lat. En cas de no ser així, ho podem fer amb la comanda següent:
 
 ```bash
 sudo apt-get install mariadb-client
@@ -260,13 +260,13 @@ mariadb --host=127.0.0.1 --port=3306 --user=demouser \
 
 ## Còpia de fitxers
 
-La comanda `docker cp` permet copiar fitxers entre l'amfitrió i un contenidor (en qualsevol direcció). Per exemple, per a copiar un fitxer de l'amfitrió al contenidor:
+La comanda `docker cp` permet copiar fitxers entre l'amfitrió i un contenidor (en qualsevol direcció). Per exemple, per copiar un fitxer de l'amfitrió al contenidor:
 
 ```bash
 docker cp fitxer.sql mariadb-demo:/tmp/fitxer.sql
 ```
 
-I per a copiar un fitxer del contenidor a l'amfitrió:
+I per copiar un fitxer del contenidor a l'amfitrió:
 
 ```bash
 docker cp mariadb-demo:/var/log/mysql/error.log ./error.log
@@ -288,13 +288,13 @@ INSERT INTO clients (nom, email) VALUES
   ('Marta Vidal', 'marta@example.com');
 ```
 
-Podem copiar-lo al contenidor i executar-lo amb les següents sentències. Primer, el copiam al contenidor:
+Podem copiar-lo al contenidor i executar-lo amb les sentències següents. Primer, el copiam al contenidor:
 
 ```bash
 docker cp init.sql mariadb-demo:/tmp/init.sql
 ```
 
-Ara ja podem executar el fitxer SQL dins del contenidor:
+Ara ja podem executar el fitxer SQL dins el contenidor:
 
 ```bash
 docker exec mariadb-demo mariadb --user=demouser \
@@ -330,7 +330,7 @@ docker inspect \
 A la interfície d'Adminer, introduïm:
 
 - **Sistema**: MySQL / MariaDB
-- **Servidor**: L'adreça IP obtinguda (p.ex. `172.17.0.2`)
+- **Servidor**: L'adreça IP obtinguda (p. ex., `172.17.0.2`)
 - **Usuari**: `demouser`
 - **Contrasenya**: `demopass`
 - **Base de dades**: `demo`
@@ -339,7 +339,7 @@ A la interfície d'Adminer, introduïm:
 
 ## Neteja
 
-Per netejar els recursos creats durant aquesta lliçó:
+Per netejar els recursos creats durant aquest article:
 
 ```bash
 docker rm --force mariadb-demo adminer
@@ -355,7 +355,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 **Exploració de PostgreSQL**
 
 1. Descarrega la imatge `postgres:18-alpine`.
-2. Consulta la [documentació a Docker Hub](https://hub.docker.com/_/postgres) i la [documentació oficial](https://www.postgresql.org/docs/current/libpq-envars.html) al per identificar les variables d'entorn necessàries.
+2. Consulta la [documentació a Docker Hub](https://hub.docker.com/_/postgres) i la [documentació oficial](https://www.postgresql.org/docs/current/libpq-envars.html) per identificar les variables d'entorn necessàries.
 3. Executa un contenidor anomenat `pg-test` amb una base de dades `biblioteca`, usuari `biblio` i contrasenya `dFeWm5y2dZCP9wKKWYAe`.
 4. Connecta't al contenidor amb `docker exec` i obre el client `psql`.
 5. Crea una taula `llibre` amb columnes `id`, `titol` i `autor`, i insereix un conjunt de registres.
@@ -363,7 +363,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 7. Consulta els logs del contenidor per veure els missatges d'inicialització.
 8. Atura i neteja el contenidor.
 
-> Pista: Usa `psql --help` per a averiguar com connectar-te a la base de dades a través de les variables d'entorn i executar comandes SQL.
+> Pista: Usa `psql --help` per esbrinar com connectar-te a la base de dades a través de les variables d'entorn i executar comandes SQL.
 
 {{< details summary="Respostes" >}}
 
@@ -431,7 +431,7 @@ docker rm --force pg-test
 
 ### Exercici 2
 
-**Diagnòstic i monitorització**
+**Diagnòstic i monitoratge**
 
 Per a aquest exercici farem servir uns fitxers SQL ja preparats, que pots descarregar:
 
@@ -440,13 +440,13 @@ Per a aquest exercici farem servir uns fitxers SQL ja preparats, que pots descar
 - {{< icon "download" >}} [queries.sql](/downloads/docker/engine/management/queries.sql): Consultes SQL per generar activitat al servidor.
 
 1. Descarrega els tres fitxers SQL.
-2. Executa un contenidor PostgreSQL usant la imatge `postgis/postgis:18-3.7-alpine` anomenat `pg-monitor` amb una base de dades `escola`, usuari `escola` i clau `mMG5fZFtXm0N6TgW1F6P`.
-3. Obre una nova terminal i executa `docker logs --follow pg-monitor` per veure els logs en temps real.
-4. Obre una altra terminal i executa `docker stats pg-monitor` per monitoritzar l'ús de recursos.
-5. Usant `docker cp `, copia els fitxers `city.sql` i `student.sql` al contenidor i executa'ls per crear les taules i inserir les dades.
+2. Executa un contenidor PostgreSQL usant la imatge `postgis/postgis:18-3.7-alpine` anomenat `pg-monitor` amb una base de dades `escola`, usuari `escola` i contrasenya `mMG5fZFtXm0N6TgW1F6P`.
+3. Obre un nou terminal i executa `docker logs --follow pg-monitor` per veure els logs en temps real.
+4. Obre un altre terminal i executa `docker stats pg-monitor` per monitorar l'ús de recursos.
+5. Usant `docker cp`, copia els fitxers `city.sql` i `student.sql` al contenidor i executa'ls per crear les taules i inserir les dades.
 6. Copia el fitxer `queries.sql` al contenidor i executa'l diverses vegades per generar activitat.
 7. Observa com canvien les estadístiques de CPU i memòria.
-8. Atura el monitoratge amb Ctrl+C i neteja el contenidor.
+8. Atura el monitoratge amb `Ctrl+C` i neteja el contenidor.
 
 > Les consultes espacials amb PostGIS generen més càrrega de CPU que les consultes simples, cosa que facilita observar els canvis a `docker stats`.
 
@@ -464,7 +464,7 @@ docker run --name pg-monitor \
   --detach postgis/postgis:18-3.7-alpine
 ```
 
-Copia els fitxers SQL al contenidor:
+Còpia dels fitxers SQL al contenidor:
 
 ```bash
 docker cp city.sql pg-monitor:/city.sql

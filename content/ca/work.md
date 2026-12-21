@@ -6,7 +6,7 @@ description: "Com puc ajudar-te"
 slug: feina
 ---
 
-> TL;DR: Si us interessa utilitzar tecnologies de codi obert tant a la vostra infraestructura com al núvol europeu, això és el que faig.
+> TL;DR: Si us interessa utilitzar tecnologies de codi obert tant a la vostra infraestructura com al nigul europeu, això és el que faig.
 
 Em descriuria com a polifacètic[^1]. Fa molts anys, quan encara era adolescent, el mantra de *ser bo en una sola cosa*[^2] no va connectar amb mi; en comptes d'això, vaig adoptar un enfocament més holístic de la vida, la feina i les relacions socials.
 

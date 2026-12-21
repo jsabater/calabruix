@@ -2,8 +2,8 @@
 title: "Perfils i entorns"
 date: 2026-05-07
 lastmod: 2026-05-07
-description: "Gestió de perfils per activar serveis selectivament i configuració de múltiples entorns amb Docker Compose."
-summary: "Gestió de perfils per activar serveis selectivament i configuració de múltiples entorns amb Docker Compose."
+description: "Gestió de perfils per activar serveis selectivament i configuració de múltiples entorns amb Docker Compose"
+summary: "Gestió de perfils per activar serveis selectivament i configuració de múltiples entorns amb Docker Compose"
 categories: ["teaching"]
 tags: ["docker", "compose", "profiles", "environments"]
 series: ["Docker Compose"]
@@ -12,13 +12,13 @@ weight: 70
 slug: "perfils-entorns"
 ---
 
-Quan desenvolupam aplicacions, necessitam configuracions diferents segons l'entorn on s'executen. En el nostre entorn de desenvolupament volem eines de depuració, logs detallats i serveis auxiliars per testejar. A producció, en canvi, volem optimitzar recursos, usar servidors reals i minimitzar l'exposició de ports.
+Quan desenvolupam aplicacions, necessitam configuracions diferents segons l'entorn on s'executen. En el nostre entorn de desenvolupament volem eines de depuració, logs detallats i serveis auxiliars per fer proves. A producció, en canvi, volem optimitzar recursos, usar servidors reals i minimitzar l'exposició de ports.
 
 Docker Compose ofereix diverses estratègies per gestionar aquestes diferències: perfils per activar serveis selectivament, fitxers d'entorn per configurar variables i múltiples fitxers Compose per sobreescriure configuracions.
 
 ## Perfils
 
-Els perfils permeten definir grups de serveis que només s'activen quan s'especifica el perfil corresponent. Això és útil per a serveis que només fan falta en certs contextos, com ara eines de desenvolupament o monitorització.
+Els perfils permeten definir grups de serveis que només s'activen quan s'especifica el perfil corresponent. Això és útil per a serveis que només fan falta en certs contextos, com ara eines de desenvolupament o monitoratge.
 
 Per assignar un servei a un perfil, usam la directiva `profiles`:
 
@@ -98,7 +98,7 @@ services:
 
 En aquest cas, si intentam arrencar `app` sense activar el perfil `backend`, Docker Compose mostrarà un error perquè `db` no està disponible.
 
-Una bona pràctica és deixar els serveis essencials (base de dades, cache) sense perfil i assignar perfils només als serveis opcionals, e.g., eines de desenvolupament, monitorització, etc.
+Una bona pràctica és deixar els serveis essencials (base de dades, memòria cau) sense perfil i assignar perfils només als serveis opcionals, p. ex., eines de desenvolupament, monitoratge, etc.
 
 ## Fitxers d'entorn
 
@@ -144,7 +144,7 @@ Les variables d'entorn es poden usar de diverses maneres al `compose.yaml`:
   ```
   Si `APP_VERSION` no està definida, s'usa `latest`.
 
-* Substituació amb error si no està definida:
+* Substitució amb error si no està definida:
   ```yaml
   services:
     app:
@@ -196,9 +196,9 @@ docker compose -f compose.yaml -f compose.prod.yaml up --detach
 
 Els fitxers es processen en ordre. Les configuracions dels fitxers posteriors sobreescriuen o amplien les anteriors, seguint aquestes regles:
 
-- En cas de **valors escalars**, e.g., cadenes o números, el valor posterior sobreescriu l'anterior.
-- En cas de **llistes**, e.g., claus `ports` o `volumes`, per defecte les llistes es concatenen. Atenció, això podria causar duplicats!
-- En cas de **mapes**, e.g., claus `environment` o `labels`, es fusionen, amb els valors posteriors sobreescrivint els anteriors.
+- En cas de **valors escalars**, p. ex., cadenes o números, el valor posterior sobreescriu l'anterior.
+- En cas de **llistes**, p. ex., claus `ports` o `volumes`, per defecte les llistes es concatenen. Atenció, això podria causar duplicats!
+- En cas de **mapes**, p. ex., claus `environment` o `labels`, es fusionen i els valors posteriors sobreescriuen els anteriors.
 
 Per exemple, si tenim:
 
@@ -231,22 +231,22 @@ services:
 
 ## Exemple pràctic
 
-Ampliarem [l'exemple de N8N de l'article anterior]({{<relref "/posts/docker/compose/healthchecks/#exemple-pràctic">}}) per demostrar l'ús d'entorns. Afegirem [Mailpit](https://mailpit.axllent.org/), un servidor [*](SMTP) de proves que captura els emails sense enviar-los realment, ideal per a desenvolupament.
+Ampliarem [l'exemple de N8N de l'article anterior]({{<relref "/posts/docker/compose/healthchecks/#exemple-pràctic">}}) per demostrar l'ús d'entorns. Afegirem [Mailpit](https://mailpit.axllent.org/), un servidor [*](SMTP) de proves que captura els correus sense enviar-los realment, ideal per a desenvolupament.
 
 Volem aconseguir el següent:
 
-- A l'entorn de **desenvolupament**, N8N usa Mailpit per capturar emails, permetent verificar les notificacions sense enviar correus reals.
-- A l'entorn de **producció**, N8N usa un servidor SMTP real per enviar els emails.
+- A l'entorn de **desenvolupament**, N8N usa Mailpit per capturar els correus, cosa que permet verificar les notificacions sense enviar correus reals.
+- A l'entorn de **producció**, N8N usa un servidor SMTP real per enviar els correus.
 
 ### Estructura del projecte
 
-Es proposa la següent estructura pel projecte:
+Es proposa l'estructura de projecte següent:
 
 ```
 n8n/
 ├── compose.yaml            # Configuració base
 ├── compose.override.yaml   # Desenvolupament
-├── compose.prod.yaml       # Sobreescriptures per producció
+├── compose.prod.yaml       # Sobreescriptures per a producció
 ├── .env.example            # Plantilla versionada
 ├── .env                    # Desenvolupament
 └── .env.production         # Valors de producció
@@ -254,9 +254,9 @@ n8n/
 
 Docker Compose, per defecte, combina automàticament `compose.yaml` amb `compose.override.yaml` si aquest existeix. Això simplifica enormement el flux de feina en desenvolupament.
 
-El fitxer `.env` és la configuració local per a desenvolupament i es genera a partir d'una copia del fitxer `.env.example`, versionat al repositori.
+El fitxer `.env` és la configuració local per a desenvolupament i es genera a partir d'una còpia del fitxer `.env.example`, versionat al repositori.
 
-El fitxer `.env.production` és la configuració per a producció i es generat pel conducte d'integració contínua i desplegament continu, fent ús d'una bòveda de secrets, e.g., Docker Secrets.
+El fitxer `.env.production` és la configuració per a producció i el genera el conducte d'integració contínua i desplegament continu, fent ús d'un magatzem de secrets, p. ex., Docker Secrets.
 
 Per tant, el fitxer `.gitignore` haurà d'incloure:
 
@@ -371,7 +371,7 @@ volumes:
 
 ### Fitxer override
 
-El fitxer `compose.override.yaml` conté la configuració específica per a desenvolupament. Si el cream devora del fitxer `compose.yaml Docker Compose el carregarà automàticament:
+El fitxer `compose.override.yaml` conté la configuració específica per a desenvolupament. Si el cream devora el fitxer `compose.yaml`, Docker Compose el carregarà automàticament:
 
 ```yaml
 services:
@@ -401,11 +401,11 @@ Observem que:
 
 - Afegim el servei `mailpit` que només existeix a desenvolupament.
 - N8N ara depèn també de `mailpit`.
-- El port 8025 és la interfície web de [Mailpit](https://hub.docker.com/r/axllent/mailpit) per veure els emails capturats.
+- El port 8025 és la interfície web de [Mailpit](https://hub.docker.com/r/axllent/mailpit) per veure els correus capturats.
 - El port SMTP (1025) no s'exposa a l'amfitrió perquè només N8N hi accedeix internament.
 - Usam `restart: unless-stopped` perquè els serveis es recuperin de reinicis accidentals, però s'aturin quan ho demanem explícitament.
 
-> Segons les regles de combinació que hem explicat anteriorment en aquest article, els mapes (diccionaris) es fusionen, amb els valors posteriors sobreescrivint o afegint-se als anteriors.
+> Segons les regles de combinació que hem explicat anteriorment en aquest article, els mapes (diccionaris) es fusionen, i els valors posteriors sobreescriuen els anteriors o s'hi afegeixen.
 
 ### Fitxer de producció
 
@@ -435,7 +435,7 @@ En producció:
 
 ### Variables de producció
 
-El fitxer `.env.production` es genera durant el pipeline de desplegament, a partir d'una bòveda de secrets, o es crea manualment al servidor, i conté els valors de les variables necessàries per a executar correctament els serveis a l'entorn de producció.
+El fitxer `.env.production` es genera durant el conducte de desplegament, a partir d'un magatzem de secrets, o es crea manualment al servidor, i conté els valors de les variables necessàries per executar correctament els serveis a l'entorn de producció.
 
 ```bash
 # PostgreSQL
@@ -461,7 +461,7 @@ N8N_SMTP_SSL=false
 ```
 
 {{< alert >}}
-No versionis mai el fitxer `.env.production` amb credencials reals. Aquest fitxer s'ha de generar durant el desplegament o crear-se manualment al servidor de producció.
+No versionis mai el fitxer `.env.production` amb credencials reals. Aquest fitxer s'ha de generar durant el desplegament o crear manualment al servidor de producció.
 {{< /alert >}}
 
 ### Arrencada a desenvolupament
@@ -476,7 +476,7 @@ Això és tot. Docker Compose automàticament:
 
 1. Carrega les variables de `.env`.
 2. Combina `compose.yaml` amb `compose.override.yaml`.
-3. Arrenca tots els serveis, incloent Mailpit.
+3. Arrenca tots els serveis, inclòs Mailpit.
 
 Per veure els logs:
 
@@ -520,8 +520,8 @@ I usar-lo així:
 Un pic l'entorn de desenvolupament està en marxa, podem verificar que Mailpit funciona adequadament:
 
 1. Accedeix a la interfície de Mailpit a `http://localhost:8025/`.
-2. Des de N8N (`http://localhost:5678/`), configura un workflow que enviï un email, o simplement convida un nou usuari.
-3. L'email apareixerà a la interfície de Mailpit en comptes d'enviar-se realment.
+2. Des de N8N (`http://localhost:5678/`), configura un flux de feina (*workflow*) que enviï un correu, o simplement convida un nou usuari.
+3. El correu apareixerà a la interfície de Mailpit en comptes d'enviar-se realment.
 
 ### Resum
 
@@ -535,11 +535,11 @@ En resum, el flux de feina és el següent:
 Aquest patró és el més comú en projectes reals:
 
 - El cas habitual (desenvolupament) és el més simple d'executar.
-- El cas especial (producció) requereix una comanda explícita, normalment encapsulada en un script o pipeline.
+- El cas especial (producció) requereix una comanda explícita, normalment encapsulada en un script o en un conducte.
 
 ## Exercicis
 
-Es proposen dos exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
@@ -798,6 +798,6 @@ Verifica que PostgreSQL no és accessible des de l'amfitrió (el port no està e
 docker compose ps
 ```
 
-El servei `db` no hauria de mostrar cap port mapejat.
+El servei `db` no hauria de mostrar cap port publicat.
 
 {{< /details >}}

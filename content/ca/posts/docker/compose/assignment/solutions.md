@@ -1,6 +1,6 @@
 # Solucions
 
-La situació actual del repositori `sportsclub` es la següent:
+La situació actual del repositori `sportsclub` és la següent:
 
 ```
 ├── compose.yaml                # Blue-green deployment amb NGINX
@@ -14,7 +14,7 @@ La situació actual del repositori `sportsclub` es la següent:
 └── requirements.txt
 ```
 
-El següent diagrama representa l'arquitectura actual:
+El diagrama següent representa l'arquitectura actual:
 
 ```
                      ┌─────────────────┐
@@ -44,7 +44,7 @@ El següent diagrama representa l'arquitectura actual:
 
 ## Diagrama de referència
 
-El següent diagrama representa l'arquitectura objectiu:
+El diagrama següent representa l'arquitectura objectiu:
 
 ```
                       ┌─────────────────┐
@@ -74,7 +74,7 @@ El següent diagrama representa l'arquitectura objectiu:
 
 ## Xarxes proposades
 
-Es proposa la següent configuració de xarxes:
+Es proposa la configuració de xarxes següent:
 
 - `frontend`: Traefik, NGINX, API
 - `backend`: API, PostgreSQL, Valkey, RabbitMQ, Worker
@@ -82,7 +82,7 @@ Es proposa la següent configuració de xarxes:
 
 ## Volums proposats
 
-Es proposen els següents volums de dades:
+Es proposen els volums de dades següents:
 
 - `postgres-data`: Dades de PostgreSQL
 - `valkey-data`: Dades de Valkey
@@ -91,7 +91,7 @@ Es proposen els següents volums de dades:
 
 ## Servei d'NGINX
 
-NGINX deixa d'usar-se com a proxy invers i passa a actuar únicament com a servidor web del front-end. Per tant, el seu fitxer de configuració `docker/nginx/nginx.conf` ha d'adaptar-se a aquestes circumstàncies:
+NGINX deixa d'usar-se com a proxy invers i passa a actuar únicament com a servidor web del frontend. Per tant, el seu fitxer de configuració `docker/nginx/nginx.conf` ha d'adaptar-se a aquestes circumstàncies:
 
 ```nginx
 # docker/nginx/nginx.conf
@@ -125,9 +125,9 @@ http {
 }
 ```
 
-> Hem aprofitat per a after un endpoint `/health` que NGINX usara per saber si el servei està actiu o no.
+> Hem aprofitat per afegir un endpoint `/health` que NGINX usarà per saber si el servei està actiu o no.
 
-Així mateix, haurem de modificar també el `Dockerfile` per incloure el codi del front-end (fitxer `index.html` proporcionat):
+Així mateix, haurem de modificar també el `Dockerfile` per incloure el codi del frontend (fitxer `index.html` proporcionat):
 
 ```dockerfile
 # docker/nginx/Dockerfile
@@ -169,20 +169,20 @@ RABBITMQ_DEFAULT_PASS=
 
 ## Healthchecks de referència
 
-Es proposa la següent configuració de *healthchecks*:
+Es proposa la configuració de *healthchecks* següent:
 
-| Servei     | Comanda de *healthcheck*                               |
-|------------|--------------------------------------------------------|
-| PostgreSQL | `pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}`     |
-| Valkey     | `valkey-cli ping`                                      |
-| RabbitMQ   | `rabbitmq-diagnostics -q ping`                         |
-| API        | `wget -q --spider http://localhost:8000/api/v1/health` |
-| Traefik    | `traefik healthcheck --ping`                           |
-| Nginx      | `wget -q --spider http://localhost`                    |
+| Servei     | Comanda de *healthcheck*                                    |
+|------------|-------------------------------------------------------------|
+| PostgreSQL | `pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}`          |
+| Valkey     | `valkey-cli ping`                                           |
+| RabbitMQ   | `rabbitmq-diagnostics -q ping`                              |
+| API        | `curl -f http://localhost:8080/api/v1/core/health`          |
+| Traefik    | `traefik healthcheck --ping`                                |
+| NGINX      | `wget -q --spider http://localhost`                         |
 
 ## Límits de recursos orientatius
 
-Es proposen els següents límits de recursos, considerats suficients donat el que s'ha d'executar a cada servei:
+Es proposen els límits de recursos següents, considerats suficients per al que s'ha d'executar a cada servei:
 
 | Servei     | CPU màx. | Memòria màx. |
 |------------|:--------:|--------------|
@@ -191,7 +191,7 @@ Es proposen els següents límits de recursos, considerats suficients donat el q
 | Valkey     | 0.25     | 256M         |
 | RabbitMQ   | 0.5      | 512M         |
 | Worker     | 0.25     | 256M         |
-| Nginx      | 0.25     | 128M         |
+| NGINX      | 0.25     | 128M         |
 | Traefik    | 0.25     | 256M         |
 
 
@@ -202,7 +202,7 @@ El fitxer `worker.js` i el fitxer `package.json` es col·loquen al directori `do
 
 ## Variables d'entorn
 
-Es proposa el següent fitxer `.env`:
+Es proposa el fitxer `.env` següent:
 
 ```ini
 # PostgreSQL
@@ -225,7 +225,7 @@ RABBITMQ_DEFAULT_PASS=super-secret-rabbitmq-password
 
 ## Dockerfile del worker
 
-Es proposa el següent fitxer `Dockerfile` del worker, per a ser col·locat dins `docker/worker/`:
+Es proposa el `Dockerfile` següent per al worker, que s'ha de col·locar dins `docker/worker/`:
 
 ```dockerfile
 # docker/worker/Dockerfile
@@ -273,7 +273,7 @@ docker compose ps
 # 6. Provar endpoints
 curl http://localhost/                    # Frontend
 curl http://localhost/api/v1/docs         # Documentació API
-curl http://localhost/api/v1/health       # Health check
+curl http://localhost/api/v1/core/health  # Health check
 
 # 7. Mode desenvolupament
 docker compose --profile dev up -d
@@ -296,7 +296,7 @@ http://localhost:15672/ carrega correctament.
 
 curl http://localhost/api/v1/core/health funciona bé
 curl http://localhost/api/v1/people/athletes funciona bé.
-La comanda docker compose --profile dev up -d​ funciona bé. La comanda docker compose logs worker -f​ mostra el logs (esperant missatges).
+La comanda docker compose --profile dev up -d funciona bé. La comanda docker compose logs worker -f mostra els logs (esperant missatges).
 
 
 

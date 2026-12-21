@@ -16,26 +16,26 @@ Aquesta pràctica final és un exercici integrador que posa en joc els coneixeme
 
 ## Context
 
-El club d'atletisme **CA Son Moix** ha contractat el vostre equip per posar en producció la seva plataforma de gestió esportiva. Es tracta d'[Athletics Sports Club](https://github.com/jsabater/sportsclub), una aplicació *headless* (API REST) construïda amb Django Ninja que gestiona atletes, entrenadors, instal·lacions i activitats (entrenaments i competicions).
+El club d'atletisme **CA Son Moix** ha contractat el teu equip per posar en producció la seva plataforma de gestió esportiva. Es tracta d'[Athletics Sports Club](https://github.com/jsabater/sportsclub), una aplicació *headless* (API REST) construïda amb Django Ninja que gestiona atletes, entrenadors, instal·lacions i activitats (entrenaments i competicions).
 
-L'aplicació actual utilitza PostgreSQL com a base de dades i NGINX com a proxy invers, orquestrada amb Docker Compose per a un entorn de desenvolupament d'un sol node. El club vol migrar-la a un clúster Docker Swarm per obtenir alta disponibilitat i facilitat d'escalat. A més, demana els següents canvis respecte a la configuració original:
+L'aplicació actual utilitza PostgreSQL com a base de dades i NGINX com a proxy invers, orquestrada amb Docker Compose per a un entorn de desenvolupament d'un sol node. El club vol migrar-la a un clúster Docker Swarm per obtenir alta disponibilitat i facilitat d'escalat. A més, demana els canvis següents respecte a la configuració original:
 
 1. Substituir NGINX per **Traefik** com a proxy invers, aprofitant la seva integració nativa amb Docker Swarm.
-2. Afegir **Redis** com a servei de caché, per preparar la infraestructura per a futures millores de rendiment.
+2. Afegir **Redis** com a servei de memòria cau, per preparar la infraestructura per a futures millores de rendiment.
 
-L'equip de desenvolupament ja ha publicat la imatge Docker de l'aplicació al registre. La vostra feina és preparar la infraestructura Swarm i desplegar-hi tots els serveis.
+L'equip de desenvolupament ja ha publicat la imatge Docker de l'aplicació al registre. La teva feina és preparar la infraestructura Swarm i desplegar-hi tots els serveis.
 
 ## Requisits previs
 
-* Un clúster Docker Swarm amb **3 nodes** (1 manager + 2 workers), creat amb màquines virtuals al vostre portàtil ([Multipass](https://canonical.com/multipass), [Vagrant](https://developer.hashicorp.com/vagrant), [VirtualBox](https://www.virtualbox.org/) o similar).
+* Un clúster Docker Swarm amb **3 nodes** (1 manager + 2 workers), creat amb màquines virtuals al teu portàtil ([Multipass](https://canonical.com/multipass), [Vagrant](https://developer.hashicorp.com/vagrant), [VirtualBox](https://www.virtualbox.org/) o similar).
 * Accés SSH amb claus configurat al node manager.
 * Docker i Git instal·lats a la màquina de desenvolupament.
 * Un compte a Docker Hub (o un registre alternatiu).
-* Coneixement dels temes 1–13 d'aquesta sèrie.
+* Coneixement dels articles 1–13 d'aquesta sèrie.
 
 ## Arquitectura objectiu
 
-L'aplicació consta dels següents serveis:
+L'aplicació consta dels serveis següents:
 
 | Servei     | Imatge                      | Rèpliques | Restriccions                      |
 |:-----------|:----------------------------|:----------|:----------------------------------|
@@ -104,7 +104,7 @@ sportsclub/
 │       └── traefik.prod.yml
 ├── deploy/
 │   └── create-secrets.sh
-├── docker-stack.yml
+├── stack.yaml
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -118,17 +118,17 @@ Abans de començar amb les tasques de Docker Swarm, cal preparar el projecte `sp
 
 1. Fes un *fork* del repositori [jsabater/sportsclub](https://github.com/jsabater/sportsclub) al teu compte de GitHub.
 2. Clona el teu fork a la teva màquina de desenvolupament.
-3. Estudia l'estructura del projecte: el `Dockerfile`, el `docker-compose.yml`, el `.env.example` i el `settings.py`. Entendre com l'aplicació es configura és essencial per adaptar-la a Docker Swarm.
+3. Estudia l'estructura del projecte: el `Dockerfile`, el `compose.yaml`, el `.env.example` i el `settings.py`. Entendre com l'aplicació es configura és essencial per adaptar-la a Docker Swarm.
 
 El projecte original usa variables d'entorn per a la configuració (seguint la metodologia *twelve-factor app*). A Docker Swarm, les credencials sensibles s'han de gestionar com a **secrets**, que es munten com a fitxers dins el contenidor al directori `/run/secrets/`. L'aplicació Django, però, llegeix les credencials des de variables d'entorn.
 
-Hauràs de trobar la manera de resoldre aquesta diferència: o bé adaptes la configuració de Django perquè llegeixi els fitxers de secrets, o bé fas servir un mecanisme al `docker-stack.yml` perquè el contingut dels secrets estigui disponible com a variables d'entorn.
+Hauràs de trobar la manera de resoldre aquesta diferència: o bé adaptes la configuració de Django perquè llegeixi els fitxers de secrets, o bé fas servir un mecanisme al `stack.yaml` perquè el contingut dels secrets estigui disponible com a variables d'entorn.
 
 Consulta la documentació oficial de PostgreSQL a Docker Hub per veure com altres imatges resolen aquesta qüestió amb la convenció `*_FILE`.
 
 ## Tasques
 
-Amb l'objectiu de guiar l'alumnat al llarg de la pràctica, en aquesta secció es defineixen un seguit de tasques a dur a terme. No és obligatori seguir aquest ordre, però sí convenient.
+Amb l'objectiu de guiar l'alumnat al llarg de la pràctica, en aquesta secció es defineix un seguit de tasques que s'han de dur a terme. No és obligatori seguir aquest ordre, però sí convenient.
 
 ### Creació del clúster
 
@@ -145,7 +145,7 @@ Documenta al `README.md`:
 
 Identifica quines dades sensibles necessita l'aplicació per funcionar (revisa el fitxer `.env.example` del projecte original) i crea els secrets corresponents a Docker Swarm.
 
-Crea un script automatitzat (`deploy/create-secrets.sh`) que llegeixi les credencials d'un fitxer `.env.prod` i les registri com a secrets al clúster, seguint el patró que vam veure al tema d'automatització. Assegura't que el fitxer `.env.prod` mai arribi al repositori.
+Crea un script automatitzat (`deploy/create-secrets.sh`) que llegeixi les credencials d'un fitxer `.env.prod` i les registri com a secrets al clúster, seguint el patró que vàrem veure a l'article d'automatització. Assegura't que el fitxer `.env.prod` no arribi mai al repositori.
 
 Documenta al `README.md`:
 
@@ -153,14 +153,14 @@ Documenta al `README.md`:
 * El contingut de l'script (o una referència si l'has copiat i adaptat).
 * La verificació que els secrets existeixen al clúster.
 
-**Qüestió:** Per què els secrets de Docker Swarm són més segurs que les variables d'entorn definides directament al fitxer `docker-stack.yml`?
+**Qüestió:** Per què els secrets de Docker Swarm són més segurs que les variables d'entorn definides directament al fitxer `stack.yaml`?
 
 ### Configuració de Traefik
 
 Configura Traefik com a proxy invers per a l'aplicació, substituint l'NGINX del projecte original. Traefik ha de:
 
 * Escoltar als ports 80 (HTTP) i 443 (HTTPS).
-* Redirigir el tràfic HTTP a HTTPS.
+* Redirigir el trànsit HTTP a HTTPS.
 * Usar el seu certificat autosignat per defecte (no cal configurar Let's Encrypt per a aquesta pràctica).
 * Exposar el dashboard a un port addicional per a diagnòstic.
 * Descobrir els serveis automàticament a través del proveïdor de Docker Swarm.
@@ -176,18 +176,18 @@ Documenta al `README.md`:
 
 ### Fitxer de l'stack
 
-Aquesta és la tasca central de la pràctica. Crea el fitxer `docker-stack.yml` complet amb tots els serveis de l'arquitectura objectiu. Has de definir:
+Aquesta és la tasca central de la pràctica. Crea el fitxer `stack.yaml` complet amb tots els serveis de l'arquitectura objectiu. Has de definir:
 
 **Servei `traefik`:**
 
 * Imatge `traefik:v3.8`.
 * Ports publicats, volums necessaris, xarxa i restriccions de desplegament.
 
-> Les etiquetes (*labels*) de Traefik no s'apliquen a ell mateix sinó als serveis que vol exposar.
+> Les etiquetes (*labels*) de Traefik no s'apliquen a ell mateix, sinó als serveis que vol exposar.
 
 **Servei `app`:**
 
-* La imatge que has construït i pujat al registre (següent tasca de la llista).
+* La imatge que has construït i pujat al registre (tasca següent de la llista).
 * Connexió a ambdues xarxes (`frontend` i `backend`).
 * Accés als secrets necessaris.
 * Variables d'entorn per a la configuració no sensible (amfitrió de la base de dades, URL de Redis, etc.).
@@ -218,7 +218,7 @@ Aquesta és la tasca central de la pràctica. Crea el fitxer `docker-stack.yml` 
 
 **Secrets:**
 
-* Referencia els secrets com a externs (ja creats a la Tasca 2).
+* Referencia els secrets com a externs (ja creats a la tasca de gestió de secrets).
 
 Documenta al `README.md`:
 
@@ -378,7 +378,7 @@ docker stack ps <stack> --filter desired-state=running
 
 El resultat obtingut hauria de ser el següent:
 
-* Tots els serveis estan definits al `docker-stack.yml`.
+* Tots els serveis estan definits al `stack.yaml`.
 * Les rèpliques coincideixen amb l'arquitectura objectiu.
 * Les restriccions de desplegament s'apliquen correctament.
 * Les xarxes `frontend` i `backend` estan definides dins l'stack.
@@ -416,7 +416,7 @@ El resultat obtingut hauria de ser el següent:
 
 ### Actualització
 
-Verifica la versió de la imatge en execució
+Verifica la versió de la imatge en execució:
 
 ```bash
 docker service inspect <stack>_app \
@@ -442,7 +442,7 @@ Prepara el lliurament de la pràctica verificant que compleix aquests punts:
 I aquí tens uns consells útils:
 
 1. Llegeix l'enunciat complet abans de començar. Planifica l'ordre de les tasques.
-2. Estudia el projecte `sportsclub` a fons abans de tocar res: entén el `Dockerfile`, el `docker-compose.yml`, el `.env.example` i el `settings.py`.
-3. Consulta els temes anteriors de la sèrie quan tenguis dubtes. Tot el que necessites per resoldre les tasques està explicat als articles.
+2. Estudia el projecte `sportsclub` a fons abans de tocar res: entén el `Dockerfile`, el `compose.yaml`, el `.env.example` i el `settings.py`.
+3. Consulta els articles anteriors de la sèrie quan tenguis dubtes. Tot el que necessites per resoldre les tasques està explicat als articles.
 4. Documenta a mesura que avances, no ho deixis pel final. El `README.md` és una part important de la feina.
 5. Si la imatge de l'aplicació no funciona al primer intent, revisa els logs del servei (`docker service logs`) per diagnosticar el problema.

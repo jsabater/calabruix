@@ -20,26 +20,26 @@ Docker Swarm utilitza **xarxes overlay** per connectar contenidors que s'execute
 
 Docker Swarm fa feina amb diversos tipus de xarxes:
 
-| Tipus     | Àmbit           | Ús principal                                      |
-|:----------|:----------------|:--------------------------------------------------|
-| `bridge`  | Node local      | Contenidors individuals al mateix node            |
-| `host`    | Node local      | Contenidor usa directament la xarxa del host      |
-| `overlay` | Tot el clúster  | Comunicació entre serveis a diferents nodes       |
-| `ingress` | Tot el clúster  | Routing mesh per a ports publicats (automàtica)   |
+| Tipus     | Àmbit          | Ús principal                                    |
+|:----------|:---------------|:------------------------------------------------|
+| `bridge`  | Node local     | Contenidors individuals al mateix node          |
+| `host`    | Node local     | El contenidor usa directament la xarxa del node |
+| `overlay` | Tot el clúster | Comunicació entre serveis a diferents nodes     |
+| `ingress` | Tot el clúster | Routing mesh per a ports publicats (automàtica) |
 
-La xarxa `bridge` és la xarxa per defecte de Docker quan fem feina amb contenidors individuals (fora de Swarm). Cada node té la seva pròpia xarxa bridge, i els contenidors connectats a ella només es poden comunicar amb altres contenidors del mateix node. És la que has estat usant fins ara amb `docker run` i `docker compose`.
+La xarxa `bridge` és la xarxa per defecte de Docker quan fem feina amb contenidors individuals (fora de Swarm). Cada node té la seva pròpia xarxa bridge, i els contenidors que hi estan connectats només es poden comunicar amb altres contenidors del mateix node. És la que hem estat usant fins ara amb `docker run` i `docker compose`.
 
-La xarxa `host` elimina l'aïllament de xarxa entre el contenidor i el node. El contenidor comparteix directament la xarxa del host, sense cap traducció de ports. És útil quan necessitam el màxim rendiment de xarxa o accés a la IP real del client, però perds l'aïllament i la flexibilitat de mapejat de ports.
+La xarxa `host` elimina l'aïllament de xarxa entre el contenidor i el node. El contenidor comparteix directament la xarxa del node, sense cap traducció de ports. És útil quan necessitam el màxim rendiment de xarxa o accés a la IP real del client, però perdem l'aïllament i la flexibilitat del mapatge de ports.
 
-La xarxa `ingress` és una xarxa overlay especial que Docker Swarm crea automàticament quan inicialitzam el clúster. Gestiona el tràfic extern que entra als serveis publicats (els que tenen `--publish`). No cal crear-la ni gestionar-la manualment, car Swarm s'encarrega del seu funcionament intern per fer possible el *routing mesh*.
+La xarxa `ingress` és una xarxa overlay especial que Docker Swarm crea automàticament quan inicialitzam el clúster. Gestiona el trànsit extern que entra als serveis publicats (els que tenen `--publish`). No cal crear-la ni gestionar-la manualment, car Swarm s'encarrega del seu funcionament intern per fer possible el *routing mesh*.
 
 Les xarxes `overlay` són les que crearem i gestionarem habitualment per connectar els nostres serveis.
 
 ## Xarxes overlay
 
-Una xarxa overlay és una xarxa virtual que s'estén per tots els nodes del clúster. Els contenidors connectats a la mateixa xarxa overlay es poden comunicar directament, independentment de a quin node s'executin.
+Una xarxa overlay és una xarxa virtual que s'estén per tots els nodes del clúster. Els contenidors connectats a la mateixa xarxa overlay es poden comunicar directament, independentment del node on s'executin.
 
-Per crear una xarxa overlay usarem la següent ordre:
+Per crear una xarxa overlay usarem la comanda següent:
 
 ```bash
 docker network create --driver overlay backend
@@ -106,12 +106,12 @@ psql -h database -U postgres
 
 El DNS intern resol `database` a l'adreça IP del servei. Si el servei té múltiples rèpliques, el DNS retorna l'adreça IP virtual (VIP) del servei, que balanceja automàticament entre les rèpliques.
 
-Dins d'una xarxa overlay, cada servei és accessible per:
+Dins una xarxa overlay, cada servei és accessible per:
 
 | Format           | Exemple             | Resolució                             |
 |:-----------------|:--------------------|:--------------------------------------|
 | `servei`         | `database`          | IP virtual del servei (amb balanceig) |
-| `tasks.servei`   | `tasks.database`    | Totes les IPs de les tasques          |
+| `tasks.servei`   | `tasks.database`    | Totes les IP de les tasques           |
 | `servei.slot.id` | `database.1.abc123` | IP d'una tasca específica             |
 
 Normalment, utilitzarem simplement el nom del servei per aprofitar el balanceig automàtic.
@@ -135,7 +135,7 @@ docker service create \
 
 Totes les peticions a `api` van a la mateixa VIP, però internament es distribueixen entre les 3 rèpliques.
 
-En el mode DNSRR, el DNS retorna directament les IPs de totes les rèpliques, i el client tria a quina connectar-se (normalment la primera).
+En el mode DNSRR, el DNS retorna directament les IP de totes les rèpliques, i el client tria a quina connectar-se (normalment la primera).
 
 ```bash
 docker service create \
@@ -175,9 +175,9 @@ El **routing mesh** és el mecanisme que permet accedir a un servei publicat des
 Quan publicam un port amb `--publish`, Docker Swarm:
 
 1. Obre el port a **tots** els nodes del clúster.
-2. Redirigeix les peticions cap a una tasca activa del servei, independentment de quin node rebi la petició.
+2. Redirigeix les peticions cap a una tasca activa del servei, independentment del node que rebi la petició.
 
-Per exemple, suposem que cream el següent servei:
+Per exemple, suposem que cream el servei següent:
 
 ```bash
 docker service create \
@@ -211,7 +211,7 @@ En mode `host`:
 
 * El port només s'obre als nodes que executen tasques del servei.
 * No hi ha balanceig automàtic entre nodes.
-* Útil quan necessites rendiment màxim o accés a la IP real del client.
+* Útil quan necessitam el rendiment màxim o accés a la IP real del client.
 
 Normalment s'usa amb `--mode global` per assegurar que cada node té una tasca.
 
@@ -225,7 +225,7 @@ docker network create --driver overlay --internal database-net
 
 Els serveis connectats a una xarxa `--internal` només es poden comunicar amb altres serveis de la mateixa xarxa, sense accés a Internet.
 
-Una pràctica habitual és crear xarxes separades o aïllades per a cada capa de l'arquitectura. Per exemple, una xarxa pel front-end i una altra pel back-end:
+Una pràctica habitual és crear xarxes separades o aïllades per a cada capa de l'arquitectura. Per exemple, una xarxa per al frontend i una altra per al backend:
 
 ```bash
 # Xarxa per al frontend (accessible des de l'exterior)
@@ -271,18 +271,18 @@ flowchart LR
 Amb aquesta configuració:
 
 * El proxy és accessible des de l'exterior.
-* L'API rep peticions del proxy i pot connectar a la base de dades.
+* L'API rep peticions del proxy i es pot connectar a la base de dades.
 * La base de dades només és accessible des de l'API, no des de l'exterior ni des d'Internet.
 
 ## Inspeccionar xarxes
 
-Podem veure els detalls d'una xarxa amb la següent comanda:
+Podem veure els detalls d'una xarxa amb la comanda següent:
 
 ```bash
 docker network inspect backend
 ```
 
-La sortida JSON mostra els serveis i contenidors connectats, les IPs assignades, i la configuració de la xarxa.
+La sortida JSON mostra els serveis i contenidors connectats, les IP assignades i la configuració de la xarxa.
 
 També podem veure a quines xarxes està connectat un servei:
 
@@ -294,19 +294,19 @@ La secció `Networks` a la sortida és on trobarem la informació.
 
 ## Resum
 
-| Comanda                                                   | Funció                                                |
-|:----------------------------------------------------------|:------------------------------------------------------|
-| `docker network create --driver overlay NOM`              | Crea una xarxa overlay                                |
-| `docker network create --driver overlay --attachable NOM` | Crea una xarxa accessible per contenidors individuals |
-| `docker network create --driver overlay --internal NOM`   | Crea una xarxa sense accés a Internet                 |
-| `docker network ls`                                       | Llista les xarxes                                     |
-| `docker network inspect NOM`                              | Mostra detalls d'una xarxa                            |
-| `docker network rm NOM`                                   | Elimina una xarxa                                     |
-| `docker service create --network NOM`                     | Connecta un servei a una xarxa                        |
-| `docker service update --network-add NOM`                 | Afegeix una xarxa a un servei existent                |
-| `docker service update --network-rm NOM`                  | Desconnecta un servei d'una xarxa                     |
-| `docker service create --endpoint-mode dnsrr`             | Usa DNS Round Robin en lloc de VIP                    |
-| `docker service create --publish mode=host,...`           | Publica en mode host (sense routing mesh)             |
+| Comanda                                                   | Funció                                                  |
+|:----------------------------------------------------------|:--------------------------------------------------------|
+| `docker network create --driver overlay NOM`              | Crea una xarxa overlay                                  |
+| `docker network create --driver overlay --attachable NOM` | Crea una xarxa accessible per a contenidors individuals |
+| `docker network create --driver overlay --internal NOM`   | Crea una xarxa sense accés a Internet                   |
+| `docker network ls`                                       | Llista les xarxes                                       |
+| `docker network inspect NOM`                              | Mostra detalls d'una xarxa                              |
+| `docker network rm NOM`                                   | Elimina una xarxa                                       |
+| `docker service create --network NOM`                     | Connecta un servei a una xarxa                          |
+| `docker service update --network-add NOM`                 | Afegeix una xarxa a un servei existent                  |
+| `docker service update --network-rm NOM`                  | Desconnecta un servei d'una xarxa                       |
+| `docker service create --endpoint-mode dnsrr`             | Usa DNS Round Robin en lloc de VIP                      |
+| `docker service create --publish mode=host,...`           | Publica en mode host (sense routing mesh)               |
 
 ## Exercici pràctic
 

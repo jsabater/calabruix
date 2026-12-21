@@ -41,13 +41,13 @@ Docker incorpora un servidor DNS intern que resol automàticament els noms dels 
 Un error molt habitual és configurar l'aplicació perquè es connecti a `localhost`. Dins un contenidor, `localhost` és el mateix contenidor, no l'amfitrió ni els altres serveis. Per connectar amb un altre servei hem d'usar el seu nom, en aquest cas `db`.
 {{< /alert >}}
 
-Per inspeccionar la xarxa per defecte i veure quins contenidors hi estan connectats usarem la següent comanda:
+Per inspeccionar la xarxa per defecte i veure quins contenidors hi estan connectats usarem la comanda següent:
 
 ```bash
 docker network inspect <projecte>_default
 ```
 
-La sortida mostra informació detallada sobre la xarxa, incloent la subxarxa, la passarel·la i els contenidors connectats amb les seves adreces IP.
+La sortida mostra informació detallada sobre la xarxa, com ara la subxarxa, la passarel·la i els contenidors connectats amb les seves adreces IP.
 
 ## Xarxes personalitzades
 
@@ -92,7 +92,7 @@ Sovint no ens cal fer res més que declarar les xarxes personalitzades que ens f
 
 ### Driver
 
-Docker suporta diferents drivers de xarxa. El driver per defecte és `bridge`, adequat per a la majoria de casos en un sol host:
+Docker suporta diferents drivers de xarxa. El driver per defecte és `bridge`, adequat per a la majoria de casos en un sol amfitrió:
 
 ```yaml
 networks:
@@ -135,11 +135,11 @@ networks:
         - subnet: 172.28.0.0/16
 ```
 
-> Assignar IPs estàtiques sol ser innecessari gràcies a la resolució DNS automàtica. Reserva aquesta opció per a casos especials.
+> Assignar IP estàtiques sol ser innecessari gràcies a la resolució DNS automàtica. Reserva aquesta opció per a casos especials.
 
 ### Àlies de xarxa
 
-Un servei pot tenir múltiples noms dins una xarxa usant aliases:
+Un servei pot tenir múltiples noms dins una xarxa usant àlies:
 
 ```yaml
 services:
@@ -164,7 +164,7 @@ networks:
     internal: true
 ```
 
-Els serveis connectats a una xarxa interna poden comunicar-se entre ells, però no tenen accés a Internet ni poden ser accedits des de fora de Docker. Això és ideal per a bases de dades i altres serveis que no necessiten connectivitat externa.
+Els serveis connectats a una xarxa interna poden comunicar-se entre ells, però no tenen accés a Internet ni s'hi pot accedir des de fora de Docker. Això és ideal per a bases de dades i altres serveis que no necessiten connectivitat externa.
 
 ### Xarxes externes
 
@@ -176,7 +176,7 @@ networks:
     external: true
 ```
 
-Això és útil quan tenim un proxy invers compartit entre múltiples projectes Compose. La xarxa ha d'existir prèviament, podem crear-la amb la següent comanda:
+Això és útil quan tenim un proxy invers compartit entre múltiples projectes Compose. La xarxa ha d'existir prèviament; la podem crear amb la comanda següent:
 
 ```bash
 docker network create proxy
@@ -190,11 +190,11 @@ Posem en pràctica el que hem après amb un stack LEMP (Linux, NGINX, MariaDB, P
 - **PHP-FPM** processarà els scripts PHP i es comunicarà amb MariaDB.
 - **MariaDB** emmagatzemarà les dades i només serà accessible des del backend.
 
-> L'acrònim LEMP ve de **L**inux + **E**ngine-X (NGINX) + **M**ySQL/MariaDB + **P**HP. La "E" representa la pronunciació de NGINX ("Engine-X"). És equivalent al clàssic LAMP, substituint Apache per NGINX.
+> L'acrònim LEMP ve de **L**inux + **E**ngine-X (NGINX) + **M**ySQL/MariaDB + **P**HP. La «E» representa la pronunciació d'NGINX («Engine-X»). És equivalent al clàssic LAMP, substituint Apache per NGINX.
 
 ### Estructura del projecte
 
-El nostre projecte tendrà la següent estructura:
+El nostre projecte tendrà l'estructura següent:
 
 ```
 lemp/
@@ -209,7 +209,7 @@ lemp/
     └── index.php
 ```
 
-Comencem per crear el directori de feina i els subdirectoris necessaris:
+Comencem creant el directori de feina i els subdirectoris necessaris:
 
 ```bash
 mkdir --parents ~/Projects/lemp/docker/nginx ~/Projects/lemp/docker/php
@@ -276,17 +276,17 @@ Aquest Dockerfile:
 - Afegeix les extensions `pdo_mysql` i `mysqli` per a la connexió amb MariaDB.
 - Elimina les eines de compilació per reduir la mida de la imatge.
 
-Si inspeccionam la imatge:
+Si inspeccionam la imatge amb aquesta comanda:
 
 ```bash
 docker run --rm php:8.5-fpm-alpine whoami
 ```
 
-Veurem que el procés principal (`php-fpm: master process`) s'executa com a `root`, però els workers que processen les peticions s'executen com a usuari `www-data` (UID 82 a Alpine). Això és el comportament estàndard de PHP-FPM: el procés mestre necessita privilegis per gestionar els workers i obrir el port, però els workers que executen el codi PHP no són privilegiats.
+veurem que el procés principal (`php-fpm: master process`) s'executa com a `root`, però els workers que processen les peticions s'executen com a usuari `www-data` (UID 82 a Alpine). Això és el comportament estàndard de PHP-FPM: el procés mestre necessita privilegis per gestionar els workers i obrir el port, però els workers que executen el codi PHP no són privilegiats.
 
 ### Aplicació PHP
 
-El fitxer `src/index.php` comprova la connexió amb MariaDB i mostra la informació de PHP, suficient per a verificar el correcte funcionament:
+El fitxer `src/index.php` comprova la connexió amb MariaDB i mostra la informació de PHP, suficient per verificar el correcte funcionament:
 
 ```php
 <?php
@@ -381,7 +381,7 @@ Observa com:
 
 - El servei `php` usa `build: ./docker/php` en comptes d'`image:`, indicant a Compose que ha de construir la imatge a partir del Dockerfile.
 - **NGINX** només està connectat a `frontend` i exposa el port 8080.
-- **PHP-FPM** està connectat a ambdues xarxes: rep peticions de NGINX via `frontend` i es connecta a MariaDB via `backend`.
+- **PHP-FPM** està connectat a ambdues xarxes: rep peticions d'NGINX via `frontend` i es connecta a MariaDB via `backend`.
 - **MariaDB** té un *healthcheck* que usa l'script `healthcheck.sh`, inclòs a la imatge oficial. Gràcies a la condició `service_healthy`, **PHP-FPM** no arrenca fins que la base de dades està preparada. Ho veurem amb detall a l'article sobre [healthchecks]({{<relref "/posts/docker/compose/healthchecks/">}}).
 - **MariaDB** només està a `backend`, completament aïllat de la xarxa pública.
 - **PHP-FPM** i **MariaDB** no publiquen ports, car els tres serveis es comuniquen internament i només el servei **NGINX** es comunica amb l'exterior.
@@ -398,7 +398,7 @@ Compose detectarà el `build:` al servei `php` i construirà automàticament la 
 
 Accedim a `http://localhost:8080/` per veure la pàgina PHP. Hauríem de veure el missatge de connexió exitosa a MariaDB i la informació de PHP amb les extensions `pdo_mysql` i `mysqli` llistades.
 
-Per verificar l'aïllament de xarxes, podem intentar fer ping des de NGINX a la base de dades:
+Per verificar l'aïllament de xarxes, podem intentar fer ping des d'NGINX a la base de dades:
 
 ```bash
 docker exec lemp-nginx ping -c 2 db
@@ -410,7 +410,7 @@ El ping fallarà perquè `db` no és resoluble des de la xarxa `frontend`. En ca
 docker exec lemp-php ping -c 2 db
 ```
 
-Per inspeccionar les xarxes creades usarem la següent comanda:
+Per inspeccionar les xarxes creades usarem la comanda següent:
 
 ```bash
 docker network ls | grep lemp
@@ -449,7 +449,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 **Afegir Adminer per a administració de MariaDB**
 
-En aquest exercici es proposa afegir [Adminer](https://www.adminer.org/), una eina d'administració de bases de dades, a l'stack LEMP. Adminer ha de poder accedir a MariaDB però no ha de ser accessible des de NGINX. Passos:
+En aquest exercici es proposa afegir [Adminer](https://www.adminer.org/), una eina d'administració de bases de dades, a l'stack LEMP. Adminer ha de poder accedir a MariaDB però no ha de ser accessible des d'NGINX. Passos:
 
 1. Parteix de l'exemple LEMP de l'article.
 2. Afegeix un servei `adminer` amb la imatge `adminer:6` al port 8081.
@@ -548,7 +548,7 @@ Accedeix a `http://localhost:8081` i connecta't amb les dades següents:
 - **Contrasenya**: webapppassword
 - **Base de dades**: webapp
 
-Per verificar l'aïllament, intenta fer ping des de NGINX a Adminer:
+Per verificar l'aïllament, intenta fer ping des d'NGINX a Adminer:
 
 ```bash
 docker exec lemp-nginx ping -c 2 adminer
@@ -567,7 +567,7 @@ En aquest exercici es proposa afegir [Valkey](https://valkey.io/), un emmagatzem
 1. Parteix de l'exemple LEMP de l'article.
 2. Modifica el fitxer `docker/php/Dockerfile` per afegir l'extensió `redis` (compatible amb Valkey). Consulta la [documentació de la imatge oficial de PHP](https://hub.docker.com/_/php) per veure com instal·lar extensions PECL.
 3. Afegeix un servei `valkey` amb la imatge `valkey/valkey:9.2-alpine` a la xarxa `backend`.
-4. Crea el fitxer `src/comptador.php` amb el següent contingut:
+4. Crea el fitxer `src/comptador.php` amb el contingut següent:
    ```php
    <?php
    echo "<h1>Comptador de visites</h1>";
@@ -691,7 +691,7 @@ L'opció `--build` força la reconstrucció de les imatges, necessària perquè 
 
 Accedeix a `http://localhost:8080/comptador.php` i refresca la pàgina diverses vegades per veure el comptador incrementar-se.
 
-Per verificar l'aïllament, intenta fer ping des de NGINX a Valkey:
+Per verificar l'aïllament, intenta fer ping des d'NGINX a Valkey:
 
 ```bash
 docker exec lemp-nginx ping -c 2 valkey

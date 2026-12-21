@@ -7,7 +7,7 @@
 3. Què fa l'opció `--detach` o `-d`?
 4. Com pots veure els logs d'un servei concret?
 5. Quina comanda uses per veure l'estat de tots els serveis?
-6. Com accedeixes a una shell dins un contenidor que ja està en execució?
+6. Com accedeixes a un shell dins un contenidor que ja està en execució?
 7. Quina diferència hi ha entre `docker compose down` i `docker compose down -v`?
 8. Per què has organitzat els Dockerfiles dins el directori `docker/`?
 
@@ -27,7 +27,7 @@
 17. Per què has creat més d'una xarxa?
 18. Quins serveis estan a la xarxa de backend i per què?
 19. Per què Traefik necessita accés a múltiples xarxes?
-20. Pot el servei de base de dades comunicar-se directament amb Nginx? Per què?
+20. Pot el servei de base de dades comunicar-se directament amb NGINX? Per què?
 21. Com es resolen els noms dels serveis dins una xarxa Docker?
 22. Quina diferència hi ha entre una xarxa bridge i una xarxa overlay?
 23. Com pots inspeccionar quins contenidors estan connectats a una xarxa?
@@ -82,7 +82,7 @@
 
 ## Traefik i proxy invers (57-62)
 
-57. Per què uses Traefik en lloc de Nginx com a proxy invers?
+57. Per què uses Traefik en lloc d'NGINX com a proxy invers?
 58. Com descobreix Traefik els serveis automàticament?
 59. Què significa `exposedByDefault=false`?
 60. Com has configurat el routing per a l'API i el frontend?
@@ -108,7 +108,7 @@
 ## Resolució de problemes (73-78)
 
 73. Com diagnosticaries per què un servei no arrenca?
-74. Un servei està en estat "unhealthy". Com ho investigaries?
+74. Un servei està en estat `unhealthy`. Com ho investigaries?
 75. L'API no es connecta a PostgreSQL. Quins passos seguiries?
 76. Com verificaries que Traefik encamina correctament les peticions?
 77. Com pots veure quants recursos consumeix cada contenidor?

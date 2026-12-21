@@ -12,20 +12,20 @@ weight: 60
 slug: persistencia
 ---
 
-Quan fas feina amb Docker en una sola màquina, la persistència de dades és relativament senzilla: crees un volum i el muntes al contenidor. Si el contenidor es reinicia o es recrea, les dades continuen al volum, que resideix al mateix *host*.
+Quan feim feina amb Docker en una sola màquina, la persistència de dades és relativament senzilla: cream un volum i el muntam al contenidor. Si el contenidor es reinicia o es recrea, les dades continuen al volum, que resideix al mateix amfitrió.
 
-A Docker Swarm, la situació es complica car les tasques es poden executar a qualsevol node del clúster, i si una tasca es mou a un altre node (per una actualització, una fallada, o un reequilibri), el volum local del node original no és accessible des del nou node.
+A Docker Swarm, la situació es complica, car les tasques es poden executar a qualsevol node del clúster, i si una tasca es mou a un altre node (per una actualització, una fallada o un reequilibri), el volum local del node original no és accessible des del nou node.
 
 ## El repte
 
-El nivell de complexitat augmenta notablement amb la persistència distribuïda. Imagina aquest escenari:
+El nivell de complexitat augmenta notablement amb la persistència distribuïda. Imaginem aquest escenari:
 
-1. Crees un servei `database` amb un volum per a les dades.
+1. Cream un servei `database` amb un volum per a les dades.
 2. La tasca s'executa a `node1`, on es crea el volum amb les dades.
 3. `node1` falla i Swarm mou la tasca a `node2`.
 4. A `node2` es crea un volum nou, però buit. Les dades s'han perdut.
 
-Aquest és el problema fonamental: **els volums de Docker són locals a cada node**. Docker Swarm no proporciona replicació de volums entre nodes de forma nativa.
+Aquest és el problema fonamental: **els volums de Docker són locals a cada node**. Docker Swarm no proporciona replicació de volums entre nodes de manera nativa.
 
 ## Tipus de muntatge
 
@@ -34,7 +34,7 @@ Docker Swarm suporta els mateixos tipus de muntatge que Docker tradicional:
 | Tipus    | Descripció                                | Persistència      |
 |:---------|:------------------------------------------|:------------------|
 | `volume` | Volum gestionat per Docker                | Local al node     |
-| `bind`   | Directori del sistema de fitxers del host | Local al node     |
+| `bind`   | Directori del sistema de fitxers del node | Local al node     |
 | `tmpfs`  | Sistema de fitxers temporal a memòria     | Es perd en aturar |
 
 Docker Swarm ens permet muntar un volum durant la creació del servei:
@@ -46,7 +46,7 @@ docker service create \
   postgres:18
 ```
 
-En comptes de muntar un volum, podem muntar un directori del *host* (*bind mount*):
+En comptes de muntar un volum, podem muntar un directori del node (*bind mount*):
 
 ```bash
 docker service create \
@@ -66,7 +66,7 @@ docker service create \
 
 ## Estratègies
 
-Com que Docker Swarm no resol la persistència distribuïda de forma nativa, cal adoptar estratègies segons el cas d'ús.
+Com que Docker Swarm no resol la persistència distribuïda de manera nativa, cal adoptar estratègies segons el cas d'ús.
 
 ### Restringir el servei
 
@@ -98,12 +98,12 @@ Inconvenients:
 * Si el node falla, el servei no es pot moure automàticament.
 * No hi ha alta disponibilitat real.
 
-Podem crear les etiquetes personalitzades que ens siguin més convenients, e.g., `node.labels.gpu==true`. En termes generals, altres opcions per aplicar restriccions passen per usar atributs del node:
+Podem crear les etiquetes personalitzades que ens siguin més convenients, p. ex., `node.labels.gpu==true`. En termes generals, altres opcions per aplicar restriccions passen per usar atributs del node:
 
 | Constraint           | Exemple                     | Descripció                     |
 |----------------------|-----------------------------|--------------------------------|
 | `node.id`            | `node.id==abc123def456`     | Identificador únic del node    |
-| `node.hostname`      | `node.hostname==node1`      | Nom del host                   |
+| `node.hostname`      | `node.hostname==node1`      | Nom del node                   |
 | `node.role`          | `node.role==manager`        | Rol: `manager` o `worker`      |
 | `node.platform.os`   | `node.platform.os==linux`   | Sistema operatiu               |
 | `node.platform.arch` | `node.platform.arch==amd64` | Arquitectura: `amd64`, `arm64` |
@@ -139,7 +139,7 @@ Funcionament bàsic:
 
 * Cada node aporta un directori local (*brick*) al clúster GlusterFS.
 * GlusterFS combina aquests *bricks* en un volum distribuït o replicat.
-* Els nodes munten el volum GlusterFS i hi accedeixen de forma transparent.
+* Els nodes munten el volum GlusterFS i hi accedeixen de manera transparent.
 
 Una configuració de GlusterFS amb els 3 nodes del clúster passaria, en primer lloc, per instal·lar els paquets necessaris:
 
@@ -149,14 +149,14 @@ apt install glusterfs-server
 systemctl enable --now glusterd
 ```
 
-Tot seguit, des de node1, hem d'afegir els altres nodes al clúster GlusterFS:
+Tot seguit, des de `node1`, hem d'afegir els altres nodes al clúster GlusterFS:
 
 ```bash
 gluster peer probe node2
 gluster peer probe node3
 ```
 
-Després crearem un directori `brick` a cada node, que serà usat per guardar les dades:
+Després crearem un directori `brick` a cada node, que s'usarà per guardar les dades:
 
 ```bash
 mkdir --parents /srv/brick
@@ -179,7 +179,7 @@ mkdir --parents /mnt/swarm-data
 mount -t glusterfs localhost:/swarm-data /mnt/swarm-data
 ```
 
-Un cop muntat, es pot usar amb Docker igual que NFS:
+Una vegada muntat, es pot usar amb Docker igual que NFS:
 
 ```bash
 docker service create \
@@ -188,7 +188,7 @@ docker service create \
   myapp/webapp
 ```
 
-Amb `replica 3` durant la creació, cada fitxer es guarda a tots tres nodes. Si un node falla, les dades segueixen disponibles als altres dos.
+Amb `replica 3` durant la creació, cada fitxer es guarda a tots tres nodes. Si un node falla, les dades continuen disponibles als altres dos.
 
 Comparativa entre NFS i GlusterFS:
 
@@ -212,18 +212,18 @@ Ni NFS ni GlusterFS són adequats per a qualsevol tipus de dades. La documentaci
 | Backups de bases de dades   | Adequat    | Adequat    |
 | Sessions web en fitxers     | Adequat    | Adequat    |
 | Bases de dades              | No adequat | No adequat |
-| Caché (persistència)        | No adequat | No adequat |
+| Memòria cau (persistència)  | No adequat | No adequat |
 | Cues de missatges           | No adequat | No adequat |
 | Codi d'aplicació            | No adequat | No adequat |
 
-Les bases de dades requereixen garanties estrictes de sincronització (`fsync`) i bloqueig que NFS i GlusterFS no poden oferir de forma fiable. Per a aquests casos, les opcions recomanades són:
+Les bases de dades requereixen garanties estrictes de sincronització (`fsync`) i bloqueig que NFS i GlusterFS no poden oferir de manera fiable. Per a aquests casos, les opcions recomanades són:
 
 * Usar emmagatzematge local amb restricció de node (estratègia 1).
 * Configurar replicació a nivell d'aplicació (estratègia 4): PostgreSQL amb *streaming replication*, Redis amb Sentinel, etc.
 
 **Altres opcions**
 
-[JuiceFS](https://github.com/juicedata/juicefs) és un sistema de fitxers distribuït de codi obert que separa les metadades de les dades. Les metadades s'emmagatzemen en bases de dades com Redis, mentre que les dades es guarden en sistemes d'emmagatzematge d'objectes com S3 o MinIO. Aquesta arquitectura permet escalar les dades de forma independent de les metadades i ofereix compatibilitat POSIX completa. És una alternativa interessant per a entorns que ja disposen d'emmagatzematge d'objectes.
+[JuiceFS](https://github.com/juicedata/juicefs) és un sistema de fitxers distribuït de codi obert que separa les metadades de les dades. Les metadades s'emmagatzemen en bases de dades com Redis, mentre que les dades es guarden en sistemes d'emmagatzematge d'objectes com S3 o MinIO. Aquesta arquitectura permet escalar les dades de manera independent de les metadades i ofereix compatibilitat POSIX completa. És una alternativa interessant per a entorns que ja disposen d'emmagatzematge d'objectes.
 
 **Avantatges i inconvenients**
 
@@ -238,15 +238,13 @@ Inconvenients:
 * El rendiment depèn de la xarxa.
 * NFS i GlusterFS poden no ser adequats per a totes les bases de dades amb patrons d'escriptura intensiva o requisits estrictes de bloqueig.
 
-Una altra opció és , un sistema de fitxers distribuït que funciona separant les metadades, que s'emmagatzemen en bases de dades com Redis, de les dades reals, que es guarden en sistemes d'emmagatzematge d'objectes com S3.
-
 ### Plugins de volums
 
-Docker permet estendre el sistema de volums mitjançant plugins. Un plugin de volum s'integra directament amb Docker i gestiona la creació, muntatge i desmuntatge de volums de forma transparent. Quan una tasca es mou a un altre node, el plugin s'encarrega d'acoblar el volum al nou node automàticament.
+Docker permet estendre el sistema de volums mitjançant plugins. Un plugin de volum s'integra directament amb Docker i gestiona la creació, muntatge i desmuntatge de volums de manera transparent. Quan una tasca es mou a un altre node, el plugin s'encarrega d'acoblar el volum al nou node automàticament.
 
-Malauradament, aquest ecosistema ha patit un "esdeveniment d'extinció" massiu en els darrers anys a mesura que la indústria s'ha decantat cap a Kubernetes. La majoria de complements clàssics (REX-Ray, Convoy, Flocker, etc.) varen deixar de rebre manteniment i són incompatibles amb les versions modernes de Docker (específicament, a partir de la versió 23).
+Malauradament, aquest ecosistema ha patit un «esdeveniment d'extinció» massiu en els darrers anys a mesura que la indústria s'ha decantat cap a Kubernetes. La majoria de complements clàssics (REX-Ray, Convoy, Flocker, etc.) varen deixar de rebre manteniment i són incompatibles amb les versions modernes de Docker (específicament, a partir de la versió 23).
 
-A mode de referència, la instal·lació i configuració d'un plugin de volum de Docker Swarm seguia aquestes tres passes:
+A tall de referència, la instal·lació i configuració d'un plugin de volum de Docker Swarm seguia aquestes tres passes:
 
 * Instal·lar el plugin.
   ```bash
@@ -267,15 +265,15 @@ A mode de referència, la instal·lació i configuració d'un plugin de volum de
     myapp/webapp
   ```
 
-El panorama ha canviat, passant del tenir *plugins* natius de Docker a tenir ponts CSI (Container Storage Interface).
+El panorama ha canviat: hem passat de tenir *plugins* natius de Docker a tenir ponts CSI (Container Storage Interface).
 
 ### Controladors CSI
 
-A partir de la versió 23, Docker Engine va introduir suport per a controladors *Container Storage Interface* mitjançant una funcionalitat anomenada *Cluster Volumes*. Això permet a Docker Swarm usar els mateixos controladors d'emmagatzematge que Kubernetes, obrint la porta a solucions d'emmagatzematge més modernes i activament mantingudes.
+A partir de la versió 23, Docker Engine va introduir suport per a controladors *Container Storage Interface* mitjançant una funcionalitat anomenada *Cluster Volumes*. Això permet a Docker Swarm usar els mateixos controladors d'emmagatzematge que Kubernetes, cosa que obre la porta a solucions d'emmagatzematge més modernes i activament mantingudes.
 
-A dia d'avui, en comptes d'instal·lar un *plugin* de Docker amb `docker plugin install`, s'instal·la un CSI com a servei del Swarm i es creeen els volums usant el controlador de CSI, amb el paràmetre `--driver`.
+Avui dia, en comptes d'instal·lar un *plugin* de Docker amb `docker plugin install`, s'instal·la un CSI com a servei del Swarm i es creen els volums usant el controlador de CSI, amb el paràmetre `--driver`.
 
-[Democratic-CSI](https://github.com/democratic-csi/democratic-csi) la implementació CSI de codi obert més popular per a Docker Swarm. Proporciona emmagatzematge persistent a través de protocols com [*](iSCSI), [*](NFS) i [*](SMB), usant backends basats en [*](ZFS) (TrueNAS, FreeNAS, ZFS on Linux).
+[Democratic-CSI](https://github.com/democratic-csi/democratic-csi) és la implementació CSI de codi obert més popular per a Docker Swarm. Proporciona emmagatzematge persistent a través de protocols com [*](iSCSI), [*](NFS) i [*](SMB), usant backends basats en [*](ZFS) (TrueNAS, FreeNAS, ZFS on Linux).
 
 Requisits:
 
@@ -357,13 +355,13 @@ Aquest comportament és similar al dels plugins clàssics, però usant l'estànd
 
 **Complexitat addicional**
 
-La complexitat addicional és el cost de l'estandardització. Els plugins clàssics de Docker eren senzills perquè estaven dissenyats específicament per a Docker, amb una API propietària. CSI, en canvi, és un estàndard de la indústria que va ser dissenyat pensant en Kubernetes, on els controladors s'executen com a pods dins el clúster. Docker Swarm ha hagut d'adaptar-se a aquest estàndard, i el resultat és una integració manco elegant.
+La complexitat addicional és el cost de l'estandardització. Els plugins clàssics de Docker eren senzills perquè estaven dissenyats específicament per a Docker, amb una API propietària. CSI, en canvi, és un estàndard de la indústria que va ser dissenyat pensant en Kubernetes, on els controladors s'executen com a *pods* dins el clúster. Docker Swarm ha hagut d'adaptar-se a aquest estàndard, i el resultat és una integració manco elegant.
 
 Quan té sentit usar Democratic-CSI?
 
 * Si ja comptam amb un [*](NAS) amb [*](ZFS) (TrueNAS, Synology amb ZFS, servidor amb ZoL).
-* Vols emmagatzematge de blocs per a bases de dades.
-* Vols gestió dinàmica de volums (crear/eliminar volums sense tocar el NAS manualment).
+* Volem emmagatzematge de blocs per a bases de dades.
+* Volem gestió dinàmica de volums (crear/eliminar volums sense tocar el NAS manualment).
 
 Quan no té sentit?
 
@@ -371,7 +369,7 @@ Quan no té sentit?
 * Volem replicació de dades entre nodes del Swarm (això ho fan GlusterFS, Ceph, DRBD, no CSI).
 * L'entorn és senzill i NFS ja cobreix les necessitats.
 
-> Podem usar un emmagatzematge distribuït com GlusterFS o un emmagatzematge compartit com NFS per guardar fitxers estàtics, logs, còpies de seguretat, etc. Si tenim necessitat de fer-ho amb blocs, usarem iSCSI via CSI, el que m'obre les portes de poder guardar-hi la base de dades de PostgreSQL o les tasques a disc de RabbitMQ o Redis/Valkey.
+> Podem usar un emmagatzematge distribuït com GlusterFS o un emmagatzematge compartit com NFS per guardar fitxers estàtics, logs, còpies de seguretat, etc. Si tenim necessitat de fer-ho amb blocs, usarem iSCSI via CSI, cosa que ens obre la porta a guardar-hi la base de dades de PostgreSQL o les tasques a disc de RabbitMQ o Redis/Valkey.
 
 ### Replicació
 
@@ -389,7 +387,7 @@ Exemples:
 
 Redis Sentinel és la solució recomanada pels desenvolupadors de Redis per gestionar l'alta disponibilitat. També està disponible amb Valkey i el seu funcionament és idèntic. Sentinel té tres funcions clau:
 
-* Monitorització: Comprova constantment si les instàncies mestres i rèpliques funcionen.
+* Monitoratge: Comprova constantment si les instàncies mestres i rèpliques funcionen.
 * Notificació: Avisa als administradors o altres aplicacions si alguna cosa va malament.
 * Recuperació automàtica (*failover*): Si el node mestre cau, Sentinel promou automàticament una de les rèpliques perquè passi a ser el nou primari, i reconfigura la resta de rèpliques per obeir-lo.
 
@@ -403,7 +401,7 @@ docker service create \
   redis:8.12-alpine
 ```
 
-I acabaríem configurant els servei secundari, en aquest cas amb dues rèpliques:
+I acabaríem configurant el servei secundari, en aquest cas amb dues rèpliques:
 
 ```bash
 docker service create \
@@ -426,7 +424,7 @@ Inconvenients:
 
 La distinció entre serveis **stateful** (amb estat) i **stateless** (sense estat) és fonamental per decidir l'estratègia de persistència.
 
-El serveis sense estat (stateless) no guarden dades persistents. Tota la informació necessària ve de peticions externes o de serveis de dades separats. Es poden escalar i moure lliurement. Exemples: servidors web, APIs, proxies inversos, processadors de tasques.
+Els serveis sense estat (*stateless*) no guarden dades persistents. Tota la informació necessària ve de peticions externes o de serveis de dades separats. Es poden escalar i moure lliurement. Exemples: servidors web, API, proxys inversos, processadors de tasques.
 
 Un servidor web sense estat és fàcil de gestionar:
 
@@ -434,7 +432,7 @@ Un servidor web sense estat és fàcil de gestionar:
 docker service create --name webserver --replicas 5 nginx:1.30
 ```
 
-En canvi, els serveis amb estat (stateful) guarden dades que han de persistir entre reinicis o moviments. Per tant, requereixen estratègies especials de persistència. Exemples: bases de dades, cues de missatges, sistemes de fitxers.
+En canvi, els serveis amb estat (*stateful*) guarden dades que han de persistir entre reinicis o moviments. Per tant, requereixen estratègies especials de persistència. Exemples: bases de dades, cues de missatges, sistemes de fitxers.
 
 Una base de dades requereix més planificació:
 
@@ -447,7 +445,7 @@ docker service create \
   postgres:18
 ```
 
-Per tant, sempre que sigui possible, dissenya els teus serveis perquè siguin stateless, delegant l'estat a serveis especialitzats (bases de dades, caches, cues) que puguis gestionar amb les estratègies adequades.
+Per tant, sempre que sigui possible, dissenya els teus serveis perquè siguin *stateless*, delegant l'estat a serveis especialitzats (bases de dades, memòries cau, cues) que puguis gestionar amb les estratègies adequades.
 
 Per exemple, pots dissenyar la teva aplicació web perquè utilitzi un magatzem d'objectes compatible amb S3 per als fitxers estàtics i les imatges.
 
@@ -462,9 +460,9 @@ docker run --rm \
   alpine:3.24 tar czf /backup/db-data-$(date +%Y%m%d).tar.gz -C /source .
 ```
 
-Aquesta comanda crea un arxiu comprimit `.tar.gz` amb els continguts del volum de Docker anomenat `db-data` i el guarda al directori local `/backups`. Ho fa aixecant un contenidor temporal molt lleuger només amb el propòsit d'executar l'ordre `tar`, i llavors immediatament esborrant el contenidor una vegada ha acabat de fer la còpia. Com a mesura de seguretat, munta el volum en mode només lectura per evitar que el procés de *backup* modifiqui accidentalment les dades al volum de base dades.
+Aquesta comanda crea un arxiu comprimit `.tar.gz` amb els continguts del volum de Docker anomenat `db-data` i el guarda al directori local `/backups`. Ho fa aixecant un contenidor temporal molt lleuger només amb el propòsit d'executar la comanda `tar`, i l'esborra immediatament una vegada ha acabat de fer la còpia. Com a mesura de seguretat, munta el volum en mode de només lectura per evitar que el procés de *backup* modifiqui accidentalment les dades al volum de la base de dades.
 
-De totes formes, per a les bases de dades és millor usar les eines natives, que garanteixen consistència i permeten fer-ho mentre l'aplicació s'està executant:
+De totes maneres, per a les bases de dades és millor usar les eines natives, que garanteixen consistència i permeten fer-ho mentre l'aplicació s'està executant:
 
 ```bash
 # PostgreSQL
@@ -477,14 +475,14 @@ docker exec database mysqldump -u root -p mydb > backup.sql
 docker exec redis redis-cli BGSAVE
 ```
 
-És clar que l'objectiu és l'automatització d'aquests processos, per exemple mitjançant serveis com `cron`, perquè executi backups periòdicament. Eines com [Borg Backup](https://www.borgbackup.org/) són útils per a backups incrementals i xifrats.
+És clar que l'objectiu és l'automatització d'aquests processos, per exemple mitjançant serveis com `cron`, perquè s'executin backups periòdicament. Eines com [Borg Backup](https://www.borgbackup.org/) són útils per a backups incrementals i xifrats.
 
 ## Resum
 
 | Comanda / Opció                                       | Funció                                         |
 |:------------------------------------------------------|:-----------------------------------------------|
 | `--mount type=volume,source=NOM,target=PATH`          | Munta un volum gestionat per Docker            |
-| `--mount type=bind,source=PATH_HOST,target=PATH_CONT` | Munta un directori del host                    |
+| `--mount type=bind,source=PATH_HOST,target=PATH_CONT` | Munta un directori del node                    |
 | `--mount type=tmpfs,target=PATH`                      | Munta un sistema de fitxers temporal a memòria |
 | `--constraint 'node.labels.KEY==VALUE'`               | Restringeix el servei a nodes amb l'etiqueta   |
 | `docker volume create --driver DRIVER NOM`            | Crea un volum amb un driver específic          |
@@ -553,13 +551,13 @@ Tasques:
      ```bash
      docker service update --force notes
      ```
-   * Verifica que el fitxer segueix existint.
+   * Verifica que el fitxer continua existint.
    * Això funciona perquè la tasca es recrea al mateix node, on resideix el volum.
 
 6. **Explorar el problema de la restricció**:
    * Posa el node restringit en mode `drain`.
    * Observa què passa amb el servei (no es pot replanificar a cap altre node).
-   * Torna el node a mode `active`.
+   * Torna el node al mode `active`.
 
 7. **Neteja**:
    * Elimina el servei `notes`.

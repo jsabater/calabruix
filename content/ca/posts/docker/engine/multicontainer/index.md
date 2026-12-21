@@ -1,9 +1,9 @@
 ---
-title: "Projectes multi-contenidor"
+title: "Projectes multicontenidor"
 date: 2026-04-04
 lastmod: 2026-04-04
-description: "Gestió de projectes multi-contenidor amb Docker Compose: del problema a la solució"
-summary: "Gestió de projectes multi-contenidor amb Docker Compose: del problema a la solució"
+description: "Gestió de projectes multicontenidor amb Docker Compose: del problema a la solució"
+summary: "Gestió de projectes multicontenidor amb Docker Compose: del problema a la solució"
 categories: ["teaching"]
 tags: ["docker", "engine", "compose", "php", "mariadb", "redis"]
 series: ["Docker Engine"]
@@ -12,17 +12,17 @@ weight: 70
 slug: multicontenidor
 ---
 
-Fins ara hem fet feina amb contenidors individuals o amb pocs contenidors que hem executat manualment. Tanmateix, les aplicacions reals solen requerir múltiples serveis treballant conjuntament: un servidor web, una base de dades, un sistema de cache, etc.
+Fins ara hem fet feina amb contenidors individuals o amb pocs contenidors que hem executat manualment. Tanmateix, les aplicacions reals solen requerir múltiples serveis treballant conjuntament: un servidor web, una base de dades, un sistema de memòria cau, etc.
 
-En aquest article veurem els reptes de gestionar manualment una aplicació multi-contenidor i com Docker Compose ofereix una solució elegant a aquests problemes.
+En aquest article veurem els reptes de gestionar manualment una aplicació multicontenidor i com Docker Compose ofereix una solució elegant a aquests problemes.
 
 ## Exemple amb Docker
 
-Imaginem que volem desplegar una aplicació web PHP clàssica amb la següent arquitectura:
+Imaginem que volem desplegar una aplicació web PHP clàssica amb l'arquitectura següent:
 
 - **Apache amb PHP**: Servidor web que executa l'aplicació.
 - **MariaDB**: Base de dades relacional.
-- **Redis**: Sistema de cache en memòria.
+- **Redis**: Memòria cau de dades.
 
 {{< mermaid >}}
 flowchart LR
@@ -45,14 +45,14 @@ flowchart LR
 
 ### Execució manual
 
-Per desplegar aquesta aplicació manualment, hem de seguir un ordre específic de comandes. En primer lloc crearíem la xarxa i el volum:
+Per desplegar aquesta aplicació manualment, hem de seguir un ordre específic de comandes. En primer lloc, crearíem la xarxa i el volum:
 
 ```bash
 docker network create app-network
 docker volume create app-dbdata
 ```
 
-En segon lloc executaríem el contenidor amb MariaDB:
+En segon lloc, executaríem el contenidor amb MariaDB:
 
 ```bash
 docker run --name app-db \
@@ -75,19 +75,19 @@ docker run --name app-redis \
   redis:8.12-alpine
 ```
 
-I, finalment, ens quedaria el contenidor amb Apache i PHP. Suposem que tenim el projecte al subdirectori `~/Projects/myapp`, podríem tenir a dins un subdirectori `src/` amb el contingut de l'aplicació.
+I, finalment, ens quedaria el contenidor amb Apache i PHP. Si suposam que tenim el projecte al subdirectori `~/Projects/myapp`, podríem tenir a dins un subdirectori `src/` amb el contingut de l'aplicació.
 
 ```bash
 mkdir --parents ~/Projects/myapp/src
 ```
 
-A mode d'exemple, podríem crear un senzill fitxer `~/Projects/myapp/src/index.php` amb el següent contingut:
+A tall d'exemple, podríem crear un senzill fitxer `~/Projects/myapp/src/index.php` amb el contingut següent:
 
 ```php
 <?php phpinfo(); ?>
 ```
 
-Arribats a aquest punt, executaríem el contenidor amb la següent comanda:
+Arribats a aquest punt, executaríem el contenidor amb la comanda següent:
 
 ```bash
 docker run --name app-web \
@@ -121,14 +121,14 @@ docker volume rm app-dbdata
 Aquesta aproximació manual presenta diversos problemes:
 
 - És repetitiva i propensa a errors, car hem de recordar múltiples comandes llargues amb molts de paràmetres.
-- Els serveis s'han d'iniciar en un ordre específic, e.g., la base de dades abans que l'aplicació web.
-- És difícil de compartir, per tant ens caldrà documentar-la separadament i amb suficient detall.
-- La configuració no se troba a cap fitxer que puguem versionar amb Git.
+- Els serveis s'han d'iniciar en un ordre específic, p. ex., la base de dades abans que l'aplicació web.
+- És difícil de compartir i, per tant, ens caldrà documentar-la separadament i amb suficient detall.
+- La configuració no es troba a cap fitxer que puguem versionar amb Git.
 - Qualsevol canvi requereix modificar i executar múltiples comandes.
 
 ## Docker Compose
 
-**Docker Compose** és una eina que permet definir i executar aplicacions multi-contenidor mitjançant un fitxer de configuració YAML. En lloc de múltiples comandes `docker run`, definim tots els serveis, xarxes i volums en un sol fitxer anomenat `compose.yaml`.
+**Docker Compose** és una eina que permet definir i executar aplicacions multicontenidor mitjançant un fitxer de configuració YAML. En lloc de múltiples comandes `docker run`, definim tots els serveis, xarxes i volums en un sol fitxer anomenat `compose.yaml`.
 
 Avantatges principals:
 
@@ -139,7 +139,7 @@ Avantatges principals:
 
 Docker Compose ve inclòs amb Docker Desktop. A Linux, és el paquet `docker-compose-plugin` que ja vàrem instal·lar amb Docker Engine a [l'article d'instal·lació]({{<relref "/posts/docker/engine/installation/">}}).
 
-Podem verificar la instal·lació amb la següent comanda:
+Podem verificar la instal·lació amb la comanda següent:
 
 ```bash
 docker compose version
@@ -147,7 +147,7 @@ docker compose version
 
 ## Exemple amb Compose
 
-Anem a convertir l'exemple anterior a Docker Compose. Sobre l'estructura del projecte que ja hem creat, només hem d'afegir el fitxer `compose.yaml`:
+Convertirem l'exemple anterior a Docker Compose. Sobre l'estructura del projecte que ja hem creat, només hem d'afegir el fitxer `compose.yaml`:
 
 ```
 myapp/
@@ -198,7 +198,7 @@ Cada servei pot tenir:
 
 | Clau          | Descripció                             |
 |---------------|----------------------------------------|
-| `image`       | La imatge Docker a utilitzar           |
+| `image`       | La imatge Docker que s'utilitza        |
 | `ports`       | Mapatge de ports (amfitrió:contenidor) |
 | `volumes`     | Muntatge de volums o bind mounts       |
 | `environment` | Variables d'entorn                     |
@@ -210,7 +210,7 @@ La clau `depends_on` controla l'ordre d'inici, però no espera que el servei est
 
 Fixem-nos que no hem definit cap xarxa. Docker Compose crea automàticament una xarxa per al projecte i hi connecta tots els serveis. El nom de la xarxa és `<nom_directori>_default`.
 
-Dins d'aquesta xarxa, cada servei és accessible pel seu nom. Per exemple, des del contenidor `web`, podem accedir a MariaDB amb el host `db` i a Redis amb el host `redis`.
+Dins aquesta xarxa, cada servei és accessible pel seu nom. Per exemple, des del contenidor `web`, podem accedir a MariaDB amb el host `db` i a Redis amb el host `redis`.
 
 ## Comandes bàsiques
 
@@ -220,13 +220,13 @@ Des del directori que conté `compose.yaml` podem iniciar l'aplicació amb:
 docker compose up --detach
 ```
 
-L'opció `--detach` (o `-d`) executa els contenidors en segon pla. Sense aquesta opció, veuríem els logs de tots els serveis a la terminal.
+L'opció `--detach` (o `-d`) executa els contenidors en segon pla. Sense aquesta opció, veuríem els logs de tots els serveis al terminal.
 
 La primera vegada, Docker descarregarà les imatges necessàries, crearà la xarxa i els volums, i iniciarà els contenidors en l'ordre correcte.
 
 Un pic l'aplicació estigui en execució, podem verificar que tot funciona accedint amb el navegador a `http://localhost:8080/`.
 
-Docker Compose ofereix [moltes comandes per gestionar l'aplicació](https://docs.docker.com/compose/reference/), algunes de les quals es mostren a la següent taula:
+Docker Compose ofereix [moltes comandes per gestionar l'aplicació](https://docs.docker.com/compose/reference/), algunes de les quals es mostren a la taula següent:
 
 | Comanda                              | Descripció                           |
 |--------------------------------------|--------------------------------------|
@@ -243,7 +243,7 @@ Docker Compose ofereix [moltes comandes per gestionar l'aplicació](https://docs
 
 ## Segueix aprenent
 
-Com es pot apreciar en aquesta introducció, Docker Compose simplifica la gestió d'aplicacions multi-contenidor, però Compose ofereix moltes més funcionalitats:
+Com es pot apreciar en aquesta introducció, Docker Compose simplifica la gestió d'aplicacions multicontenidor, però Compose ofereix moltes més funcionalitats:
 
 - Variables d'entorn amb fitxers `.env`.
 - Construcció d'imatges amb `build`.
@@ -264,7 +264,7 @@ Es proposa un exercici pràctic per facilitar l'aprenentatge progressiu.
 **WordPress amb MariaDB**
 
 1. Crea un directori de projecte amb un fitxer `compose.yaml` i un fitxer `.env`.
-2. Fixa el nom del projecte amb la clau `name` a la primera línia del `compose.yaml`, e.g., `name: blog`.
+2. Fixa el nom del projecte amb la clau `name` a la primera línia del `compose.yaml`, p. ex., `name: blog`.
 3. Defineix dos serveis:
    - `wordpress`: Utilitza la imatge `wordpress:7.2-php8.5-apache`, publica el port 8080 i connecta amb la base de dades.
    - `db`: Utilitza la imatge `mariadb:12.3` amb les variables d'entorn necessàries.

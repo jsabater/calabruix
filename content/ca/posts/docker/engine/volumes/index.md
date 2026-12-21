@@ -14,7 +14,7 @@ slug: volums
 
 Els contenidors Docker són **efímers** per disseny: quan eliminam un contenidor, totes les dades que contenia desapareixen amb ell. Això és desitjable per a molts casos d'ús (aplicacions sense estat, entorns de proves), però és un problema quan necessitam persistir dades com ara bases de dades, fitxers pujats pels usuaris o configuracions.
 
-En aquest article veurem com els **volums** resolen aquest problema, permetent que les dades sobrevisquin al cicle de vida dels contenidors.
+En aquest article veurem com els **volums** resolen aquest problema i permeten que les dades sobrevisquin al cicle de vida dels contenidors.
 
 > El contenidor és d'usar i tirar, les dades van als volums i la configuració va al `compose.yaml` i al `.env`.
 
@@ -37,7 +37,7 @@ docker exec --interactive --tty mongo-temp mongosh \
   --username admin --password secret
 ```
 
-Dins del shell de MongoDB, cream una base de dades i una col·lecció:
+Dins el shell de MongoDB, cream una base de dades i una col·lecció:
 
 ```javascript
 use botiga
@@ -156,7 +156,7 @@ El camp `Mountpoint` indica on Docker emmagatzema físicament les dades del volu
 
 ### Muntar un volum
 
-Ara executarem MongoDB amb el volum que acabem de crear:
+Ara executarem MongoDB amb el volum que acabam de crear:
 
 ```bash
 docker run --name mongo-persistent \
@@ -170,15 +170,15 @@ docker run --name mongo-persistent \
 L'opció `--volume mongo-data:/data/db` indica:
 
 - `mongo-data`: El nom del volum (que hem creat prèviament).
-- `/data/db`: El directori dins del contenidor on es muntarà el volum (on MongoDB emmagatzema les dades).
+- `/data/db`: El directori dins el contenidor on es muntarà el volum (on MongoDB emmagatzema les dades).
 
 {{< alert >}}
-Si el volum no existeix quan executem `docker run --volume`, Docker el crea automàticament. Tanmateix, és bona pràctica crear-lo explícitament per tenir més control.
+Si el volum no existeix quan executam `docker run --volume`, Docker el crea automàticament. Tanmateix, és bona pràctica crear-lo explícitament per tenir més control.
 {{< /alert >}}
 
 ### Verificar la persistència
 
-Ara comprovarem que les dades persisteixen. Començarem creant dades, seguint el mateix procediment que hem fet abans. En primer lloc, obrim un shell dins del contenidor:
+Ara comprovarem que les dades persisteixen. Començarem creant dades, seguint el mateix procediment que hem fet abans. En primer lloc, obrim un shell dins el contenidor:
 
 ```bash
 docker exec -it mongo-persistent mongosh \
@@ -231,14 +231,14 @@ Les dades han sobreviscut a l'eliminació i recreació del contenidor.
 
 ### Eliminar volums
 
-Per eliminar un volum que ja no necessitem:
+Per eliminar un volum que ja no necessitam:
 
 ```bash
 docker volume rm mongo-data
 ```
 
 {{< alert >}}
-No podem eliminar un volum que estigui en ús per un contenidor (en execució o aturat). Primer hem d'eliminar el contenidor.
+No podem eliminar un volum que estigui usant un contenidor (en execució o aturat). Primer hem d'eliminar el contenidor.
 {{< /alert >}}
 
 Per eliminar tots els volums anònims (els veurem més endavant) que no estiguin en ús:
@@ -261,7 +261,7 @@ L'opció `--all` elimina les dades de tots els projectes que no tenguin cap cont
 
 ## Bind mounts
 
-Els **bind mounts** són una altra manera de persistir dades. En aquest cas, en comptes d'usar un volum gestionat per Docker, muntam directament un directori de l'amfitrió dins del contenidor.
+Els **bind mounts** són una altra manera de persistir dades. En aquest cas, en comptes d'usar un volum gestionat per Docker, muntam directament un directori de l'amfitrió dins el contenidor.
 
 Les diferències principals:
 
@@ -283,7 +283,7 @@ Suposem que volem compartir un directori de configuració amb un contenidor de [
 mkdir --parents ~/valkey-config
 ```
 
-I, en segon lloc, crearem un fitxer de configuració `~/valkey-config/valkey.conf` amb el següent contingut:
+I, en segon lloc, crearem un fitxer de configuració `~/valkey-config/valkey.conf` amb el contingut següent:
 
 ```ini
 maxmemory 100mb
@@ -304,14 +304,14 @@ docker run --name valkey-demo \
 Analitzem l'opció `--volume`:
 
 - `~/valkey-config`: Directori de l'amfitrió (ruta absoluta, o relativa si comença per `./`).
-- `/usr/local/etc/valkey`: Directori dins del contenidor.
-- `:ro`: Muntar el volum en mode només lectura (*read-only*).
+- `/usr/local/etc/valkey`: Directori dins el contenidor.
+- `:ro`: Munta el volum en mode de només lectura (*read-only*).
 
 {{< alert >}}
 El sufix `:ro` és opcional però recomanat quan el contenidor no necessita escriure al directori, car afegeix una capa de seguretat.
 {{< /alert >}}
 
-> El paràmetre canvia la comanda per defecte que s'executarà, en aquest cas indicant que s'usi el fitxer de configuració `/usr/local/etc/valkey/valkey.conf` dins el contenidor.
+> L'última línia de la comanda anterior, `valkey-server`, substitueix la comanda per defecte de la imatge i indica que s'usi el fitxer de configuració `/usr/local/etc/valkey/valkey.conf` dins el contenidor.
 
 Podem verificar que Valkey ha carregat la configuració:
 
@@ -321,7 +321,7 @@ docker exec valkey-demo valkey-cli CONFIG GET maxmemory
 
 ### Desenvolupament
 
-Un cas d'ús molt comú és muntar el codi font de l'aplicació durant el desenvolupament, permetent veure els canvis sense reconstruir la imatge.
+Un cas d'ús molt comú és muntar el codi font de l'aplicació durant el desenvolupament, cosa que permet veure els canvis sense reconstruir la imatge.
 
 Suposem que tenim una aplicació web estàtica al directori `~/Projects/web`:
 
@@ -351,7 +351,7 @@ docker run --name nginx-dev \
   nginx:1.30-alpine
 ```
 
-Si carregam `http://localhost:8080/` al navegador veurem el contingut de l'aplicació. Ara, si modificam el fitxer `~/Projects/web/index.html`, els canvis es reflecteixen immediatament sense reiniciar el contenidor:
+Si carregam `http://localhost:8080/` al navegador, veurem el contingut de l'aplicació. Ara, si modificam el fitxer `~/Projects/web/index.html`, els canvis es reflecteixen immediatament sense reiniciar el contenidor:
 
 ```bash
 sed --in-place 's|<h1>.*</h1>|<h1>Contingut actualitzat!</h1>|' \
@@ -362,7 +362,7 @@ Si recarregam la pàgina al navegador podem veure el canvi.
 
 ## Volums anònims
 
-Quan executam un contenidor amb `--volume` especificant només el punt de muntatge dins del contenidor, Docker crea un **volum anònim**:
+Quan executam un contenidor amb `--volume` especificant només el punt de muntatge dins el contenidor, Docker crea un **volum anònim**:
 
 ```bash
 docker run --name mongo-anon \
@@ -396,7 +396,7 @@ docker run --name nginx-temp \
 
 **Accés amb un contenidor auxiliar**
 
-Una forma habitual és muntar el volum en un contenidor auxiliar per inspeccionar-lo.
+Una manera habitual és muntar el volum en un contenidor auxiliar per inspeccionar-lo.
 
 ```bash
 docker run --rm -it \
@@ -405,13 +405,13 @@ docker run --rm -it \
   ls -la /data
 ```
 
-Amb aquesta comanda, estam muntant el mateix volum que usa el contenidor `nginx-temp` en mode només lectura a `/data` d'un nou contenidor auxiliar i temporal.
+Amb aquesta comanda, estam muntant el mateix volum que usa el contenidor `nginx-temp` en mode de només lectura a `/data` d'un nou contenidor auxiliar i temporal.
 
-L'opció `--rm` de la comanda `docker run` elimina el contenidor automàticament quan surt.
+L'opció `--rm` de la comanda `docker run` elimina el contenidor automàticament quan acaba.
 
 **Accés directe**
 
-Una altra forma és accedir al directori físic del volum a l'amfitrió (requereix permisos de `root`):
+Una altra manera és accedir al directori físic del volum a l'amfitrió (requereix permisos de `root`):
 
 ```bash
 sudo ls -la /var/lib/docker/volumes/nginx-web/_data
@@ -436,9 +436,9 @@ docker run --rm \
 
 Aquesta comanda:
 
-1. Munta el volum `nginx-web` en mode només lectura a `/source`
-2. Munta el directori actual (`./`) a `/backup`
-3. Crea un arxiu comprimit amb el contingut del volum
+1. Munta el volum `nginx-web` en mode de només lectura a `/source`.
+2. Munta el directori actual (`./`) a `/backup`.
+3. Crea un arxiu comprimit amb el contingut del volum.
 
 Per restaurar:
 
@@ -452,12 +452,12 @@ docker run --rm \
 ```
 
 {{< alert >}}
-Aquesta tècnica és adequada per a fitxers estàtics (pàgines web, configuracions, documents). Per a bases de dades, hem d'usar les eines de backup específiques de cada sistema (per exemple, mongodump per a MongoDB o pg_dump per a PostgreSQL).
+Aquesta tècnica és adequada per a fitxers estàtics (pàgines web, configuracions, documents). Per a bases de dades, hem d'usar les eines de còpia de seguretat específiques de cada sistema (per exemple, `mongodump` per a MongoDB o `pg_dump` per a PostgreSQL).
 {{< /alert >}}
 
 ## Neteja
 
-Per netejar tots els recursos creats durant aquesta lliçó començarem aturant i esborrant els contenidors:
+Per netejar tots els recursos creats durant aquest article, començarem aturant i esborrant els contenidors:
 
 ```bash
 docker rm --force mongo-anon mongo-persistent mongo-temp
@@ -470,7 +470,7 @@ I continuarem eliminant els volums:
 docker volume rm mongo-data nginx-web
 ```
 
-Per a eliminar els volums anònims que ja no s'utilitzen, com el del contenidor `mongo-anon`, podem usar:
+Per eliminar els volums anònims que ja no s'utilitzen, com el del contenidor `mongo-anon`, podem usar:
 
 ```bash
 docker volume prune --force
@@ -489,7 +489,7 @@ Es proposen tres exercicis pràctics per facilitar l'aprenentatge progressiu.
 3. Connecta't al contenidor i crea una taula `llibre` amb columnes `id`, `titol` i `autor`, i insereix un conjunt de registres.
 4. Atura el contenidor.
 
-> Pista: Consulta la [documentació de PostgreSQL a Docker Hub](https://hub.docker.com/_/postgres) per saber on s'emmagatzemen les dades dins del contenidor.
+> Pista: Consulta la [documentació de PostgreSQL a Docker Hub](https://hub.docker.com/_/postgres) per saber on s'emmagatzemen les dades dins el contenidor.
 
 {{< details summary="Respostes" >}}
 

@@ -12,7 +12,7 @@ weight: 40
 slug: actualitzacio
 ---
 
-Un dels avantatges principals de Docker Swarm és la capacitat d'actualitzar serveis en producció sense interrompre el servei als usuaris. Això s'aconsegueix mitjançant les **rolling updates**: actualitzacions progressives que van substituint les tasques antigues per tasques noves de forma controlada.
+Un dels avantatges principals de Docker Swarm és la capacitat d'actualitzar serveis en producció sense interrompre el servei als usuaris. Això s'aconsegueix mitjançant les **rolling updates**: actualitzacions progressives que van substituint les tasques antigues per tasques noves de manera controlada.
 
 ## Actualitzar un servei
 
@@ -29,9 +29,9 @@ Per actualitzar la imatge a una nova versió usam el paràmetre `--image`:
 docker service update --image nginx:1.30 web
 ```
 
-Swarm començarà a substituir les tasques antigues (amb `nginx:1.29`) per tasques noves (amb `nginx:1.30`) de forma progressiva.
+Swarm començarà a substituir les tasques antigues (amb `nginx:1.29`) per tasques noves (amb `nginx:1.30`) de manera progressiva.
 
-Per a afegir o modificar una variable d'entorn usarem els paràmetres `--env-add` i `--env-rm`:
+Per afegir o modificar una variable d'entorn usarem els paràmetres `--env-add` i `--env-rm`:
 
 ```bash
 docker service update --env-add DEBUG=true web
@@ -58,7 +58,7 @@ Anàlogament a `--env-rm`, el paràmetre `--label-rm` ens permet eliminar etique
 docker service update --label-rm canary web
 ```
 
-La instrucció anterior podria tenir sentit després de promocionar un desplegament canari a estable.
+La instrucció anterior podria tenir sentit després de promoure un desplegament canari a estable.
 
 Finalment, també podem, per exemple, canviar el port publicat per un servei:
 
@@ -66,7 +66,7 @@ Finalment, també podem, per exemple, canviar el port publicat per un servei:
 docker service update --publish-rm 80:80 --publish-add 8080:80 web
 ```
 
-O canviar el número de rèpliques d'un servei, com ja vàrem veure a l'article anterior:
+O canviar el nombre de rèpliques d'un servei, com ja vàrem veure a l'article anterior:
 
 ```bash
 docker service update --replicas 5 web
@@ -74,13 +74,13 @@ docker service update --replicas 5 web
 
 ## Rolling updates
 
-Per defecte, quan actualitzes un servei, Swarm aplica una estratègia de **rolling update**: actualitza les tasques d'una en una, esperant que cada tasca nova estigui en execució abans de passar a la següent.
+Per defecte, quan actualitzam un servei, Swarm aplica una estratègia de **rolling update**: actualitza les tasques d'una en una, esperant que cada tasca nova estigui en execució abans de passar a la següent.
 
-Pots configurar com es fan les actualitzacions amb els següents paràmetres de control:
+Podem configurar com es fan les actualitzacions amb els paràmetres de control següents:
 
 | Paràmetre                 | Descripció                                                   | Valor per defecte |
 |:--------------------------|:-------------------------------------------------------------|:------------------|
-| `--update-parallelism`    | Nombre de tasques a actualitzar simultàniament               | 1                 |
+| `--update-parallelism`    | Nombre de tasques que s'actualitzen alhora                   | 1                 |
 | `--update-delay`          | Temps d'espera entre actualitzacions de tasques              | 0s                |
 | `--update-failure-action` | Què fer si una tasca falla (`pause`, `continue`, `rollback`) | `pause`           |
 | `--update-order`          | Ordre d'actualització (`start-first`, `stop-first`)          | `stop-first`      |
@@ -107,9 +107,9 @@ El paràmetre `--update-order` controla com es substitueixen les tasques:
 | Valor         | Comportament                                                    |
 |:--------------|:----------------------------------------------------------------|
 | `stop-first`  | Atura la tasca antiga abans de crear la nova (per defecte)      |
-| `start-first` | Crea la tasca nova abans d'aturar l'antiga (menys downtime)     |
+| `start-first` | Crea la tasca nova abans d'aturar l'antiga (manco downtime)     |
 
-L'opció `start-first` és útil quan vols minimitzar el temps sense servei, però requereix que el node tingui recursos suficients per executar temporalment ambdues tasques.
+L'opció `start-first` és útil quan volem minimitzar el temps sense servei, però requereix que el node tengui recursos suficients per executar temporalment ambdues tasques.
 
 ```bash
 docker service update \
@@ -120,33 +120,33 @@ docker service update \
 
 ### Responsabilitats
 
-Docker Swarm **no té coneixement del que passa dins el contenidor** a nivell d'aplicació. No sap si hi ha peticions HTTP en curs, connexions de base de dades obertes, o processos a mig executar.
+Docker Swarm **no té coneixement del que passa dins el contenidor** a nivell d'aplicació. No sap si hi ha peticions HTTP en curs, connexions de base de dades obertes o processos a mig executar.
 
 El que fa Swarm és:
 
 1. Deixa de dirigir noves peticions cap a la tasca que vol aturar (la treu del balancejador del routing mesh).
-2. Envia un senyal `SIGTERM` al procés principal del contenidor.
-3. Espera l'`stop-grace-period` (10 segons per defecte) perquè l'aplicació es tanqui correctament.
+2. Envia el senyal d'aturada al procés principal del contenidor: `SIGTERM` per defecte, o el que la imatge defineixi amb la instrucció `STOPSIGNAL`.
+3. Espera el `stop-grace-period` (10 segons per defecte) perquè l'aplicació es tanqui correctament.
 4. Envia `SIGKILL` si el contenidor encara no s'ha aturat.
 
-Per tant, l'aplicació ha d'estar preparada per gestionar el `SIGTERM` correctament:
+Per tant, l'aplicació ha d'estar preparada per gestionar aquest senyal correctament:
 
 * Deixar d'acceptar connexions noves.
 * Esperar que les peticions en curs acabin (*graceful shutdown*).
 * Tancar connexions de base de dades, alliberar recursos.
 * Sortir amb codi 0.
 
-Si l'aplicació ignora el `SIGTERM` o tarda massa, Swarm la matarà amb `SIGKILL` després del període de gràcia, provocant possibles talls en connexions actives.
+Si l'aplicació ignora el senyal o tarda massa, Swarm la matarà amb `SIGKILL` després del període de gràcia, cosa que pot provocar talls en connexions actives.
 
-A l'exemple amb NGINX usat a la secció anterior, NGINX gestiona `SIGTERM` fent un *graceful shutdown*: deixa d'acceptar connexions noves però espera que les actives acabin. Per això és relativament segur amb el `stop-grace-period` per defecte (és fàcil monitoritzar si, sovint, tenim peticions al sistema que tarden més de 10 segons en completar-se).
+A l'exemple de la secció anterior, NGINX fa el *graceful shutdown* quan rep `SIGQUIT`: deixa d'acceptar connexions noves però espera que les actives acabin. Amb `SIGTERM`, en canvi, les tallaria immediatament. Per això la imatge oficial defineix `STOPSIGNAL SIGQUIT`, i Swarm envia aquest senyal sense que hàgim de configurar res. Així, és relativament segur amb el `stop-grace-period` per defecte (és fàcil monitorar si, sovint, tenim peticions al sistema que tarden més de 10 segons a completar-se).
 
-Les aplicacins problemàtiques, per exemple aquelles que no gestionen `SIGTERM` o que tenen un temps d'execució molt llarg, simplement moren quan reben `SIGKILL`, tallant qualsevol petició en curs.
+Les aplicacions problemàtiques, per exemple aquelles que no gestionen el senyal d'aturada o que tenen un temps d'execució molt llarg, simplement moren quan reben `SIGKILL`, tallant qualsevol petició en curs.
 
 > En producció és important ajustar el `--stop-grace-period` segons el temps màxim que pugui durar una petició a l'aplicació, i assegurar-se que l'aplicació implementa *graceful shutdown*.
 
-## Monitoritzar l'actualització
+## Monitorar l'actualització
 
-Mentre s'executa una actualització, es conveinent monitoritzar el progrés. Podem fer-ho a través de l'estat de les tasques:
+Mentre s'executa una actualització, és convenient monitorar el progrés. Podem fer-ho a través de l'estat de les tasques:
 
 ```bash
 docker service ps web
@@ -166,7 +166,7 @@ La sortida mostra:
 
 * Les tasques actuals amb la nova imatge (`nginx:1.30`).
 * Les tasques antigues en estat `Shutdown`.
-* La tasca `web.3` encara s'està actualitzant, per tant mostra l'antiga (ID `jkl012`) i la nova (ID `ghi789`).
+* La tasca `web.3` encara s'està actualitzant i, per tant, mostra l'antiga (ID `jkl012`) i la nova (ID `ghi789`).
 
 Per veure un resum bo de llegir de l'estat del servei:
 
@@ -202,13 +202,13 @@ Si una actualització causa problemes, es pot tornar a la versió anterior amb u
 docker service rollback web
 ```
 
-Swarm restaurarà la configuració anterior del servei, incloent la imatge, variables d'entorn, i qualsevol altre paràmetre que s'hagi modificat.
+Swarm restaurarà la configuració anterior del servei, incloses la imatge, les variables d'entorn i qualsevol altre paràmetre que s'hagi modificat.
 
-El rollback també es pot configurar, de forma similar a les actualitzacions:
+El rollback també es pot configurar, de manera similar a les actualitzacions:
 
 | Paràmetre                   | Descripció                                         |
 |:----------------------------|:---------------------------------------------------|
-| `--rollback-parallelism`    | Tasques a revertir simultàniament                  |
+| `--rollback-parallelism`    | Tasques que es reverteixen alhora                  |
 | `--rollback-delay`          | Temps d'espera entre reversions                    |
 | `--rollback-failure-action` | Què fer si el rollback falla (`pause`, `continue`) |
 
@@ -222,7 +222,7 @@ docker service update \
   web
 ```
 
-Així mateix, si configures `--update-failure-action rollback`, Swarm farà rollback automàticament quan detecti que una tasca nova no arrenca correctament:
+Així mateix, si configuram `--update-failure-action rollback`, Swarm farà rollback automàticament quan detecti que una tasca nova no arrenca correctament:
 
 ```bash
 docker service update \
@@ -235,7 +235,7 @@ Si la imatge `myapp:broken` falla en arrencar, Swarm detectarà l'error i tornar
 
 ## Gestió de fallades
 
-Swarm monitoritza l'estat de les tasques i actua segons la configuració quan detecta fallades.
+Swarm monitora l'estat de les tasques i actua segons la configuració quan detecta fallades.
 
 Durant una actualització, el paràmetre `--update-failure-action` controla el comportament:
 
@@ -245,13 +245,13 @@ Durant una actualització, el paràmetre `--update-failure-action` controla el c
 | `continue` | Ignora l'error i continua amb les altres tasques            |
 | `rollback` | Fa rollback automàtic a la versió anterior                  |
 
-Quan Swarm atura una tasca, per defecte envia un senyal `SIGTERM` i espera 10 segons abans d'enviar `SIGKILL`. Es pot ajustar aquest període de gràcia:
+Quan Swarm atura una tasca, per defecte envia un senyal `SIGTERM` i espera 10 segons abans d'enviar `SIGKILL`. Aquest període de gràcia es pot ajustar:
 
 ```bash
 docker service update --stop-grace-period 30s web
 ```
 
-Això dona 30 segons a l'aplicació per tancar connexions i alliberar recursos de forma neta.
+Això dona 30 segons a l'aplicació per tancar connexions i alliberar recursos de manera neta.
 
 Quan una tasca falla (no durant una actualització, sinó en operació normal), Swarm la reinicia automàticament. Aquest comportament també és configurable:
 
@@ -264,7 +264,7 @@ docker service update \
   web
 ```
 
-La següent taula explica els paràmetres de l'exemple:
+La taula següent explica els paràmetres de l'exemple:
 
 | Paràmetre                | Descripció                                            |
 |:-------------------------|:------------------------------------------------------|
@@ -273,9 +273,9 @@ La següent taula explica els paràmetres de l'exemple:
 | `--restart-max-attempts` | Màxim d'intents dins la finestra                      |
 | `--restart-window`       | Finestra de temps per comptar intents                 |
 
-## Health checks
+## Healthchecks
 
-Els health checks permeten a Swarm verificar que l'aplicació funciona correctament, no només que el contenidor està en execució. Per això és tant important fer-ne ús. Podem definir un health check de la següent forma:
+Els healthchecks permeten a Swarm verificar que l'aplicació funciona correctament, no només que el contenidor està en execució. Per això és tan important fer-ne ús. Podem definir un healthcheck de la manera següent:
 
 ```bash
 docker service update \
@@ -287,7 +287,7 @@ docker service update \
   web
 ```
 
-La següent taula explica els paràmetres de l'exemple:
+La taula següent explica els paràmetres de l'exemple:
 
 | Paràmetre               | Descripció                                        |
 |:------------------------|:--------------------------------------------------|
@@ -299,22 +299,22 @@ La següent taula explica els paràmetres de l'exemple:
 
 Quan un contenidor es marca com *unhealthy*, Swarm l'atura i en crea un de nou.
 
-> El més habitual és definir el health check al `Dockerfile`, amb la instrucció `HEALTHCHECK`. Si es defineix tant al `Dockerfile` com al servei, la configuració del servei té prioritat.
+> El més habitual és definir el healthcheck al `Dockerfile`, amb la instrucció `HEALTHCHECK`. Si es defineix tant al `Dockerfile` com al servei, la configuració del servei té prioritat.
 
 ## Resum
 
-| Comanda                                           | Funció                               |
-|:--------------------------------------------------|:-------------------------------------|
-| `docker service update --image IMATGE SERVEI`     | Actualitza la imatge del servei      |
-| `docker service update --env-add VAR=VAL SERVEI`  | Afegeix una variable d'entorn        |
-| `docker service update --env-rm VAR SERVEI`       | Elimina una variable d'entorn        |
-| `docker service update --replicas N SERVEI`       | Canvia el nombre de rèpliques        |
-| `docker service update --update-parallelism N`    | Tasques a actualitzar simultàniament |
-| `docker service update --update-delay TEMPS`      | Espera entre actualitzacions         |
-| `docker service update --update-order ORDRE`      | Ordre: `stop-first` o `start-first`  |
-| `docker service update --stop-grace-period TEMPS` | Temps de gràcia abans de `SIGKILL`   |
-| `docker service rollback SERVEI`                  | Torna a la versió anterior           |
-| `docker service ps SERVEI`                        | Monitoritza l'estat de les tasques   |
+| Comanda                                           | Funció                              |
+|:--------------------------------------------------|:------------------------------------|
+| `docker service update --image IMATGE SERVEI`     | Actualitza la imatge del servei     |
+| `docker service update --env-add VAR=VAL SERVEI`  | Afegeix una variable d'entorn       |
+| `docker service update --env-rm VAR SERVEI`       | Elimina una variable d'entorn       |
+| `docker service update --replicas N SERVEI`       | Canvia el nombre de rèpliques       |
+| `docker service update --update-parallelism N`    | Tasques que s'actualitzen alhora    |
+| `docker service update --update-delay TEMPS`      | Espera entre actualitzacions        |
+| `docker service update --update-order ORDRE`      | Ordre: `stop-first` o `start-first` |
+| `docker service update --stop-grace-period TEMPS` | Temps de gràcia abans de `SIGKILL`  |
+| `docker service rollback SERVEI`                  | Torna a la versió anterior          |
+| `docker service ps SERVEI`                        | Monitora l'estat de les tasques     |
 
 ## Exercici pràctic
 
@@ -338,10 +338,10 @@ Tasques:
    * Verifica que totes les tasques usen la nova imatge.
 
 3. **Rolling update controlat**:
-   * Actualitza a `nginx:1.30` amb els següents paràmetres:
+   * Actualitza a `nginx:1.30` amb els paràmetres següents:
      * 2 tasques simultànies.
      * 15 segons d'espera entre lots.
-   * Monitoritza el progrés en temps real.
+   * Monitora el progrés en temps real.
    * Comprova la durada total de l'actualització.
 
 4. **Rollback manual**:
@@ -359,8 +359,8 @@ Tasques:
    * Torna a intentar l'actualització a `nginx:inexistent`.
    * Observa com Swarm fa rollback automàticament.
 
-7. **Health check**:
-   * Actualitza el servei afegint un health check que comprovi que nginx respon.
+7. **Healthcheck**:
+   * Actualitza el servei afegint un healthcheck que comprovi que NGINX respon.
    * Verifica que les tasques es marquen com *healthy*.
    * Consulta l'estat de salut amb `docker inspect` sobre un dels contenidors.
 

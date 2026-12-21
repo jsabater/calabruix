@@ -2,8 +2,8 @@
 title: "Tècniques avançades"
 date: 2026-06-06
 lastmod: 2026-12-03
-description: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik."
-summary: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik."
+description: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik"
+summary: "Tècniques avançades de Docker Compose: escalat, límits de recursos, logging, extensions YAML, contenidors d'inicialització i integració amb Traefik"
 categories: ["teaching"]
 tags: ["docker", "compose", "advanced", "traefik", "scaling"]
 series: ["Docker Compose"]
@@ -16,7 +16,7 @@ En aquest article explorarem tècniques avançades de Docker Compose que ens per
 
 ## Sintaxi YAML
 
-Quan els fitxers `compose.yaml` creixen, sovint ens trobem repetint configuracions similars entre serveis. YAML ofereix mecanismes per evitar aquesta duplicació: ancoratges (*anchors*), àlies (*aliases*) i extensions.
+Quan els fitxers `compose.yaml` creixen, sovint ens trobam repetint configuracions similars entre serveis. YAML ofereix mecanismes per evitar aquesta duplicació: ancoratges (*anchors*), àlies (*aliases*) i extensions.
 
 ### Ancoratges i àlies
 
@@ -141,15 +141,15 @@ I per a CPU, el valor indica el nombre de nuclis (o fraccions):
 | `'1.0'` | Un nucli complet |
 | `'2.5'` | Dos nuclis i mig |
 
-### Monitorització
+### Monitoratge
 
-Per veure el consum de recursos en temps real usam la següent comanda:
+Per veure el consum de recursos en temps real usam la comanda següent:
 
 ```bash
 docker compose stats
 ```
 
-Aquesta comanda mostra una taula amb el consum de CPU, memòria, I/O de xarxa i disc de cada contenidor:
+Aquesta comanda mostra una taula amb el consum de CPU, memòria, E/S de xarxa i disc de cada contenidor:
 
 ```
 CONTAINER ID   NAME   CPU %    MEM USAGE / LIMIT   MEM %    NET I/O          BLOCK I/O
@@ -173,13 +173,15 @@ docker compose up --detach --scale worker=3
 
 Això crea tres contenidors del servei `worker`. És útil per a:
 
-- Processar tasques en paral·lel, e.g., workers de cues de feina.
+- Processar tasques en paral·lel, p. ex., workers de cues de feina.
 - Augmentar la capacitat de resposta (amb un balancejador davant).
-- Testejar el comportament amb múltiples instàncies.
+- Provar el comportament amb múltiples instàncies.
 
 ### Consideracions
 
-**Ports**: Si el servei exposa ports, no podem escalar-lo directament perquè hi hauria conflictes. Cal usar un rang de ports o un proxy invers:
+**Ports**: Si el servei exposa ports, no podem escalar-lo directament perquè hi hauria conflictes. Cal usar ports aleatoris, un rang de ports o un proxy invers.
+
+La primera opció és deixar que Docker assigni a cada instància un port lliure qualsevol de l'amfitrió:
 
 ```yaml
 services:
@@ -192,13 +194,20 @@ services:
     # Bé: deixam que Docker assigni ports aleatoris
     ports:
       - "8080"
-    
+```
+
+La segona opció és definir un rang de ports de l'amfitrió:
+
+```yaml
+services:
+  app:
+    image: myapp:latest
     # Bé: usam un rang de ports
     ports:
       - "8080-8082:8080"
 ```
 
-Amb aquesta configuració, si escalem a 3 instàncies, Docker assignarà:
+Amb el rang de ports, si escalam a 3 instàncies, Docker assignarà:
 
 | Instància | Port de l'amfitrió | Port del contenidor |
 |-----------|--------------------|---------------------|
@@ -206,15 +215,15 @@ Amb aquesta configuració, si escalem a 3 instàncies, Docker assignarà:
 | Segona    | 8081               | 8080                |
 | Tercera   | 8082               | 8080                |
 
-A destacar:
+El rang `8080-8082` conté tres ports i cada instància n'ocupa un. Per tant, si intentam escalar a més de 3 instàncies, Docker donarà error perquè no queden ports lliures al rang. Si en necessitam més, hem d'ampliar el rang, p. ex., `8080-8089` per a 10 instàncies.
 
-* Si intentam escalar a més de 3 instàncies, Docker donarà error perquè no hi ha prou ports al rang.
+També cal tenir en compte aquests altres aspectes:
 
 * **Noms**: Si el servei té un `container_name`, no el podem escalar, perquè no hi pot haver dos contenidors amb el mateix nom.
 
-* **Volums**: Si el servei escriu a un volum, cal assegurar-se que les instàncies no entrin en conflicte. Per a dades compartides, usam volums de només lectura o sistemes de fitxers distribuïts, e.g., [CephFS](https://ceph.com/) o [GlusterFS](https://www.gluster.org/).
+* **Volums**: Si el servei escriu a un volum, cal assegurar-se que les instàncies no entrin en conflicte. Per a dades compartides, usam volums de només lectura o sistemes de fitxers distribuïts, p. ex., [CephFS](https://ceph.com/) o [GlusterFS](https://www.gluster.org/).
 
-* **Sessions**: Si l'aplicació manté estat en memòria (sessions, caché), cal externalitzar-lo (Redis, Valkey, base de dades) o usar *sticky sessions* al balancejador.
+* **Sessions**: Si l'aplicació manté estat en memòria (sessions, memòria cau), cal externalitzar-lo (Redis, Valkey, base de dades) o usar *sticky sessions* al balancejador.
 
 ### Escalat declaratiu
 
@@ -253,13 +262,13 @@ Aquesta configuració:
 - Limita cada fitxer de log a 10 MB.
 - Manté un màxim de 3 fitxers (rotació automàtica).
 
-Els següents controladors de *logging* estan disponibles:
+Els controladors següents de *logging* estan disponibles:
 
 | Driver      | Descripció                                                           |
 |-------------|----------------------------------------------------------------------|
 | `json-file` | Guarda els logs en format JSON al sistema de fitxers (predeterminat) |
 | `local`     | Similar a `json-file` però amb compressió                            |
-| `syslog`    | Envia els logs al dèmon `syslog`                                     |
+| `syslog`    | Envia els logs al daemon `syslog`                                    |
 | `journald`  | Envia els logs a `systemd-journald`                                  |
 | `none`      | Desactiva el logging                                                 |
 | `fluentd`   | Envia els logs a Fluentd                                             |
@@ -323,7 +332,7 @@ De vegades necessitam executar tasques abans que els serveis principals s'inici�
 
 ### Amb `depends_on`
 
-Una forma comuna de fer front a aquest problema és usar un patró amb `depends_on` i `service_completed_successfully`:
+Una manera comuna de resoldre aquest problema és usar un patró amb `depends_on` i `service_completed_successfully`:
 
 ```yaml
 services:
@@ -356,7 +365,7 @@ En aquest exemple:
 
 - `migrations` espera que `db` estigui *healthy*.
 - `migrations` executa les migracions i s'atura (`restart: "no"`).
-- `app` espera que `migrations` hagi completat amb èxit.
+- `app` espera que `migrations` hagi acabat amb èxit.
 
 ### Múltiples tasques
 
@@ -413,8 +422,8 @@ volumes:
 En aquest exemple, les tasques s'executen en ordre:
 
 1. `create-dirs` crea els directoris necessaris al volum compartit.
-2. `init-db` espera que `db` estigui healthy i que `create-dirs` hagi completat, després executa les migracions.
-3. `seed-data` espera que `init-db` hagi completat i carrega les dades inicials.
+2. `init-db` espera que `db` estigui *healthy* i que `create-dirs` hagi acabat, i després executa les migracions.
+3. `seed-data` espera que `init-db` hagi acabat i carrega les dades inicials.
 4. `app` només arrenca quan tota la cadena d'inicialització ha finalitzat amb èxit.
 
 Observem que usam `restart: "no"` en tots els contenidors d'inicialització perquè no volem que es reiniciïn un pic han completat la seva tasca.
@@ -423,7 +432,7 @@ Observem que usam `restart: "no"` en tots els contenidors d'inicialització perq
 
 [Traefik](https://traefik.io/) és un proxy invers modern que s'integra perfectament amb Docker. Descobreix automàticament els serveis i configura les rutes basant-se en etiquetes (*labels*).
 
-Usar Traefik en comptes d'NGINX o Apache en un entorn de contenidors és convenient, car aporta els següents avantatges, que ens fan la vida més fàcil:
+Usar Traefik en comptes d'NGINX o Apache en un entorn de contenidors és convenient, car aporta els avantatges següents, que ens fan la vida més fàcil:
 
 - **Descobriment automàtic**: Detecta nous contenidors i actualitza la configuració sense reiniciar.
 - **Configuració via etiquetes**: No cal modificar fitxers de configuració externs.
@@ -469,7 +478,7 @@ Amb aquesta configuració:
 - `exposedByDefault=false` significa que només els serveis amb `traefik.enable=true` seran exposats.
 - Les peticions a `app.localhost` es redirigeixen al servei `app` al port 8000.
 
-De forma anàloga podem configurar múltiples serveis:
+De manera anàloga podem configurar múltiples serveis:
 
 ```yaml
 # compose.yaml
@@ -509,7 +518,7 @@ Amb aquesta configuració:
 
 ### Escalat
 
-Traefik balanceja automàticament entre les instàncies d'un servei escalat:
+Traefik reparteix automàticament les peticions entre les instàncies d'un servei escalat:
 
 ```bash
 docker compose up --detach --scale api=3
@@ -523,7 +532,7 @@ Posarem en pràctica totes aquestes tècniques desplegant [Odoo](https://www.odo
 
 ### Estructura del projecte
 
-L’estructura proposada del projecte és la següent:
+L'estructura proposada del projecte és la següent:
 
 ```
 odoo/
@@ -536,7 +545,7 @@ odoo/
 
 ### Fitxer `.env`
 
-El fitxer `.env` contendrà les credencials d’accés a la base de dades PostgreSQL i l’entorn d’execució, així com els límits de recursos per a cada servei:
+El fitxer `.env` contendrà les credencials d'accés a la base de dades PostgreSQL i l'entorn d'execució, així com els límits de recursos per a cada servei:
 
 ```ini
 # Odoo
@@ -569,7 +578,7 @@ db_password = odoo_db_password_2026
 http_port = 8069
 addons_path = /mnt/extra-addons
 
-; Workers per producció
+; Workers per a producció
 workers = 4
 max_cron_threads = 2
 
@@ -591,11 +600,11 @@ La línia `proxy_mode = True` indica a Odoo que està darrere d'un proxy invers 
 - El protocol original (HTTP o HTTPS).
 - El nom de domini original.
 
-Sense aquesta opció, Odoo veuria totes les peticions com si venguessin del proxy intern, cosa que afectaria els logs, les restriccions per IP, i la generació d'URLs.
+Sense aquesta opció, Odoo veuria totes les peticions com si venguessin del proxy intern, cosa que afectaria els logs, les restriccions per IP i la generació d'URL.
 
 ### Fitxer `compose.yaml`
 
-Per a aquest exemple pràctic definirem un fitxer `compose.yaml` amb algunes extensions 
+Per a aquest exemple pràctic definirem un fitxer `compose.yaml` amb algunes extensions:
 
 ```yaml
 # compose.yaml
@@ -723,18 +732,18 @@ volumes:
   odoo-data:
 ```
 
-La imatge oficial d'Odoo no proporciona una forma automatitzada d'inicialitzar la base de dades. El flux estàndard d'Odoo espera que l'usuari creï la base de dades manualment des de la interfície web. La comanda `odoo --init base --stop-after-init` és un patró comú a la comunitat per automatitzar aquest procés. L'operador `||` captura l'error que Odoo retorna si la base de dades ja existeix, evitant que el contenidor falli en arrencades posteriors.
+La imatge oficial d'Odoo no proporciona una manera automatitzada d'inicialitzar la base de dades. El flux estàndard d'Odoo espera que l'usuari creï la base de dades manualment des de la interfície web. Per això, la comanda `odoo --init base --stop-after-init` és un patró comú a la comunitat per automatitzar aquest procés. L'operador `||` captura l'error que Odoo retorna si la base de dades ja existeix i evita que el contenidor falli en arrencades posteriors.
 
-El contenidor `odoo-init` no cal eliminar-lo del fitxer `compose.yaml`. Gràcies a `restart: "no"`, s'executa una vegada i queda en estat "exited". En posteriors arrencades (`docker compose up`), Docker detecta que ja ha completat i no el torna a executar.
+El contenidor `odoo-init` no cal eliminar-lo del fitxer `compose.yaml`. Gràcies a `restart: "no"`, s'executa una vegada i queda en estat `exited`. En arrencades posteriors (`docker compose up`), Docker detecta que ja s'ha completat i no el torna a executar.
 
-Es pot verificar-ho amb `docker compose ps -a`, on apareixerà amb estat "Exited (0)".
+Ho podem verificar amb `docker compose ps -a`, on apareixerà amb estat `Exited (0)`.
 
 Si mai necessitam reinicialitzar la base de dades, podem forçar-ne l'execució amb `docker compose up odoo-init --force-recreate`.
 
 
 ### Preparació i arrencada
 
-Segueix aquestes instruccions per a preparar la configuració i arrencar els serveis:
+Segueix aquestes instruccions per preparar la configuració i arrencar els serveis:
 
 1. Crea els directoris i fitxers necessaris:
    ```bash
@@ -750,38 +759,38 @@ Segueix aquestes instruccions per a preparar la configuració i arrencar els ser
 
 4. Accedeix a Odoo a `http://odoo.localhost/`.
 
-5. Opcionalment, monitoritza els recursos:
+5. Opcionalment, monitora els recursos:
    ```bash
    docker compose stats
    ```
 
 ### Tècniques aplicades
 
-En aquest exemple pràctic hem aplicat les següents tècniques, vistes en aquest i anteriors articles:
+En aquest exemple pràctic hem aplicat les tècniques següents, vistes en aquest article i en els anteriors:
 
 - **Extensions YAML**: `x-common-env`, `x-logging`, `x-healthcheck-db`, `x-restart-policy` per evitar repetició.
 - **Límits de recursos**: CPU i memòria per a Odoo i PostgreSQL.
 - **Contenidor d'inicialització**: `odoo-init` inicialitza la base de dades abans d'arrencar Odoo.
 - **Logging**: Configuració comuna amb rotació de fitxers.
 - **Integració amb Traefik**: Proxy invers amb descobriment automàtic.
-- **Secrets**: Contrasenya de PostgreSQL gestionada de forma segura.
+- **Secrets**: Contrasenya de PostgreSQL gestionada de manera segura.
 - **Healthchecks**: Per a tots els serveis.
 
 ## Bones pràctiques
 
-Tot seguit es revisen un conjunt de bones pràctiques quant a la gestió de serveis amb Compose.
+Tot seguit es revisa un conjunt de bones pràctiques quant a la gestió de serveis amb Compose.
 
 **Usa extensions per evitar repetició**
 
 Quan vegis configuracions repetides, extreu-les a blocs `x-`. Això facilita el manteniment i redueix errors.
 
-**Sempre defineix límits de recursos**
+**Defineix sempre límits de recursos**
 
-Especialment en producció, defineix límits de memòria per evitar que un servei consumeixi tots els recursos i afecti els altres. Comença conservador i ajusta segons la monitorització.
+Especialment en producció, defineix límits de memòria per evitar que un servei consumeixi tots els recursos i afecti els altres. Comença amb valors conservadors i ajusta'ls segons el monitoratge.
 
 **Configura la rotació de logs**
 
-Si uses el driver `json-file` o `local`, els logs es guarden al disc de l'amfitrió i poden créixer indefinidament. Configura `max-size` i `max-file` per evitar omplir el disc. Si uses un sistema de *logging* centralitzat, e.g., Loki, Fluentd, la rotació la gestiona el propi sistema.
+Si uses el driver `json-file` o `local`, els logs es guarden al disc de l'amfitrió i poden créixer indefinidament. Configura `max-size` i `max-file` per evitar omplir el disc. Si uses un sistema de *logging* centralitzat, p. ex., Loki o Fluentd, la rotació la gestiona el mateix sistema.
 
 **Usa contenidors d'inicialització**
 
@@ -793,17 +802,17 @@ Les bases de dades i altres serveis amb estat no s'han d'escalar amb `--scale`, 
 
 **Traefik per a múltiples serveis**
 
-Si tens diversos serveis web, Traefik simplifica molt la configuració. L'alternativa seria gestionar manualment les configuracions de Nginx.
+Si tens diversos serveis web, Traefik simplifica molt la configuració. L'alternativa seria gestionar manualment les configuracions d'NGINX.
 
 ## Exercicis
 
-Es proposen dos exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
 **Optimitzar un `compose.yaml` amb extensions YAML**
 
-El següent fitxer té molta repetició. Refactoritza'l usant extensions i ancoratges per eliminar la duplicació:
+El fitxer següent té molta repetició. Refactoritza'l usant extensions i ancoratges per eliminar la duplicació:
 
 ```yaml
 services:
@@ -927,7 +936,7 @@ Observa que:
 
 **Crear un stack amb contenidor d'inicialització i límits de recursos**
 
-Crea un `compose.yaml` per a una aplicació web amb els següents requisits:
+Crea un `compose.yaml` per a una aplicació web amb els requisits següents:
 
 1. Un servei `db` amb PostgreSQL 18 Alpine amb:
    - Healthcheck configurat.

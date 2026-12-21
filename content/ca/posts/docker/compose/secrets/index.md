@@ -63,7 +63,7 @@ Això permet:
 - Tenir diferents credencials per a cada entorn.
 - Separar la configuració del codi.
 
-Però les credencials segueixen sent variables d'entorn dins el contenidor, amb els mateixos problemes de visibilitat esmentats anteriorment.
+Però les credencials continuen essent variables d'entorn dins el contenidor, amb els mateixos problemes de visibilitat esmentats anteriorment.
 
 ## Patró `_FILE`
 
@@ -117,7 +117,7 @@ Observem que:
 
 **Aplicació que llegeix secrets de fitxers**
 
-Si la nostra aplicació no suporta el patró `_FILE` de forma nativa, podem implementar-lo nosaltres mateixos. Per exemple, en Python:
+Si la nostra aplicació no suporta el patró `_FILE` de manera nativa, podem implementar-lo nosaltres mateixos. Per exemple, en Python:
 
 ```python
 import os
@@ -138,7 +138,7 @@ db_password = get_secret("POSTGRES_PASSWORD")
 
 ## Docker Secrets
 
-Docker Compose té suport natiu per a secrets a través de la directiva `secrets`. Aquesta funcionalitat va ser dissenyada originalment per a Docker Swarm, on els secrets s'emmagatzemen encriptats al clúster i només es desencripten dins els contenidors que els necessiten.
+Docker Compose té suport natiu per a secrets a través de la directiva `secrets`. Aquesta funcionalitat va ser dissenyada originalment per a Docker Swarm, on els secrets s'emmagatzemen xifrats al clúster i només es desxifren dins els contenidors que els necessiten.
 
 A Docker Compose, els secrets funcionen d'una manera més senzilla: es munten com a fitxers dins els contenidors, però no tenen la mateixa protecció criptogràfica que a Swarm.
 
@@ -164,7 +164,7 @@ secrets:
 Amb aquesta configuració:
 
 - Docker munta el contingut del fitxer a `/run/secrets/db_password` dins el contenidor.
-- El fitxer es munta en mode només lectura i conserva el propietari i els permisos que té a l'amfitrió. Per tant, l'usuari del procés dins el contenidor l'ha de poder llegir.
+- El fitxer es munta en mode de només lectura i conserva el propietari i els permisos que té a l'amfitrió. Per tant, l'usuari del procés dins el contenidor l'ha de poder llegir.
 - La sintaxi és més neta que muntar volums manualment.
 
 > A diferència de Docker Swarm, Docker Compose ignora les opcions `uid`, `gid` i `mode` dels secrets que provenen d'un fitxer.
@@ -184,7 +184,7 @@ En aquest cas, el valor de la variable d'entorn `POSTGRES_PASSWORD` (de l'entorn
 
 ### Exemple complet
 
-El següent fitxer `compose.yaml` mostra un exemple complet d'aplicació amb base de dades que utilitza secrets:
+El fitxer `compose.yaml` següent mostra un exemple complet d'aplicació amb base de dades que utilitza secrets:
 
 ```yaml
 # compose.yaml
@@ -230,7 +230,7 @@ volumes:
 
 A diferència de Docker Swarm, a Compose *standalone*:
 
-- Els secrets no estan encriptats en repòs (són fitxers normals al sistema de fitxers).
+- Els secrets no estan xifrats en repòs (són fitxers normals al sistema de fitxers).
 - No hi ha rotació automàtica de secrets.
 - No hi ha control d'accés granular (qui pot llegir quin secret).
 
@@ -240,7 +240,7 @@ Per a entorns de producció amb requisits de seguretat elevats, necessitem una s
 
 Docker Secrets és adequat per a molts projectes, però en entorns empresarials amb requisits de seguretat elevats, existeixen eines especialitzades que ofereixen funcionalitats addicionals:
 
-- **Emmagatzematge segur**: Secrets encriptats en repòs i en trànsit.
+- **Emmagatzematge segur**: Secrets xifrats en repòs i en trànsit.
 - **Control d'accés**: Polítiques granulars sobre qui pot llegir quins secrets.
 - **Auditoria**: Registre complet de tots els accessos.
 - **Secrets dinàmics**: Generació de credencials temporals amb temps de vida limitat.
@@ -252,17 +252,17 @@ Algunes de les eines de codi obert més populars són:
 - [OpenBao](https://openbao.org/): Fork comunitari de Vault hostatjat per la [Linux Foundation](https://www.linuxfoundation.org/), amb llicència MPL 2.0 (Mozilla Public License). Manté compatibilitat amb Vault però amb una llicència més permissiva.
 - [Infisical](https://infisical.com/): Plataforma moderna sota llicència MIT, dissenyada per ser més senzilla que Vault. Usa PostgreSQL i Redis, té una interfície web intuïtiva i és fàcil de desplegar.
 
-Per a qui prefereixi solucions gestionades al núvol, existeixen també serveis com AWS Secrets Manager, Azure Key Vault i Google Secret Manager, que s'integren amb els seus respectius ecosistemes.
+Per a qui prefereixi solucions gestionades al nigul, existeixen també serveis com AWS Secrets Manager, Azure Key Vault i Google Secret Manager, que s'integren amb els seus respectius ecosistemes.
 
 La configuració d'aquestes eines queda fora de l'abast d'aquest curs, però és important conèixer-ne l'existència per a projectes amb requisits de seguretat més exigents.
 
 ## Bones pràctiques
 
-Tot seguit es revisen un conjunt de bones pràctiques quant a la gestió de credencials i secrets.
+Tot seguit es revisa un conjunt de bones pràctiques quant a la gestió de credencials i secrets.
 
-**Mai versionis secrets**
+**No versionis mai secrets**
 
-Afegeix sempre al `.gitignore` les entrades necessàries per a evitar que els secrets siguin pujats al repositori:
+Afegeix sempre al `.gitignore` les entrades necessàries per evitar que els secrets es pugin al repositori:
 
 ```
 .env
@@ -275,7 +275,7 @@ secrets/
 
 **Usa valors per defecte segurs**
 
-Quan un secret no està disponible, l'aplicació hauria de fallar de forma segura, no usar un valor per defecte insegur:
+Quan un secret no està disponible, l'aplicació hauria de fallar de manera segura, no usar un valor per defecte insegur:
 
 ```python
 # Malament
@@ -289,7 +289,7 @@ if not password:
 
 **Principi de mínim privilegi**
 
-Cada servei només hauria de tenir accés als secrets que necessita. Amb Docker Secrets, això s'aconsegueix assignant secrets de forma selectiva:
+Cada servei només hauria de tenir accés als secrets que necessita. Amb Docker Secrets, això s'aconsegueix assignant secrets de manera selectiva:
 
 ```yaml
 services:
@@ -320,12 +320,11 @@ Planifica la rotació periòdica de secrets, especialment per a:
 
 **Separació d'entorns**
 
-Usa secrets completament diferents per a cada entorn (desenvolupament, *staging*, producció). Mai reutilitzis credencials entre entorns.
-
+Usa secrets completament diferents per a cada entorn (desenvolupament, *staging*, producció). No reutilitzis mai credencials entre entorns.
 
 ## Exercicis
 
-Es proposen dos exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
@@ -340,7 +339,7 @@ Crea un stack amb NGINX, una aplicació web (usa `nginx:1.30-alpine` com a *plac
 5. Afegeix *healthchecks* als serveis de base de dades.
 6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
-> Pista: Redis no suporta `_FILE` de forma nativa. Pots usar `command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"`.
+> Pista: Redis no suporta `_FILE` de manera nativa. Pots usar `command: sh -c "redis-server --requirepass $$(cat /run/secrets/redis_password)"`.
 
 > Pista: Per al healthcheck de Redis amb contrasenya, pots usar: `redis-cli -a $$(cat /run/secrets/redis_password) ping`.
 
@@ -463,7 +462,7 @@ docker compose exec redis redis-cli -a "$(cat secrets/redis_password)" ping
 
 **Identificar problemes de seguretat**
 
-El següent fitxer `compose.yaml` conté diversos problemes de seguretat relacionats amb la gestió de secrets. Identifica'ls i proposa solucions:
+El fitxer `compose.yaml` següent conté diversos problemes de seguretat relacionats amb la gestió de secrets. Identifica'ls i proposa solucions:
 
 ```yaml
 services:
@@ -533,7 +532,7 @@ Contrasenya feble i genèrica:
 POSTGRES_PASSWORD: admin123
 ```
 
-*Risc*: Contrasenyes febles com "admin123" són fàcils d'endevinar amb atacs de diccionari.
+*Risc*: Contrasenyes febles com `admin123` són fàcils d'endevinar amb atacs de diccionari.
 
 *Solució*: Usar contrasenyes llargues i aleatòries:
 
@@ -553,7 +552,7 @@ ports:
 
 *Risc*: La base de dades és accessible des de qualsevol lloc, no només des dels contenidors. Un atacant podria intentar connectar-s'hi directament.
 
-*Solució*: Eliminar el mapeig de ports. Els serveis dins la xarxa de Docker ja es poden comunicar entre ells sense exposar ports:
+*Solució*: Eliminar el mapatge de ports. Els serveis dins la xarxa de Docker ja es poden comunicar entre ells sense exposar ports:
 
 ```yaml
 db:
@@ -595,7 +594,7 @@ DEBUG: "true"
 
 *Risc*: En mode debug, les aplicacions sovint mostren informació sensible en els missatges d'error (traces, variables d'entorn, rutes de fitxers).
 
-*Solució*: Mai activar DEBUG en producció. Usar variables d'entorn per controlar-ho:
+*Solució*: No activar mai `DEBUG` en producció. Usar variables d'entorn per controlar-ho:
 
 ```yaml
 environment:

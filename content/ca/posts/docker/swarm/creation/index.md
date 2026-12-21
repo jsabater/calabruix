@@ -12,21 +12,21 @@ weight: 20
 slug: creacio
 ---
 
-Si estàs avesat a Docker Compose, potser esperes definir el clúster en un fitxer YAML i que Docker s'encarregui de configurar tots els nodes automàticament. Docker Swarm no funciona així.
+Si estam avesats a Docker Compose, potser esperam definir el clúster en un fitxer YAML i que Docker s'encarregui de configurar tots els nodes automàticament. Docker Swarm no funciona així.
 
 Docker Swarm utilitza un model **imperatiu i distribuït**:
 
-1. Et connectes a cada màquina, per SSH o consola.
-2. Executes comandes (e.g., `docker swarm init`, `docker swarm join`).
+1. Ens connectam a cada màquina, per SSH o consola.
+2. Executam comandes (p. ex., `docker swarm init`, `docker swarm join`).
 3. Cada node es configura localment.
 
-No existeix un fitxer central on declarar els nodes del clúster. El fitxer `docker-compose.yml` (o `stack.yml`) serveix per definir **serveis** que es despleguen sobre un clúster ja existent, no per crear el clúster en si.
+No existeix un fitxer central on declarar els nodes del clúster. El fitxer `stack.yaml` serveix per definir **serveis** que es despleguen sobre un clúster ja existent, no per crear el clúster en si.
 
 Aquest model té l'avantatge de la simplicitat: no requereix un node de control extern, ni gestió centralitzada de claus SSH, ni dependències addicionals. Cada node només necessita Docker instal·lat i el token d'accés al clúster.
 
 ## Requisits previs
 
-Abans de crear un clúster Docker Swarm, necessitam assegurar-nos que complim els següents requisits:
+Abans de crear un clúster Docker Swarm, necessitam assegurar-nos que complim els requisits següents:
 
 * Tres o més màquines amb Docker instal·lat.
 * Connectivitat de xarxa.
@@ -34,7 +34,7 @@ Abans de crear un clúster Docker Swarm, necessitam assegurar-nos que complim el
 
 **Màquines**
 
-Haurem de menester un mínim de **tres màquines**, físiques o virtuals, amb Docker Engine instal·lat. Per a aquest article, assumirem que disposem de tres màquines Debian o Ubuntu amb les següents característiques:
+Haurem de menester un mínim de **tres màquines**, físiques o virtuals, amb Docker Engine instal·lat. Per a aquest article, assumirem que disposem de tres màquines Debian o Ubuntu amb les característiques següents:
 
 | Màquina | Rol previst | Adreça IP       | RAM | Disc | Serveis     |
 |---------|:-----------:|-----------------|:---:|:----:|-------------|
@@ -46,17 +46,17 @@ Haurem de menester un mínim de **tres màquines**, físiques o virtuals, amb Do
 
 **Connectivitat**
 
-Les màquines han d'estar connectades a la mateixa xarxa local i poder comunicar-se entre elles. Docker Swarm utilitza els següents ports:
+Les màquines han d'estar connectades a la mateixa xarxa local i poder comunicar-se entre elles. Docker Swarm utilitza els ports següents:
 
-| Port   | Protocol    | Funció                                  |
-|:------:|:-----------:|:----------------------------------------|
-| `2377` | `TCP`       | Comunicació de gestió del clúster (API) |
-| `7946` | `TCP/UDP`   | Descobriment de nodes i gossip protocol |
-| `4789` | `UDP`       | Tràfic de xarxa overlay (VXLAN)         |
+| Port   | Protocol  | Funció                                  |
+|:------:|:---------:|:----------------------------------------|
+| `2377` | `TCP`     | Comunicació de gestió del clúster (API) |
+| `7946` | `TCP/UDP` | Descobriment de nodes i protocol gossip |
+| `4789` | `UDP`     | Trànsit de xarxa overlay (VXLAN)        |
 
-> La xarxa *overlay* és una xarxa virtual que permet que els contenidors de diferents nodes es comuniquin entre ells com si estiguessin a la mateixa xarxa local. Docker Swarm utilitza [*](VXLAN) per encapsular el tràfic entre nodes a través de la xarxa física.
+> La xarxa *overlay* és una xarxa virtual que permet que els contenidors de diferents nodes es comuniquin entre ells com si estiguessin a la mateixa xarxa local. Docker Swarm utilitza [*](VXLAN) per encapsular el trànsit entre nodes a través de la xarxa física.
 
-Podem usar l'eina `ping` per a verificar la correcta comunicació:
+Podem usar l'eina `ping` per verificar la correcta comunicació:
 
 ```bash
 # Des de node1, verificam connectivitat amb els altres nodes
@@ -64,7 +64,7 @@ ping -c 3 192.168.1.102
 ping -c 3 192.168.1.103
 ```
 
-Si les màquines tenen el firewall activat (e.g., [UFW](https://launchpad.net/ufw) o [firewalld](https://firewalld.org/)), cal obrir aquests ports. En un entorn de laboratori amb el firewall desactivat, no és necessari fer res addicional.
+Si les màquines tenen el tallafocs activat (p. ex., [UFW](https://launchpad.net/ufw) o [firewalld](https://firewalld.org/)), cal obrir aquests ports. En un entorn de laboratori amb el tallafocs desactivat, no és necessari fer res addicional.
 
 Exemple amb UFW:
 
@@ -84,16 +84,16 @@ sudo ufw allow 443/tcp
 ```
 
 {{< alert >}}
-Assegura't d'obrir el port 22 (SSH) abans d'activar el firewall. Si no ho fas, perdràs l'accés remot a la màquina.
+Assegura't d'obrir el port 22 (SSH) abans d'activar el tallafocs. Si no ho fas, perdràs l'accés remot a la màquina.
 {{< /alert >}}
 
-Uncomplicated Firewall aplica i persisteix aquestes regles immediatament, però l'activació es fa amb una comanda separada. Una vegada hagis configurat les regles, pots comprovar l'estat del tallafocs amb la següent comanda:
+Uncomplicated Firewall aplica i persisteix aquestes regles immediatament, però l'activació es fa amb una comanda separada. Una vegada haguem configurat les regles, podem comprovar l'estat del tallafocs amb la comanda següent:
 
 ```bash
 sudo ufw status
 ```
 
-I pots activar-lo amb la següent:
+I el podem activar amb la comanda següent:
 
 ```bash
 sudo ufw enable
@@ -101,7 +101,7 @@ sudo ufw enable
 
 **Internet**
 
-L'accés a Internet només és necessari per descarregar imatges de Docker Hub o altres registres remots. Si les imatges ja estan disponibles localment o disposeu d'un registre privat, el clúster pot funcionar completament offline, o dins una [*](DMZ).
+L'accés a Internet només és necessari per descarregar imatges de Docker Hub o altres registres remots. Si les imatges ja estan disponibles localment o disposam d'un registre privat, el clúster pot funcionar completament sense connexió o dins una [*](DMZ).
 
 ## Inicialització
 
@@ -129,7 +129,7 @@ To add a manager to this swarm, run 'docker swarm join-token manager' and follow
 **Guarda el token!** El necessitaràs per afegir nodes obrers al clúster. Si el perds, el pots recuperar més endavant.
 {{< /alert >}}
 
-Un cop inicialitzat, podem verificar l'estat del clúster:
+Una vegada inicialitzat, podem verificar l'estat del clúster:
 
 ```bash
 docker node ls
@@ -140,7 +140,7 @@ ID               HOSTNAME   STATUS   AVAILABILITY   MANAGER STATUS   ENGINE VERS
 abc123def456 *   node1      Ready    Active         Leader           29.2.0
 ```
 
-L'asterisc (`*`) indica el node on estem connectats. El camp `MANAGER STATUS` mostra `Leader` perquè és l'únic manager i, per tant, el líder del clúster.
+L'asterisc (`*`) indica el node on estam connectats. El camp `MANAGER STATUS` mostra `Leader` perquè és l'únic manager i, per tant, el líder del clúster.
 
 ## Afegir nodes
 
@@ -154,7 +154,7 @@ Per afegir els altres nodes seguirem aquestes tres passes:
 
 **Obtenir els tokens**
 
-Docker Swarm utilitza **tokens** per autenticar els nodes que volen unir-se al clúster. Hi ha dos tokens diferents: un per a workers i un altre per a managers. Podem obtenir-los en qualsevol moment a través de les següents ordres:
+Docker Swarm utilitza **tokens** per autenticar els nodes que volen unir-se al clúster. Hi ha dos tokens diferents: un per a workers i un altre per a managers. Podem obtenir-los en qualsevol moment a través de les comandes següents:
 
 ```bash
 # Token per afegir workers
@@ -219,7 +219,7 @@ flowchart TB
 
 ## Gestió de tokens
 
-Els tokens són elements crítics per a la seguretat del clúster. Permeten controlar qui pot unir-se al swarm i amb quin rol. A continuació veurem com gestionar-los de forma segura.
+Els tokens són elements crítics per a la seguretat del clúster. Permeten controlar qui pot unir-se al swarm i amb quin rol. A continuació veurem com gestionar-los de manera segura.
 
 **Seguretat dels tokens**
 
@@ -232,7 +232,7 @@ Els tokens són secrets que permeten unir-se al clúster. Qualsevol persona amb 
 
 **Rotar els tokens**
 
-Si sospites que un token ha estat compromès, pots generar-ne un de nou:
+Si sospitam que un token ha estat compromès, en podem generar un de nou:
 
 ```bash
 # Rotar el token de worker
@@ -244,11 +244,11 @@ docker swarm join-token --rotate manager
 
 Després de rotar un token, l'antic deixa de ser vàlid immediatament. Els nodes ja units al clúster no es veuen afectats.
 
-> Qualsevol manager pot rotar els tokens, no cal que sigui el `Leader`. El canvi es propaga automàticament a tots els managers a través del consens Raft.
+> Qualsevol manager pot rotar els tokens; no cal que sigui el `Leader`. El canvi es propaga automàticament a tots els managers a través del consens Raft.
 
 ## Inspecció de nodes
 
-Un cop el clúster està en funcionament, necessitem eines per monitoritzar i obtenir informació dels nodes. Docker proporciona diverses comandes per inspeccionar l'estat i les característiques de cada node.
+Una vegada el clúster està en funcionament, necessitam eines per monitorar i obtenir informació dels nodes. Docker proporciona diverses comandes per inspeccionar l'estat i les característiques de cada node.
 
 **Llistar nodes**
 
@@ -303,7 +303,7 @@ docker node inspect --format '{{.Description.Resources}}' node2
 
 **Etiquetes de nodes**
 
-Les etiquetes (*labels*) permeten classificar nodes per característiques com ubicació, tipus de maquinari, o funció. Això és útil per desplegar serveis en nodes específics.
+Les etiquetes (*labels*) permeten classificar nodes per característiques com ubicació, tipus de maquinari o funció. Això és útil per desplegar serveis en nodes específics.
 
 ```bash
 # Afegir una etiqueta
@@ -328,11 +328,11 @@ Més endavant veurem com utilitzar aquestes etiquetes per controlar on es desple
 
 ## Promoció i degradació
 
-La topologia del clúster no és estàtica. Podem canviar el rol dels nodes segons les necessitats: promocionar workers a managers per augmentar la tolerància a fallades, o degradar managers quan ja no siguin necessaris.
+La topologia del clúster no és estàtica. Podem canviar el rol dels nodes segons les necessitats: promoure workers a managers per augmentar la tolerància a fallades, o degradar managers quan ja no siguin necessaris.
 
 **Convertir un worker en manager**
 
-En entorns de producció, és recomanable tenir múltiples managers per garantir l'alta disponibilitat. Podem promocionar un worker a manager:
+En entorns de producció, és recomanable tenir múltiples managers per garantir l'alta disponibilitat. Podem promoure un worker a manager:
 
 ```bash
 docker node promote node2
@@ -397,7 +397,7 @@ docker node update --availability drain node3
 
 Les tasques que s'executaven a `node3` es redistribuiran automàticament als altres nodes disponibles.
 
-Un cop acabat el manteniment, podem tornar el node a l'estat actiu:
+Una vegada acabat el manteniment, podem tornar el node a l'estat actiu:
 
 ```bash
 docker node update --availability active node3
@@ -405,7 +405,7 @@ docker node update --availability active node3
 
 ## Eliminar nodes
 
-Per treure un node del clúster, primer cal executar des del propi node:
+Per treure un node del clúster, primer cal executar des del mateix node:
 
 ```bash
 # Des de node3
@@ -433,21 +433,21 @@ docker node rm --force node3
 
 ## Resum
 
-| Comanda                                    | Funció                                      |
-| :----------------------------------------- | :------------------------------------------ |
-| `docker swarm init --advertise-addr IP`    | Inicialitza el swarm                        |
-| `docker swarm join --token TOKEN IP:2377`  | Uneix un node al swarm                      |
-| `docker swarm join-token worker`           | Mostra el token per afegir workers          |
-| `docker swarm join-token manager`          | Mostra el token per afegir managers         |
-| `docker swarm join-token --rotate worker`  | Genera un nou token de worker               |
-| `docker swarm leave`                       | Surt del swarm (des del node)               |
-| `docker node ls`                           | Llista els nodes del clúster                |
-| `docker node inspect NODE`                 | Mostra informació detallada d'un node       |
-| `docker node update --label-add KEY=VAL`   | Afegeix una etiqueta a un node              |
-| `docker node update --availability STATE`  | Canvia la disponibilitat (`active`/`drain`) |
-| `docker node promote NODE`                 | Promociona un worker a manager              |
-| `docker node demote NODE`                  | Degrada un manager a worker                 |
-| `docker node rm NODE`                      | Elimina un node del clúster                 |
+| Comanda                                   | Funció                                      |
+| :---------------------------------------- | :------------------------------------------ |
+| `docker swarm init --advertise-addr IP`   | Inicialitza el swarm                        |
+| `docker swarm join --token TOKEN IP:2377` | Uneix un node al swarm                      |
+| `docker swarm join-token worker`          | Mostra el token per afegir workers          |
+| `docker swarm join-token manager`         | Mostra el token per afegir managers         |
+| `docker swarm join-token --rotate worker` | Genera un nou token de worker               |
+| `docker swarm leave`                      | Surt del swarm (des del node)               |
+| `docker node ls`                          | Llista els nodes del clúster                |
+| `docker node inspect NODE`                | Mostra informació detallada d'un node       |
+| `docker node update --label-add KEY=VAL`  | Afegeix una etiqueta a un node              |
+| `docker node update --availability STATE` | Canvia la disponibilitat (`active`/`drain`) |
+| `docker node promote NODE`                | Promou un worker a manager                  |
+| `docker node demote NODE`                 | Degrada un manager a worker                 |
+| `docker node rm NODE`                     | Elimina un node del clúster                 |
 
 ## Exercici pràctic
 
@@ -481,7 +481,7 @@ Tasques:
    * Verifica les etiquetes amb `docker node inspect`.
 
 5. **Promoció**:
-   * Promociona el segon o el tercer node a manager.
+   * Promou el segon o el tercer node a manager.
    * Verifica que ara hi ha dos managers.
 
 6. **Manteniment**:

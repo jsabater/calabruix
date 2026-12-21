@@ -233,7 +233,7 @@ Ara esborram el contenidor i el tornam a crear amb la mateixa ordre `docker run`
 
 Aquesta vegada, al registre només hi ha un `ready for connections`: el volum ja té dades i MariaDB no les torna a inicialitzar. Per això, si ara canviam `MARIADB_ROOT_PASSWORD`, la contrasenya continua essent la primera.
 
-Funciona, però té dos problemes. El primer és que l'ordre és llarga i l'hem d'escriure exactament igual cada vegada. El segon és que la contrasenya ha quedat a l'historial de la terminal. I si l'aplicació tengués més peces, com WordPress, MariaDB i dos volums, hauríem de repetir-ho tot per a cada peça. Per això existeix Docker Compose.
+Funciona, però té dos problemes. El primer és que l'ordre és llarga i l'hem d'escriure exactament igual cada vegada. El segon és que la contrasenya ha quedat a l'historial del terminal. I si l'aplicació tengués més peces, com WordPress, MariaDB i dos volums, hauríem de repetir-ho tot per a cada peça. Per això existeix Docker Compose.
 
 ## Docker Compose
 
@@ -326,7 +326,7 @@ Dins un contenidor, `localhost` és el mateix contenidor, no el portàtil ni els
 | `docker compose up -d`      | Crea i arrenca els serveis en segon pla                                   |
 | `docker compose ps`         | Mostra l'estat dels serveis                                               |
 | `docker compose logs -f db` | Segueix el registre d'un servei                                           |
-| `docker compose exec db sh` | Obre una terminal dins un servei                                          |
+| `docker compose exec db sh` | Obre un terminal dins un servei                                           |
 | `docker compose stop`       | Atura els contenidors. Es conserva tot.                                   |
 | `docker compose start`      | Torna a arrencar els contenidors aturats. Es conserva tot.                |
 | `docker compose down`       | Atura i esborra contenidors i xarxa. Es conserven els volums i les dades. |
@@ -335,7 +335,7 @@ Dins un contenidor, `localhost` és el mateix contenidor, no el portàtil ni els
 Ho podem comprovar creant una taula des d'Adminer. Si feim `down` i després `up -d`, la taula continua allà. Si feim `down -v` i després `up -d`, ja no hi és.
 
 {{< alert >}}
-`docker compose down -v` esborra les dades del client sense demanar confirmació. Abans d'executar-lo, cal estar segurs que és el que volem i que en tenim còpia de seguretat, si escau.
+`docker compose down -v` esborra les dades del client sense demanar confirmació. Abans d'executar-lo, hem d'estar segurs que és el que volem i que en tenim còpia de seguretat, si escau.
 {{< /alert >}}
 
 ## Exercici

@@ -12,9 +12,9 @@ weight: 10
 slug: fonaments
 ---
 
-Quan els projectes creixen més enllà d'uns pocs contenidors, gestionar-los amb múltiples comandes `docker run` es converteix ràpidament en un malson. Docker Compose és una eina que ens permet definir i executar aplicacions Docker multi-contenidor usant un únic fitxer YAML. Aquest fitxer de configuració descriu tot l'entorn (serveis, xarxes i volums) de manera declarativa i llegible.
+Quan els projectes creixen més enllà d'uns pocs contenidors, gestionar-los amb múltiples comandes `docker run` es converteix ràpidament en un malson. Docker Compose és una eina que ens permet definir i executar aplicacions Docker multicontenidor usant un únic fitxer YAML. Aquest fitxer de configuració descriu tot l'entorn (serveis, xarxes i volums) de manera declarativa i llegible.
 
-Imaginem un escenari típic: una aplicació web que depèn d'una base de dades PostgreSQL, una memòria cau Redis i un servidor de monitorització. Sense Compose, hauríem d'executar quatre comandes `docker run` separades, recordant els paràmetres de cadascuna, l'ordre d'arrencada i les xarxes que les connecten. Amb Compose, ho descrivim tot en un fitxer `compose.yaml` i ho arrencam amb una sola comanda:
+Imaginem un escenari típic: una aplicació web que depèn d'una base de dades PostgreSQL, una memòria cau Redis i un servidor de monitoratge. Sense Compose, hauríem d'executar quatre comandes `docker run` separades, recordant els paràmetres de cadascuna, l'ordre d'arrencada i les xarxes que les connecten. Amb Compose, ho descrivim tot en un fitxer `compose.yaml` i ho arrencam amb una sola comanda:
 
 ```bash
 docker compose up --detach
@@ -26,7 +26,7 @@ Docker Compose ha passat per una evolució significativa. La primera versió (v1
 
 Avui dia, la versió vigent és Docker Compose v5, publicada el desembre de 2025, que dona continuïtat a la versió 2. Docker es va botar les versions 3 i 4 per evitar confusions amb les antigues versions `2.x` i `3.x` del format del fitxer. Compose ve inclòs amb les instal·lacions modernes de Docker Engine, inclosa la que s'instal·la si seguim les instruccions d'instal·lació oficials de Docker per a Debian o Ubuntu. La comanda ara és `docker compose` (sense guió, com a subcomanda de `docker`).
 
-Si escau, segueix les instruccions de [l'article d'instal·lació de la sèrie Docker Engine]({{<relref "/posts/docker/engine/installation/">}}) per a veure com instal·lar Docker.
+Si escau, segueix les instruccions de [l'article d'instal·lació de la sèrie Docker Engine]({{<relref "/posts/docker/engine/installation/">}}) per veure com instal·lar Docker.
 
 > Si trobes documentació o tutorials que usen `docker-compose` amb guió, això vol dir que fan referència a la versió antiga. Les comandes són pràcticament idèntiques, però la sintaxi moderna és `docker compose`.
 
@@ -66,7 +66,7 @@ La clau `services` és l'única obligatòria i és on definirem els nostres cont
 
 ## Definició de serveis
 
-Cada servei dins la clau `services` representa un contenidor (o múltiples rèpliques d'un contenidor). Vegem un exemple senzill amb [Uptime Kuma](https://hub.docker.com/r/louislam/uptime-kuma), una eina de monitorització d'uptime autoallotjada:
+Cada servei dins la clau `services` representa un contenidor (o múltiples rèpliques d'un contenidor). Vegem un exemple senzill amb [Uptime Kuma](https://hub.docker.com/r/louislam/uptime-kuma), una eina de monitoratge d'uptime autoallotjada:
 
 ```yaml
 services:
@@ -83,9 +83,9 @@ volumes:
 
 Analitzem les claus utilitzades:
 
-- `image`: Especifica la imatge Docker a usar. En aquest cas, `louislam/uptime-kuma:2` descarregarà la versió 2.x més recent d'Uptime Kuma des de Docker Hub.
-- `ports`: Mapeja ports entre l'amfitrió i el contenidor. La sintaxi `"3001:3001"` significa que el port 3001 de l'amfitrió es redirigeix al port 3001 del contenidor.
-- `volumes`: Munta volums per a persistència de dades. Aquí muntem un volum amb nom `uptime-kuma-data` al directori `/app/data` del contenidor.
+- `image`: Especifica la imatge Docker que usam. En aquest cas, `louislam/uptime-kuma:2` descarregarà la versió 2.x més recent d'Uptime Kuma des de Docker Hub.
+- `ports`: Assigna ports de l'amfitrió a ports del contenidor. La sintaxi `"3001:3001"` significa que el port 3001 de l'amfitrió es redirigeix al port 3001 del contenidor.
+- `volumes`: Munta volums per a persistència de dades. Aquí muntam un volum amb nom `uptime-kuma-data` al directori `/app/data` del contenidor.
 
 A més, hem definit el volum `uptime-kuma-data` a la secció `volumes` de primer nivell. Això indica a Compose que ha de crear un volum Docker amb nom per emmagatzemar les dades de manera persistent.
 
@@ -124,7 +124,7 @@ services:
 ```
 
 {{< alert >}}
-Mai inclogueu credencials sensibles directament al fitxer `compose.yaml` si el versionau amb Git. A l'article següent veurem com usar fitxers `.env` per gestionar la configuració de manera segura.
+No hem d'incloure mai credencials sensibles directament al fitxer `compose.yaml` si el versionam amb Git. A l'article següent veurem com usar fitxers `.env` per gestionar la configuració de manera segura.
 {{< /alert >}}
 
 ## Posem-ho en pràctica
@@ -173,7 +173,7 @@ La sortida mostrarà el progrés de la descàrrega de la imatge i la creació de
  ✔ Container uptime-kuma                  Started
 ```
 
-Si obrim el navegador a `http://localhost:3001` podrem veure la interfície d'Uptime Kuma, llesta per a configurar-se.
+Si obrim el navegador a `http://localhost:3001` podrem veure la interfície d'Uptime Kuma, a punt per configurar.
 
 ## Cicle de vida
 
@@ -181,25 +181,25 @@ Docker Compose proporciona un conjunt de comandes per gestionar tot el cicle de 
 
 ### Arrencada i aturada
 
-Per arrencar tots els serveis en segon pla usarem la següent comanda:
+Per arrencar tots els serveis en segon pla usarem la comanda següent:
 
 ```bash
 docker compose up --detach
 ```
 
-Per a arrencar els serveis i reconstruir les imatges, si cal, usarem la següent comanda:
+Per arrencar els serveis i reconstruir les imatges, si cal, usarem la comanda següent:
 
 ```bash
 docker compose up --detach --build
 ```
 
-Per aturar tots els serveis i eliminar els contenidors usarem la següent comanda:
+Per aturar tots els serveis i eliminar els contenidors usarem la comanda següent:
 
 ```bash
 docker compose down
 ```
 
-Per aturar tots els serveis i eliminar els contenidors i els volums usarem la següent comanda:
+Per aturar tots els serveis i eliminar els contenidors i els volums usarem la comanda següent:
 
 ```bash
 docker compose down --volumes
@@ -209,37 +209,37 @@ La diferència entre `up` i `down` és important: `up` crea i arrenca els recurs
 
 ### Gestió de serveis
 
-Per aturar els serveis sense eliminar-los usarem la següent comanda:
+Per aturar els serveis sense eliminar-los usarem la comanda següent:
 
 ```bash
 docker compose stop
 ```
 
-Per arrencar els serveis aturats usarem la següent comanda:
+Per arrencar els serveis aturats usarem la comanda següent:
 
 ```bash
 docker compose start
 ```
 
-Per reiniciar els serveis usarem la següent comanda:
+Per reiniciar els serveis usarem la comanda següent:
 
 ```bash
 docker compose restart
 ```
 
-Per pausar els serveis (congelar els processos) usarem la següent comanda:
+Per posar en pausa els serveis (congelar els processos) usarem la comanda següent:
 
 ```bash
 docker compose pause
 ```
 
-Per reprendre serveis pausats usarem la següent comanda:
+Per reprendre serveis pausats usarem la comanda següent:
 
 ```bash
 docker compose unpause
 ```
 
-La següent taula resumeix què es conserva segons la comanda que usam per aturar els serveis:
+La taula següent resumeix què es conserva segons la comanda que usam per aturar els serveis:
 
 | Comanda                         | Contenidors | Xarxes       | Volums       |
 |---------------------------------|-------------|--------------|--------------|
@@ -247,33 +247,33 @@ La següent taula resumeix què es conserva segons la comanda que usam per atura
 | `docker compose down`           | S'eliminen  | S'eliminen   | Es conserven |
 | `docker compose down --volumes` | S'eliminen  | S'eliminen   | S'eliminen   |
 
-### Monitorització
+### Monitoratge
 
-Per llistar els serveis i el seu estat usarem la següent comanda:
+Per llistar els serveis i el seu estat usarem la comanda següent:
 
 ```bash
 docker compose ps
 ```
 
-Per veure els logs de tots els serveis usarem la següent comanda:
+Per veure els logs de tots els serveis usarem la comanda següent:
 
 ```bash
 docker compose logs
 ```
 
-Per veure els logs de tots els serveis en temps real usarem la següent comanda:
+Per veure els logs de tots els serveis en temps real usarem la comanda següent:
 
 ```bash
 docker compose logs --follow
 ```
 
-Per veure els logs d'un servei específic en temps real usarem la següent comanda:
+Per veure els logs d'un servei específic en temps real usarem la comanda següent:
 
 ```bash
 docker compose logs --follow uptime-kuma
 ```
 
-Per mostrar només les últimes 50 línies de logs usarem la següent comanda:
+Per mostrar només les últimes 50 línies de logs usarem la comanda següent:
 
 ```bash
 docker compose logs --tail 50
@@ -281,19 +281,19 @@ docker compose logs --tail 50
 
 ### Execució de comandes
 
-Per obrir una shell dins un contenidor usarem la següent comanda:
+Per obrir un shell dins un contenidor usarem la comanda següent:
 
 ```bash
 docker compose exec uptime-kuma sh
 ```
 
-Per executar una comanda concreta dins un contenidor usarem la següent comanda:
+Per executar una comanda concreta dins un contenidor usarem la comanda següent:
 
 ```bash
 docker compose exec uptime-kuma ls -la /app/data
 ```
 
-Per executar una comanda concreta dins un contenidor nou usarem la següent comanda:
+Per executar una comanda concreta dins un contenidor nou usarem la comanda següent:
 
 ```bash
 docker compose run --rm uptime-kuma echo "Hola"
@@ -303,13 +303,13 @@ La diferència entre `exec` i `run` és que `exec` s'executa dins un contenidor 
 
 ### Construcció d'imatges
 
-Per construir, o reconstruir, les imatges dels serveis usarem la següent comanda:
+Per construir, o reconstruir, les imatges dels serveis usarem la comanda següent:
 
 ```bash
 docker compose build
 ```
 
-Per construir les imatges dels serveis sense usar la memòria cau usarem la següent comanda:
+Per construir les imatges dels serveis sense usar la memòria cau usarem la comanda següent:
 
 ```bash
 docker compose build --no-cache
@@ -329,11 +329,11 @@ I també podem especificar un projecte diferent:
 docker compose -p el-meu-projecte up --detach
 ```
 
-El nom del projecte serà usat per Docker Compose per assignar noms als recursos.
+Docker Compose usarà el nom del projecte per assignar noms als recursos.
 
 ### Validació
 
-Abans d'arrencar els serveis, podem comprovar que el fitxer és correcte amb la següent comanda:
+Abans d'arrencar els serveis, podem comprovar que el fitxer és correcte amb la comanda següent:
 
 ```bash
 docker compose config
@@ -358,7 +358,7 @@ Els contenidors segueixen el patró `<projecte>-<servei>-<índex>`:
 
 - `<projecte>`: Nom del projecte (directori, clau `name` o valor de `-p`).
 - `<servei>`: Nom del servei definit al YAML.
-- `<índex>`: Número seqüencial començant per 1.
+- `<índex>`: Número seqüencial que comença per 1.
 
 Per exemple, si el nostre directori es diu `uptime-kuma` i tenim un servei `uptime-kuma`, el contenidor es dirà `uptime-kuma-uptime-kuma-1`. Per evitar aquesta redundància, podem usar `container_name`:
 
@@ -369,9 +369,9 @@ services:
     # ...
 ```
 
-> Com que els noms de contenidor són únics, un servei amb `container_name` no es pot escalar, i.e., no en podem executar més d'una instància. Tampoc podem arrencar dues vegades el mateix projecte amb noms de projecte diferents.
+> Com que els noms de contenidor són únics, un servei amb `container_name` no es pot escalar, és a dir, no en podem executar més d'una instància. Tampoc no podem arrencar dues vegades el mateix projecte amb noms de projecte diferents.
 
-Quant a les xarxes, Compose crea automàticament una xarxa per defecte per a cada projecte amb el nom `<projecte>_default`. Tots els serveis es connecten a aquesta xarxa i poden comunicar-se entre ells usant el nom del servei com a hostname. Podem llistar les xarxes existents amb la següent ordre:
+Quant a les xarxes, Compose crea automàticament una xarxa per defecte per a cada projecte amb el nom `<projecte>_default`. Tots els serveis es connecten a aquesta xarxa i poden comunicar-se entre ells usant el nom del servei com a hostname. Podem llistar les xarxes existents amb la comanda següent:
 
 ```bash
 docker network ls
@@ -384,7 +384,7 @@ NETWORK ID     NAME                   DRIVER    SCOPE
 a1b2c3d4e5f6   uptime-kuma_default    bridge    local
 ```
 
-Els volums amb nom segueixen el patró `<projecte>_<nom-volum>`. Podem llistar els volums existents amb la següent ordre:
+Els volums amb nom segueixen el patró `<projecte>_<nom-volum>`. Podem llistar els volums existents amb la comanda següent:
 
 ```bash
 docker volume ls
@@ -438,17 +438,17 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 En aquest exercici es proposa desplegar [Grafana](https://hub.docker.com/r/grafana/grafana) amb Docker Compose i accedir a la interfície web.
 
-1. Creeu un directori anomenat `grafana-standalone`.
-2. Dins, creau un fitxer `compose.yaml` que defineixi un servei `grafana` amb:
+1. Crea un directori anomenat `grafana-standalone`.
+2. A dins, crea un fitxer `compose.yaml` que defineixi un servei `grafana` amb:
    - Imatge `grafana/grafana:13.4`.
-   - Port 3000 mapejat al port 3000 de l'amfitrió.
+   - Port 3000 assignat al port 3000 de l'amfitrió.
    - Un volum amb nom per persistir les dades de `/var/lib/grafana`.
-3. Arrencau el servei i accediu a `http://localhost:3000/`.
-4. Les [credencials per defecte](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/) són `admin` / `admin`. Opcionalment, usa les variables `GF_SECURITY_ADMIN_USER` and `GF_SECURITY_ADMIN_PASSWORD` per personalitzar-les.
-5. Comprovau que podeu iniciar sessió i que Grafana us demana canviar la contrasenya.
-6. En acabar, eliminau tots els recursos amb `docker compose down --volumes`.
+3. Arrenca el servei i accedeix a `http://localhost:3000/`.
+4. Les [credencials per defecte](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/) són `admin` / `admin`. Opcionalment, usa les variables `GF_SECURITY_ADMIN_USER` i `GF_SECURITY_ADMIN_PASSWORD` per personalitzar-les.
+5. Comprova que pots iniciar sessió i que Grafana et demana canviar la contrasenya.
+6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
-> Consulta la [plana oficial de Grafana al seu web](https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/) per obtenir més informació.
+> Consulta la [documentació oficial de Grafana](https://grafana.com/docs/grafana/latest/setup-grafana/installation/docker/) per obtenir més informació.
 
 {{< details summary="Respostes" >}}
 
@@ -495,17 +495,17 @@ Accedeix a `http://localhost:3000/` i inicia sessió amb les credencials definid
 
 En aquest exercici es proposa desplegar Prometheus i Grafana junts, configurant Grafana per usar Prometheus com a font de dades.
 
-1. Crea un directori anomenat `prometheus-grafana` al teu directori de projectes, e.g., `~/Projects/prometheus-grafana`.
+1. Crea un directori anomenat `prometheus-grafana` al teu directori de projectes, p. ex., `~/Projects/prometheus-grafana`.
 2. Crea un fitxer `compose.yaml` amb dos serveis:
    - `prometheus` amb la imatge `prom/prometheus:v3.17.0` al port 9090.
    - `grafana` amb la imatge `grafana/grafana:13.4` al port 3000.
 3. Arrenca els serveis i comprova que pots accedir a ambdues interfícies.
 4. A Grafana, afegeix Prometheus com a `Data Source`:
-   - Ves a `Connections >  Data Sources > Add data source`.
+   - Ves a `Connections > Data Sources > Add data source`.
    - Selecciona `Prometheus`.
    - A la URL, posa `http://prometheus:9090`.
    - Clica `Save & Test` per verificar la connexió.
-5. Comprovau que la connexió és correcta.
+5. Comprova que la connexió és correcta.
 6. En acabar, elimina tots els recursos amb `docker compose down --volumes`.
 
 > Els serveis dins el mateix projecte Compose es poden comunicar usant el nom del servei com a hostname. Per tant, des de Grafana, Prometheus és accessible a `http://prometheus:9090`.
@@ -552,11 +552,11 @@ Crea el fitxer `compose.yaml` amb el contingut anterior i executa la comanda:
 docker compose up --detach
 ```
 
-Accedeix a les URLs seguents:
+Accedeix a les URL següents:
 
 - Prometheus: `http://localhost:9090`
 - Grafana: `http://localhost:3000`
 
-A Grafana, ves a `Connections > Data Sources > Add data source > Prometheus` i instrodueix la URL `http://prometheus:9090`. El nom `prometheus` funciona perquè ambdós contenidors estan a la mateixa xarxa de Compose i Docker resol el nom del servei automàticament.
+A Grafana, ves a `Connections > Data Sources > Add data source > Prometheus` i introdueix la URL `http://prometheus:9090`. El nom `prometheus` funciona perquè ambdós contenidors estan a la mateixa xarxa de Compose i Docker resol el nom del servei automàticament.
 
 {{< /details >}}

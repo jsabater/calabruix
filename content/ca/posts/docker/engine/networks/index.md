@@ -12,7 +12,7 @@ weight: 60
 slug: xarxes
 ---
 
-Les xarxes Docker permeten crear i gestionar xarxes virtuals que habiliten la comunicació entre contenidors. Aquesta funcionalitat és essencial quan construïm aplicacions multi-contenidor, on diferents serveis (servidor web, aplicació, base de dades) necessiten comunicar-se entre ells de manera segura i aïllada.
+Les xarxes Docker permeten crear i gestionar xarxes virtuals que permeten la comunicació entre contenidors. Aquesta funcionalitat és essencial quan construïm aplicacions multicontenidor, on diferents serveis (servidor web, aplicació, base de dades) necessiten comunicar-se entre ells de manera segura i aïllada.
 
 En aquest article explorarem els tipus de xarxes disponibles, com crear-les i gestionar-les i com connectar contenidors per formar una aplicació completa.
 
@@ -37,7 +37,7 @@ Cada xarxa té un propòsit diferent:
 
 | Controlador | Descripció                                                           | Cas d'ús                                                  |
 |-------------|----------------------------------------------------------------------|-----------------------------------------------------------|
-| `bridge`    | Xarxa privada interna. Els contenidors poden comunicar-se entre ells | Aplicacions multi-contenidor en un sol host               |
+| `bridge`    | Xarxa privada interna. Els contenidors poden comunicar-se entre ells | Aplicacions multicontenidor en un sol amfitrió            |
 | `host`      | El contenidor comparteix la xarxa de l'amfitrió directament          | Aplicacions que necessiten el màxim rendiment de xarxa    |
 | `none`      | El contenidor no té accés a cap xarxa                                | Contenidors que processen dades sense necessitat de xarxa |
 
@@ -57,7 +57,7 @@ El contenidor rep una IP de la xarxa bridge (per exemple, `172.17.0.2`). Tanmate
 docker run --rm alpine:3.24 ping -c 2 nginx-test
 ```
 
-Aquesta comanda fallarà amb "bad address 'nginx-test'" perquè la xarxa bridge per defecte no resol noms de contenidor.
+Aquesta comanda fallarà amb l'error `bad address 'nginx-test'` perquè la xarxa bridge per defecte no resol noms de contenidor.
 
 Netejem abans de continuar:
 
@@ -69,13 +69,13 @@ docker rm --force nginx-test
 
 Per superar les limitacions de la xarxa bridge per defecte, podem crear les nostres pròpies xarxes. Les xarxes definides per l'usuari proporcionen:
 
-- Resolució DNS automàtica, de forma que els contenidors es poden trobar pel seu nom.
+- Resolució DNS automàtica, de manera que els contenidors es poden trobar pel seu nom.
 - Millor aïllament, car només els contenidors de la mateixa xarxa poden comunicar-se.
 - Connexió i desconnexió en calent, car podem afegir o treure contenidors d'una xarxa sense aturar-los.
 
 ### Creació
 
-Per a crear una nova xarxa usarem la comanda `docker network create`, passant el nom de la xarxa com a paràmetre:
+Per crear una nova xarxa usarem la comanda `docker network create`, passant el nom de la xarxa com a paràmetre:
 
 ```bash
 docker network create webapp-network
@@ -100,7 +100,7 @@ docker network create \
 
 ### Gestió
 
-De manera anàloga als volums, l'ordre `docker network` ofereix un conjunt de comandes per gestionar les xarxes.
+De manera anàloga als volums, la comanda `docker network` ofereix un conjunt de subcomandes per gestionar les xarxes.
 
 | Comanda                                          | Descripció                              |
 |--------------------------------------------------|-----------------------------------------|
@@ -146,7 +146,7 @@ PING server-b (172.20.0.3): 56 data bytes
 ...
 ```
 
-Docker gestiona automàticament la resolució DNS dins de la xarxa. Això és fonamental per a aplicacions on els serveis es referencien pel nom, e.g., una aplicació que es connecta a `postgres` o `redis`.
+Docker gestiona automàticament la resolució DNS dins la xarxa. Això és fonamental per a aplicacions on els serveis es referencien pel nom, p. ex., una aplicació que es connecta a `postgres` o `redis`.
 
 Netejem els contenidors creats i la xarxa abans de continuar:
 
@@ -159,7 +159,7 @@ docker network rm test-dns
 
 Construirem una aplicació web amb tres components:
 
-1. **NGINX**: Servidor web que actua com a reverse proxy.
+1. **NGINX**: Servidor web que actua com a proxy invers.
 2. **Python**: Aplicació Python sobre HTTP.
 3. **PostgreSQL**: Base de dades.
 
@@ -268,7 +268,7 @@ docker run --name webapp-app \
   python app.py
 ```
 
-L'aplicació es connecta al port de la base de dades usant el nom del contenidor `webapp-db` com a host. Docker resol aquest nom a la IP correcta dins de la xarxa.
+L'aplicació es connecta al port de la base de dades usant el nom del contenidor `webapp-db` com a host. Docker resol aquest nom a la IP correcta dins la xarxa.
 
 ### Proxy invers
 
@@ -278,7 +278,7 @@ Per al nostre proxy invers crearem un fitxer de configuració `nginx/default.con
 mkdir --parents ~/Projects/webapp-demo/nginx
 ```
 
-Una configuració bàsica d'NGINX per aquest exemple seria:
+Una configuració bàsica d'NGINX per a aquest exemple seria:
 
 ```nginx
 upstream python {
@@ -331,7 +331,7 @@ Hauria de mostrar:
 webapp-db webapp-app webapp-nginx
 ```
 
-I continuant comprovant la comunicació entre els contenidors executant una petició HTTP:
+I continuam comprovant la comunicació entre els contenidors amb una petició HTTP:
 
 ```bash
 curl --silent http://localhost:8080/ | jq
@@ -350,7 +350,7 @@ El resultat serà:
 
 ### Neteja
 
-Per a netejar tots els contenidors, el volum i la xarxa podem usar les següents comandes:
+Per netejar tots els contenidors, el volum i la xarxa podem usar les comandes següents:
 
 ```bash
 docker rm --force webapp-nginx webapp-app webapp-db
@@ -359,30 +359,30 @@ docker volume rm webapp-pgdata
 rm -rf ~/Projects/webapp-demo
 ```
 
-> El següent apartat fa ús d'aquests contenidors per a demostrar com inspeccionar i depurar les xarxes de Docker. Si vols executar les comandes, espera una mica a executar les comandes de neteja.
+> L'apartat següent fa ús d'aquests contenidors per demostrar com inspeccionar i depurar les xarxes de Docker. Si vols executar les comandes, espera una mica a executar les comandes de neteja.
 
 ## Inspecció i depuració
 
-Podem veure les xarxes d'un contenidor amb la següent comanda:
+Podem veure les xarxes d'un contenidor amb la comanda següent:
 
 ```bash
 docker inspect webapp-app \
   --format '{{json .NetworkSettings.Networks}}' | jq
 ```
 
-Podem veure els contenidors d'una xarxa amb la següent comanda:
+Podem veure els contenidors d'una xarxa amb la comanda següent:
 
 ```bash
 docker network inspect webapp-net
 ```
 
-Podem comprovar la connectivitat des de dins amb la següent comanda:
+Podem comprovar la connectivitat des de dins amb la comanda següent:
 
 ```bash
 docker exec -it webapp-db sh -c "ping -c 2 webapp-app"
 ```
 
-Podem verificar ports oberts des de dins d'un contenidor amb la següent comanda:
+Podem verificar ports oberts des de dins un contenidor amb la comanda següent:
 
 ```bash
 docker exec -it webapp-db bash \
@@ -398,9 +398,9 @@ Podem connectar un contenidor existent a una xarxa addicional sense aturar-lo:
 docker network connect webapp-net existing-container
 ```
 
-Això és útil, per exemple, per a:
+Això és útil, per exemple, per:
 
-- Afegir un contenidor de monitorització a una xarxa existent.
+- Afegir un contenidor de monitoratge a una xarxa existent.
 - Connectar temporalment un contenidor de depuració.
 - Migrar contenidors entre xarxes.
 
@@ -421,17 +421,17 @@ docker run --rm --network host nginx:1.30-alpine
 Amb `--network host`:
 
 - El contenidor no obté una IP pròpia.
-- El port 80 de NGINX està directament accessible a l'amfitrió (sense necessitat de `--publish`).
+- El port 80 d'NGINX està directament accessible a l'amfitrió (sense necessitat de `--publish`).
 - No hi ha traducció de ports (NAT).
 
 Casos d'ús:
 
 - Aplicacions que necessiten el màxim rendiment de xarxa.
-- Contenidors que necessiten veure tot el tràfic de xarxa de l'amfitrió.
+- Contenidors que necessiten veure tot el trànsit de xarxa de l'amfitrió.
 - Situacions on la traducció de ports és problemàtica.
 
 {{< alert >}}
-La xarxa `host` només funciona a Linux. A MacOS i Windows, Docker s'executa dins d'una màquina virtual, per la qual cosa `--network host` connecta el contenidor a la xarxa de la VM, no a la de l'amfitrió real.
+La xarxa `host` només funciona a Linux. A macOS i Windows, Docker s'executa dins una màquina virtual, per la qual cosa `--network host` connecta el contenidor a la xarxa de la VM, no a la de l'amfitrió real.
 {{< /alert >}}
 
 ## La xarxa none
@@ -442,11 +442,11 @@ El driver `none` desconnecta completament el contenidor de qualsevol xarxa:
 docker run --rm --network none alpine:3.24 ip addr
 ```
 
-El contenidor només tendrà la interfície de loopback (`lo`). Això és útil, per exemple, per a:
+El contenidor només tendrà la interfície de loopback (`lo`). Això és útil, per exemple, per:
 
 - Processar dades sensibles sense risc d'exfiltració per xarxa.
 - Executar tasques que no necessiten connectivitat.
-- Màxim aïllament per seguretat.
+- Obtenir el màxim aïllament per seguretat.
 
 ## Exercicis pràctics
 
@@ -464,7 +464,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 6. Usa `docker network inspect` per veure els dos contenidors connectats.
 7. Neteja tots els recursos.
 
-> Pista: A Adminer, el camp "Server" ha de ser el nom del contenidor de MariaDB.
+> Pista: A Adminer, el camp «Server» ha de ser el nom del contenidor de MariaDB.
 
 ### Exercici 2
 

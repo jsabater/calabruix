@@ -22,7 +22,7 @@ En automatitzar el procés de creació d'imatges, els Dockerfiles garanteixen la
 
 ## Primera imatge
 
-Comencem amb un exemple senzill. Crearem una imatge de PostgreSQL que inclogui un script d'inicialització. Comencem creant el següent fitxer `Dockerfile`:
+Comencem amb un exemple senzill. Crearem una imatge de PostgreSQL que inclogui un script d'inicialització. Comencem creant el fitxer `Dockerfile` següent:
 
 ```dockerfile
 FROM postgres:18-alpine
@@ -46,7 +46,7 @@ VALUES ('Teclat mecànic', 89.99),
        ('Monitor 27 polzades', 299.00);
 ```
 
-Per construir la imatge, usem la comanda `docker build`:
+Per construir la imatge, usam la comanda `docker build`:
 
 ```bash
 docker build --tag mypg:1.0 .
@@ -57,7 +57,7 @@ docker build --tag mypg:1.0 .
 | `--tag mypg:1.0` | Assigna un nom i etiqueta a la imatge        |
 | `.`              | El context de construcció (directori actual) |
 
-Un cop construïda, podem veure la imatge amb `docker images` i executar-la:
+Una vegada construïda, podem veure la imatge amb `docker images` i executar-la:
 
 ```bash
 docker run --name pg-custom \
@@ -96,7 +96,7 @@ Executa comandes durant la construcció de la imatge. Cada `RUN` crea una nova c
 
 ```dockerfile
 # Nota: En entorns de producció, es recomana fixar les versions dels paquets
-# (e.g., curl=8.14.1-2+deb13u2) per garantir builds reproduïbles.
+# (p. ex., curl=8.14.1-2+deb13u2) per garantir builds reproduïbles.
 # Aquí ometem la versió per simplicitat i per evitar que l'exemple quedi obsolet.
 RUN apt-get update && \
     apt-get install --yes --no-install-recommends curl && \
@@ -117,7 +117,7 @@ COPY requirements.txt /app/
 COPY src/ /app/src/
 ```
 
-`ADD` és similar però té funcionalitats addicionals: pot extreure arxius comprimits i descarregar fitxers d'URLs:
+`ADD` és similar però té funcionalitats addicionals: pot extreure arxius comprimits i descarregar fitxers d'URL:
 
 ```dockerfile
 ADD config.tar.gz /app/config/
@@ -244,7 +244,7 @@ venv
 .venv
 *.md
 !README.md
-docker-compose*.yml
+compose*.yaml
 Dockerfile*
 ```
 
@@ -254,9 +254,9 @@ Excloure fitxers innecessaris:
 - Accelera la construcció.
 - Evita copiar fitxers sensibles (com `.env` amb secrets).
 
-## Capes i cache
+## Capes i memòria cau
 
-Cada instrucció del Dockerfile crea una **capa** a la imatge. Docker manté una cache d'aquestes capes i les reutilitza si no han canviat:
+Cada instrucció del Dockerfile crea una **capa** a la imatge. Docker manté una memòria cau d'aquestes capes i les reutilitza si no han canviat:
 
 ```
 Step 1/7 : FROM python:3.14-slim
@@ -271,23 +271,23 @@ Step 5/7 : COPY src/ /app/
  ---> 7a8b9c0d1e2f   # Nova capa (el codi ha canviat)
 ```
 
-Per aprofitar la cache, hem d'ordenar les instruccions de manco a més propenses a canviar:
+Per aprofitar la memòria cau, hem d'ordenar les instruccions de manco a més propenses a canviar:
 
-1. Instruccions base, e.g., `FROM`, `WORKDIR`.
-2. Dependències, e.g., `COPY requirements.txt`, `RUN pip install`.
-3. Codi de l'aplicació, e.g., `COPY src/ /app/`.
+1. Instruccions base, p. ex., `FROM`, `WORKDIR`.
+2. Dependències, p. ex., `COPY requirements.txt`, `RUN pip install`.
+3. Codi de l'aplicació, p. ex., `COPY src/ /app/`.
 
-Si copiam tot el codi abans d'instal·lar les dependències, qualsevol canvi al codi invalidaria la cache de les dependències.
+Si copiam tot el codi abans d'instal·lar les dependències, qualsevol canvi al codi invalidaria la memòria cau de les dependències.
 
 ## Exemple complet
 
 Per posar en pràctica tot el que hem après, construirem una imatge per a una aplicació web real: una API REST amb [Django Ninja](https://django-ninja.dev/) servida amb [Uvicorn](https://www.uvicorn.org/).
 
-Django Ninja és un framework per construir APIs REST amb Django, inspirat en FastAPI. Utilitza *type hints* de Python per validar dades automàticament i genera documentació interactiva ([Swagger](https://swagger.io/)/[OpenAPI](https://swagger.io/specification/)) sense configuració addicional. Uvicorn és un servidor ASGI lleuger i ràpid, ideal per servir aplicacions Django modernes.
+Django Ninja és un framework per construir API REST amb Django, inspirat en FastAPI. Utilitza *type hints* de Python per validar dades automàticament i genera documentació interactiva ([Swagger](https://swagger.io/)/[OpenAPI](https://swagger.io/specification/)) sense configuració addicional. Uvicorn és un servidor ASGI lleuger i ràpid, ideal per servir aplicacions Django modernes.
 
 ### Preparació
 
-{{< icon "download" >}} Descarrega [l'arxiu de l'aplicació d'exemple](/downloads/docker/engine/dockerfiles/myapi.tar.gz) al teu directori de projectes, e.g., `~/Projects`. Un pic descarregat, extreu-lo i accedeix al directori:
+{{< icon "download" >}} Descarrega [l'arxiu de l'aplicació d'exemple](/downloads/docker/engine/dockerfiles/myapi.tar.gz) al teu directori de projectes, p. ex., `~/Projects`. Un pic descarregat, extreu-lo i accedeix al directori:
 
 ```bash
 cd ~/Projects
@@ -402,7 +402,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # Evitar que Python usi un buffer de sortida i poder, així, veure els logs en temps real
 ENV PYTHONUNBUFFERED=1
 
-# Crear directori de treball
+# Crear directori de feina
 WORKDIR /app
 
 # Instal·lar dependències del sistema
@@ -415,7 +415,7 @@ RUN apt-get update && \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Crear usuari de sistema sense directori de treball ni shell
+# Crear usuari de sistema sense directori personal ni shell
 RUN useradd --system --no-create-home \
     --shell /usr/sbin/nologin appuser
 
@@ -434,13 +434,13 @@ HEALTHCHECK --interval=30s --timeout=10s \
   CMD curl --fail http://localhost:8000/api/health || exit 1
 
 # Comanda per defecte usant exec form per permetre que els senyals,
-# e.g., `SIGTERM`, arribin directament a l'aplicació, i.e., `uvicorn`.
+# p. ex., `SIGTERM`, arribin directament a l'aplicació, és a dir, `uvicorn`.
 CMD ["uvicorn", "myapi.asgi:application", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-> En entorns de producció, es recomana fixar les versions dels paquets, e.g., `curl=8.14.1-2+deb13u2`, per garantir builds reproduïbles. Al `Dockerfile` anterior ometem la versió per simplicitat i per evitar que l'exemple quedi aviat obsolet.
+> En entorns de producció, es recomana fixar les versions dels paquets, p. ex., `curl=8.14.1-2+deb13u2`, per garantir builds reproduïbles. Al `Dockerfile` anterior ometem la versió per simplicitat i per evitar que l'exemple quedi aviat obsolet.
 
-Observa com aprofitam la cache de Docker: primer copiam el fitxer `requirements.txt` i instal·lam les dependències, i després copiam el codi de l'aplicació. D'aquesta manera, si només canviam el codi, Docker reutilitzarà la capa de les dependències.
+Observa com aprofitam la memòria cau de Docker: primer copiam el fitxer `requirements.txt` i instal·lam les dependències, i després copiam el codi de l'aplicació. D'aquesta manera, si només canviam el codi, Docker reutilitzarà la capa de les dependències.
 
 ### Construcció i execució
 
@@ -462,7 +462,7 @@ Provam l'endpoint `/api/health`:
 curl http://localhost:8000/api/health
 ```
 
-Hauríem d'obtenir la següent sortida:
+Hauríem d'obtenir la sortida següent:
 
 ```json
 {"status": "ok"}
@@ -474,7 +474,7 @@ Provam l'endpoint `/api/hello`:
 curl http://localhost:8000/api/hello
 ```
 
-Hauríem d'obtenir la següent sortida:
+Hauríem d'obtenir la sortida següent:
 
 ```json
 {"message": "Hola des de Django Ninja!"}
@@ -504,7 +504,7 @@ Els **multi-stage builds** permeten usar múltiples instruccions `FROM` en un so
 
 - Reduir la mida de la imatge final, car les eines de construcció no s'inclouen a la imatge de producció.
 - Separar les fases de construcció i execució.
-- Millorar la seguretat, car manco eines a la imatge final significa menor superfície d'atac.
+- Millorar la seguretat, car manco eines a la imatge final signifiquen una superfície d'atac més petita.
 
 ### Exemple amb Go
 
@@ -514,7 +514,7 @@ Go (també conegut com Golang) és un llenguatge de programació compilat, desen
 
 Aquest binari és **autocontingut**: inclou tot el necessari per executar-se, sense dependències externes. Això fa que les aplicacions Go siguin ideals per a contenidors, ja que la imatge final pot ser extremadament petita.
 
-El compilador de Go, però, ocupa centenars de megabytes. No té sentit incloure'l a la imatge de producció, on només necessitem el binari resultant. Els multi-stage builds resolen aquest problema: una primera etapa compila el codi amb el SDK de Go i una segona etapa copia només el binari a una imatge mínima com Alpine.
+El compilador de Go, però, ocupa centenars de megabytes. No té sentit incloure'l a la imatge de producció, on només necessitam el binari resultant. Els multi-stage builds resolen aquest problema: una primera etapa compila el codi amb el SDK de Go i una segona etapa copia només el binari a una imatge mínima com Alpine.
 
 ```dockerfile
 # Etapa 1: Construcció
@@ -539,7 +539,7 @@ La imatge final només conté el binari compilat i Alpine, sense el compilador d
 
 ### Exemple amb Django
 
-En aplicacions web modernes, és habitual separar el backend, e.g., fet amb [Django](https://www.djangoproject.com/), del frontend, e.g., fet amb [React](https://reactjs.org/) o [Vue](https://vuejs.org/). El frontend es desenvolupa amb eines de l'ecosistema [Node.js](https://nodejs.org/) i es compila a fitxers estàtics (HTML, JavaScript i CSS) que Django serveix en producció.
+En aplicacions web modernes, és habitual separar el backend, p. ex., fet amb [Django](https://www.djangoproject.com/), del frontend, p. ex., fet amb [React](https://reactjs.org/) o [Vue](https://vuejs.org/). El frontend es desenvolupa amb eines de l'ecosistema [Node.js](https://nodejs.org/) i es compila a fitxers estàtics (HTML, JavaScript i CSS) que Django serveix en producció.
 
 Aquest procés de compilació requereix Node.js i pot generar un directori `node_modules` molt gran. No té sentit incloure tot això a la imatge final, que només necessita Python i els fitxers ja compilats.
 
@@ -593,7 +593,7 @@ La imatge final no inclou Node.js ni les dependències de desenvolupament del fr
 
 Les imatges Docker que construïm tenen un impacte directe en la seguretat, el rendiment i la mantenibilitat de les nostres aplicacions. Una imatge mal construïda pot ser innecessàriament gran, vulnerable a atacs o difícil de depurar quan sorgeixen problemes.
 
-Les següents pràctiques provenen de l'experiència acumulada de la comunitat i les recomanacions oficials de Docker. No són regles rígides, però seguir-les ens estalviarà problemes a llarg termini.
+Les pràctiques següents provenen de l'experiència acumulada de la comunitat i les recomanacions oficials de Docker. No són regles rígides, però seguir-les ens estalviarà problemes a llarg termini.
 
 **Usar imatges base oficials i específiques**
 
@@ -601,23 +601,23 @@ Hem d'usar `python:3.14-slim` en lloc de `python:latest`. L'etiqueta `latest` ca
 
 **Minimitzar el nombre de capes**
 
-Cada instrucció `RUN`, `COPY` i `ADD` crea una nova capa a la imatge. Combinar comandes relacionades en un sol `RUN` redueix el nombre de capes i la mida final. Per exemple, instal·lar paquets i netejar la cache en la mateixa instrucció evita que la cache quedi "atrapada" en una capa intermèdia.
+Cada instrucció `RUN`, `COPY` i `ADD` crea una nova capa a la imatge. Combinar comandes relacionades en un sol `RUN` redueix el nombre de capes i la mida final. Per exemple, instal·lar paquets i netejar la memòria cau en la mateixa instrucció evita que la memòria cau quedi «atrapada» en una capa intermèdia.
 
-**Aprofitar la cache de construcció**
+**Aprofitar la memòria cau de construcció**
 
-Docker guarda en cache cada capa i la reutilitza si no ha canviat. Hem d'ordenar les instruccions de manco a més propenses a canviar: primer les dependències del sistema, després les dependències de l'aplicació i, finalment, el codi font. D'aquesta manera, un canvi al codi no invalida la cache de les dependències.
+Docker guarda en memòria cau cada capa i la reutilitza si no ha canviat. Hem d'ordenar les instruccions de manco a més propenses a canviar: primer les dependències del sistema, després les dependències de l'aplicació i, finalment, el codi font. D'aquesta manera, un canvi al codi no invalida la memòria cau de les dependències.
 
 **No executar com a root**
 
-Per defecte, els processos dins d'un contenidor s'executen com a `root`. Si un atacant aconsegueix explotar una vulnerabilitat de l'aplicació, tendrà privilegis de `root` dins del contenidor, facilitant una possible escapada cap a l'amfitrió. Crear un usuari de sistema sense privilegis i usar la instrucció `USER` mitiga aquest risc.
+Per defecte, els processos dins un contenidor s'executen com a `root`. Si un atacant aconsegueix explotar una vulnerabilitat de l'aplicació, tendrà privilegis de `root` dins el contenidor, cosa que facilita una possible fuga cap a l'amfitrió. Crear un usuari de sistema sense privilegis i usar la instrucció `USER` mitiga aquest risc.
 
 **Usar `.dockerignore`**
 
-El context de construcció és tot el que Docker envia al daemon per construir la imatge. Sense un fitxer `.dockerignore`, Docker envia tot el directori, incloent `.git`, entorns virtuals, i fitxers temporals. Això alenteix la construcció i pot filtrar informació sensible a la imatge.
+El context de construcció és tot el que Docker envia al daemon per construir la imatge. Sense un fitxer `.dockerignore`, Docker envia tot el directori, inclosos `.git`, entorns virtuals i fitxers temporals. Això alenteix la construcció i pot filtrar informació sensible a la imatge.
 
 **Netejar després d'instal·lar**
 
-Les eines de gestió de paquets mantenen caus per accelerar futures instal·lacions. Dins d'un contenidor, aquestes caus són inútils i ocupen espai. Eliminar-les a la mateixa instrucció `RUN` on instal·lem els paquets redueix la mida de la imatge.
+Les eines de gestió de paquets mantenen memòries cau per accelerar futures instal·lacions. Dins un contenidor, aquestes memòries cau són inútils i ocupen espai. Eliminar-les a la mateixa instrucció `RUN` on instal·lam els paquets redueix la mida de la imatge.
 
 **Usar multi-stage builds**
 
@@ -625,11 +625,11 @@ Separar la construcció de l'execució permet tenir imatges finals lleugeres. Le
 
 **Documentar amb LABEL**
 
-Les etiquetes (`LABEL`) afegeixen metadades a la imatge: autor, versió, descripció, URL del repositori. Aquesta informació és útil per a la gestió d'imatges i l'automatització de pipelines CI/CD.
+Les etiquetes (`LABEL`) afegeixen metadades a la imatge: autor, versió, descripció, URL del repositori. Aquesta informació és útil per a la gestió d'imatges i l'automatització de conductes de CI/CD.
 
 **Definir HEALTHCHECK**
 
-Sense un `HEALTHCHECK`, Docker només sap si el procés principal està en execució, però no si l'aplicació funciona correctament. Un procés pot estar viu però bloquejat o en un estat inconsistent. El *health check* permet a Docker detectar aquests casos i actuar en conseqüència, e.g., reiniciar el contenidor, treure'l del balancejador de càrrega, etc.
+Sense un `HEALTHCHECK`, Docker només sap si el procés principal està en execució, però no si l'aplicació funciona correctament. Un procés pot estar viu però bloquejat o en un estat inconsistent. El *health check* permet a Docker detectar aquests casos i actuar en conseqüència, p. ex., reiniciar el contenidor, treure'l del balancejador de càrrega, etc.
 
 **Especificar versions de les dependències**
 
@@ -647,7 +647,7 @@ La idea és organitzar les instruccions en tres blocs lògics: primer la configu
 | 2     | `LABEL`              | Metadades: autor, versió, descripció                     |
 | 3     | `ARG`                | Variables disponibles només durant la construcció        |
 | 4     | `ENV`                | Variables d'entorn disponibles en construcció i execució |
-| 5     | `WORKDIR`            | Directori de treball per a les instruccions següents     |
+| 5     | `WORKDIR`            | Directori de feina per a les instruccions següents       |
 | 6     | `RUN`                | Instal·lació de paquets i configuració del sistema       |
 | 7     | `COPY` / `ADD`       | Codi de l'aplicació i fitxers necessaris                 |
 | 8     | `USER`               | Usuari amb què s'executarà el contenidor                 |
@@ -655,18 +655,18 @@ La idea és organitzar les instruccions en tres blocs lògics: primer la configu
 | 10    | `HEALTHCHECK`        | Comanda per verificar l'estat del servei                 |
 | 11    | `CMD` / `ENTRYPOINT` | Comanda que s'executa en iniciar el contenidor           |
 
-Aquesta ordenació també té un benefici pràctic: les instruccions que canvien amb manco freqüència (imatge base, dependències del sistema) es troben a dalt, mentre que les que canvien més sovint (codi de l'aplicació, configuració d'execució) es troben a baix. Això maximitza l'aprofitament de la cache de Docker.
+Aquesta ordenació també té un benefici pràctic: les instruccions que canvien amb manco freqüència (imatge base, dependències del sistema) es troben a dalt, mentre que les que canvien més sovint (codi de l'aplicació, configuració d'execució) es troben a baix. Això maximitza l'aprofitament de la memòria cau de Docker.
 
 Cal tenir en compte que és una convenció, no una obligació. Docker processarà les instruccions correctament independentment de l'ordre (amb l'excepció de `FROM`, que ha de ser la primera). Tanmateix, seguir aquesta estructura fa que els Dockerfiles siguin més fàcils de llegir i mantenir, especialment en equips on múltiples persones hi fan feina.
 
 ## Comandes útils
 
-En aquest apartat pots trobar un llistat de les comandes utilitzades per construir i gestionar imatges, a mode de resum del que hem vist en aquest article.
+En aquest apartat pots trobar un llistat de les comandes utilitzades per construir i gestionar imatges, a tall de resum del que hem vist en aquest article.
 
 | Comanda                                 | Descripció                        |
 |-----------------------------------------|-----------------------------------|
 | `docker build --tag nom:etiqueta .`     | Construir una imatge              |
-| `docker build --no-cache .`             | Construir sense cache             |
+| `docker build --no-cache .`             | Construir sense memòria cau       |
 | `docker build --file Dockerfile.prod .` | Usar un Dockerfile diferent       |
 | `docker history nom:etiqueta`           | Veure les capes d'una imatge      |
 | `docker image inspect nom:etiqueta`     | Informació detallada de la imatge |
@@ -678,7 +678,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 
-**Imatge personalitzada de Nginx**
+**Imatge personalitzada d'NGINX**
 
 1. Crea un directori de projecte amb un fitxer `index.html` personalitzat i un fitxer `nginx.conf` amb una configuració bàsica.
 2. Escriu un Dockerfile que:
@@ -686,8 +686,8 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
    - Copiï el fitxer HTML al directori corresponent
    - Copiï la configuració personalitzada
    - Defineixi un `HEALTHCHECK`
-   - Inclogui senglars etiquetes `LABEL` amb el teu nom i la data
-3. Construeix la imatge amb el tag `mynginx:1.0`.
+   - Inclogui sengles etiquetes `LABEL` amb el teu nom i la data
+3. Construeix la imatge amb l'etiqueta `mynginx:1.0`.
 4. Executa un contenidor i verifica que serveix el contingut personalitzat.
 5. Usa `docker history` per veure les capes de la imatge.
 6. Elimina el contenidor i la imatge.
@@ -696,7 +696,7 @@ Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 **Multi-stage build amb aplicació Java**
 
-1. Crea una aplicació Java mínima (un "Hello World" que s'executi contínuament mostrant l'hora cada 5 segons).
+1. Crea una aplicació Java mínima (un «Hello World» que s'executi contínuament mostrant l'hora cada 5 segons).
 2. Escriu un Dockerfile multi-stage que:
    - Etapa 1: Usi `maven:3.9-eclipse-temurin-25` per compilar l'aplicació
    - Etapa 2: Usi `eclipse-temurin:25-jre-alpine` per executar-la

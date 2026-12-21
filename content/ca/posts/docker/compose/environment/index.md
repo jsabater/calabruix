@@ -12,15 +12,15 @@ weight: 20
 slug: variables-entorn
 ---
 
-A l'article anterior vam veure com definir serveis amb Docker Compose i com passar variables d'entorn directament al fitxer `compose.yaml`. Aquesta aproximació funciona per a exemples senzills, però quan fem feina amb aplicacions reals que requereixen credencials de bases de dades, claus API o configuracions específiques per entorn, necessitam una estratègia més robusta.
+A l'article anterior vàrem veure com definir serveis amb Docker Compose i com passar variables d'entorn directament al fitxer `compose.yaml`. Aquesta aproximació funciona per a exemples senzills, però quan fem feina amb aplicacions reals que requereixen credencials de bases de dades, claus API o configuracions específiques per a cada entorn, necessitam una estratègia més robusta.
 
 Incrustar credencials directament al fitxer de configuració és una pràctica perillosa: si versionam el fitxer amb Git, les credencials quedaran exposades a l'historial del repositori per sempre. A més, fa difícil reutilitzar la mateixa configuració en diferents entorns (desenvolupament, proves, producció) sense haver de modificar el fitxer cada vegada.
 
 Docker Compose ofereix diverses eines per gestionar la configuració de manera segura i flexible: variables d'entorn en línia, fitxers `.env`, la directiva `env_file` i interpolació de variables. En aquest article explorarem cadascuna d'aquestes opcions i les seves aplicacions pràctiques.
 
-## Variables d'entorn inline
+## Variables d'entorn en línia
 
-La manera més directa de passar variables d'entorn a un contenidor és usant la clau `environment` dins la definició del servei. Aquesta clau accepta dos formats, mapa i llista, ambdós equivalents. Com que el format mapa, o diccionari, es més legible, usarem el format mapa per a tots els exemples d'aquesta sèrie.
+La manera més directa de passar variables d'entorn a un contenidor és usar la clau `environment` dins la definició del servei. Aquesta clau accepta dos formats, mapa i llista, ambdós equivalents. Com que el format mapa, o diccionari, és més llegible, l'usarem a tots els exemples d'aquesta sèrie.
 
 Exemple:
 
@@ -61,7 +61,7 @@ La sintaxi dels fitxers `.env` és senzilla:
 
 **Interpolació de variables**
 
-Un cop definides les variables al fitxer `.env`, podem usar-les dins el `compose.yaml` amb la sintaxi `${VARIABLE}`:
+Una vegada definides les variables al fitxer `.env`, podem usar-les dins el `compose.yaml` amb la sintaxi `${VARIABLE}`:
 
 ```yaml
 services:
@@ -141,7 +141,7 @@ Aquestes variables estaran disponibles dins el contenidor però no seran visible
 | Característica                      | Fitxer `.env`                    | Directiva `env_file`             |
 |-------------------------------------|----------------------------------|----------------------------------|
 | Propòsit                            | Interpolació dins `compose.yaml` | Injectar variables al contenidor |
-| Carrega automàtica                  | Sí (si es diu `.env`)            | No, cal especificar-ho           |
+| Càrrega automàtica                  | Sí (si es diu `.env`)            | No, cal especificar-ho           |
 | Variables visibles a Compose        | Sí                               | No                               |
 | Variables disponibles al contenidor | Només si s'interpolen            | Sí, totes                        |
 
@@ -169,7 +169,7 @@ Quan Compose substitueix `${VARIABLE}`, cerca el valor en aquest ordre (de major
 2. Fitxer especificat amb `--env-file`.
 3. Fitxer `.env` al directori del projecte, que només es llegeix si no hem usat `--env-file`.
 
-Aquesta jerarquia permet sobreescriure valors sense modificar els fitxers de configuració. El següent exemple sobreescriu temporalment una variable que el `compose.yaml` interpola:
+Aquesta jerarquia permet sobreescriure valors sense modificar els fitxers de configuració. L'exemple següent sobreescriu temporalment una variable que el `compose.yaml` interpola:
 
 ```bash
 POSTGRES_PASSWORD=noupassword docker compose up --detach
@@ -195,7 +195,7 @@ Docker Compose predefineix algunes variables que podem usar per personalitzar el
 | `COMPOSE_PROJECT_NAME` | Nom del projecte (per defecte, el nom del directori) |
 | `COMPOSE_FILE`         | Ruta al fitxer de configuració                       |
 | `COMPOSE_PROFILES`     | Perfils actius (els veurem a un article posterior)   |
-| `DOCKER_HOST`          | Socket de Docker a usar                              |
+| `DOCKER_HOST`          | Socket de Docker que s'usa                           |
 
 Per exemple, per executar el mateix projecte amb un nom diferent:
 
@@ -247,7 +247,7 @@ POSTGRES_PASSWORD=Xk9mP2vL8nQ4wR7j
 POSTGRES_DB=docmost
 ```
 
-Podem usar OpenSSL per a generar secrets aleatoris. La següent comanda genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
+Podem usar OpenSSL per generar secrets aleatoris. La comanda següent genera una cadena de caràcters alfanumèrics, eliminant `/`, `=` i `+` perquè són part de l'alfabet [Base64](https://ca.wikipedia.org/wiki/Base64):
 
 ```bash
 openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
@@ -255,7 +255,7 @@ openssl rand -base64 25 | tr --delete /=+ | cut --characters -32
 
 ### Fitxer `.gitignore`
 
-Per evitar que les credencials es pugin al repositori Git ens assegurarem que el nostre fitxer `.gitignore` inclogui les següents línies:
+Per evitar que les credencials es pugin al repositori Git ens assegurarem que el nostre fitxer `.gitignore` inclogui les línies següents:
 
 ```gitignore
 .env
@@ -323,7 +323,7 @@ mkdir --parents ~/Projects/docmost
 cd ~/Projects/docmost
 ```
 
-Després de crear-hi a dins tots els fitxers especificats en els anteriors apartats, arrenquem els serveis:
+Després de crear-hi a dins tots els fitxers especificats en els apartats anteriors, arrencam els serveis:
 
 ```bash
 docker compose up --detach
@@ -334,13 +334,13 @@ docker compose up --detach
 Per concloure, algunes recomanacions per gestionar la configuració de manera segura i mantenible:
 
 **Seguretat:**
-- Mai versionis fitxers `.env` amb credencials reals.
+- No versionis mai fitxers `.env` amb credencials reals.
 - Usa `.env.example` per documentar les variables necessàries.
 - Genera secrets aleatoris amb `openssl` o similar.
 - Afegeix `.env` al `.gitignore` del projecte.
 
 **Organització:**
-- Manté fitxers `.env` separats per entorn, e.g., `.env.production`.
+- Manté fitxers `.env` separats per a cada entorn, p. ex., `.env.production`.
 - Documenta cada variable amb comentaris.
 - Usa noms de variables descriptius i en majúscules.
 
@@ -351,7 +351,7 @@ Per concloure, algunes recomanacions per gestionar la configuració de manera se
 
 ## Exercicis
 
-Es proposen dos exercicis pràctics per facilitar l’aprenentatge progressiu.
+Es proposen dos exercicis pràctics per facilitar l'aprenentatge progressiu.
 
 ### Exercici 1
 

@@ -14,7 +14,7 @@ slug: serveis
 
 Fins ara hem fet feina amb contenidors individuals (`docker run`) i amb grups de contenidors definits en un fitxer (`docker compose`). A Docker Swarm, el concepte central és el **servei**.
 
-Un servei és una abstracció de més alt nivell que un contenidor. Quan cream un servei, definim l'**estat desitjat**: quina imatge utilitzar, quantes rèpliques volem, quins ports exposar, etc. Docker Swarm s'encarrega de mantenir aquest estat, creant o eliminant contenidors automàticament segons calgui.
+Un servei és una abstracció de nivell més alt que un contenidor. Quan cream un servei, definim l'**estat desitjat**: quina imatge utilitzar, quantes rèpliques volem, quins ports exposar, etc. Docker Swarm s'encarrega de mantenir aquest estat, creant o eliminant contenidors automàticament segons calgui.
 
 ## Contenidor vs servei
 
@@ -67,9 +67,9 @@ La comanda bàsica per crear un servei és `docker service create`. Com a mínim
 docker service create --name web nginx:1.29
 ```
 
-Això crea un servei amb una sola rèplica. Per defecte, el servei no publica cap port, així que només és accessible des de dins del clúster.
+Això crea un servei amb una sola rèplica. Per defecte, el servei no publica cap port, així que només és accessible des de dins el clúster.
 
-La següent taula presenta les opcions més comunes de la comanda `docker service create`:
+La taula següent presenta les opcions més comunes de la comanda `docker service create`:
 
 | Opció         | Descripció                                      |
 |:--------------|:------------------------------------------------|
@@ -95,11 +95,11 @@ docker service create \
   myapp/api:1.0
 ```
 
-Aquesta comanda crea un servei amb el nom `api` i amb dues rèpliques. El port 8080 del contenidor es publica al port 8080 de tots els nodes. A més, defineix dues variables d'entorn, `ENV` i `DB_HOST`, i connecta el servei a la xarxa `backend`, que ha d'existir prèviament. També munta el volum `api-data` al directori `/data` dins el contenidor. I ho fa usant la imatge `myapp/api` amb el tag `1.0`.
+Aquesta comanda crea un servei amb el nom `api` i amb dues rèpliques. El port 8080 del contenidor es publica al port 8080 de tots els nodes. A més, defineix dues variables d'entorn, `ENV` i `DB_HOST`, i connecta el servei a la xarxa `backend`, que ha d'existir prèviament. També munta el volum `api-data` al directori `/data` dins el contenidor. I ho fa usant la imatge `myapp/api` amb l'etiqueta `1.0`.
 
 ## Inspeccionar serveis
 
-Un cop creat un servei, podem veure'l i obtenir-ne informació detallada. Començaríem amb un llistat dels serveis disponibles:
+Una vegada creat un servei, podem veure'l i obtenir-ne informació detallada. Començaríem amb un llistat dels serveis disponibles:
 
 ```bash
 docker service ls
@@ -129,13 +129,13 @@ ghi789         web.3   nginx:1.29   node3   Running         Running 2 minutes ag
 
 Cada tasca té un nom format pel nom del servei i un número seqüencial (`web.1`, `web.2`, `web.3`).
 
-Per obtenir informació detallada en format JSON usam la següent comanda:
+Per obtenir informació detallada en format JSON usam la comanda següent:
 
 ```bash
 docker service inspect web
 ```
 
-Si volem un resum en un format llegible afegirem el paràmetre `--pretty`:
+Si volem un resum en un format llegible, afegirem el paràmetre `--pretty`:
 
 ```bash
 docker service inspect --pretty web
@@ -152,17 +152,17 @@ Docker Swarm suporta dos modes de desplegament per als serveis:
 
 **Mode replicated**
 
-És el mode per defecte. Tu especifiques quantes rèpliques vols i Swarm les distribueix entre els nodes disponibles:
+És el mode per defecte. Especificam quantes rèpliques volem i Swarm les distribueix entre els nodes disponibles:
 
 ```bash
 docker service create --name web --replicas 3 nginx
 ```
 
-Si tens 3 nodes i 3 rèpliques, normalment s'executarà una rèplica a cada node. Però si tens 2 nodes i 3 rèpliques, un node tendrà 2 rèpliques.
+Si tenim 3 nodes i 3 rèpliques, normalment s'executarà una rèplica a cada node. Però si tenim 2 nodes i 3 rèpliques, un node tendrà 2 rèpliques.
 
 **Mode global**
 
-Útil per a serveis que han d'executar-se a tots els nodes, com agents de monitorització o col·lectors de logs:
+Útil per a serveis que han d'executar-se a tots els nodes, com agents de monitoratge o col·lectors de logs:
 
 ```bash
 docker service create --name node-exporter --mode global prom/node-exporter
@@ -220,7 +220,7 @@ docker service scale web=5
 docker service scale web=2
 ```
 
-Alternativament, pots usar `docker service update`:
+Alternativament, podem usar `docker service update`:
 
 ```bash
 docker service update --replicas 5 web
@@ -232,17 +232,17 @@ Fins i tot podem escalar múltiples serveis alhora:
 docker service scale web=5 api=3
 ```
 
-Quan escalam cap amunt, Swarm crea noves tasques i les distribueix entre els nodes disponibles seguint una estratègia de repartiment equilibrat (*spread*): prioritza els nodes amb manco tasques del mateix servei per aconseguir una distribució uniforme. També té en compte els recursos disponibles (CPU, RAM) i les restriccions definides (constraints).
+Quan escalam cap amunt, Swarm crea noves tasques i les distribueix entre els nodes disponibles seguint una estratègia de repartiment equilibrat (*spread*): prioritza els nodes amb manco tasques del mateix servei per aconseguir una distribució uniforme. També té en compte els recursos disponibles (CPU, RAM) i les restriccions definides (*constraints*).
 
 Quan escalam cap avall, Swarm atura i elimina les tasques sobrants. La selecció de quines tasques eliminar segueix l'ordre invers de creació: les tasques més recents s'eliminen primer. A més, Swarm prioritza mantenir la distribució equilibrada entre nodes, eliminant tasques de nodes que en tenguin més d'una abans d'eliminar l'única tasca d'un node.
 
-Podem verificar l'escalat amb la mateixa comanda que hem usat abans per a llistar els serveis:
+Podem verificar l'escalat amb la mateixa comanda que hem usat abans per llistar els serveis:
 
 ```bash
 docker service ls
 ```
 
-La sortida hauria de reflexar el nou estat del servei:
+La sortida hauria de reflectir el nou estat del servei:
 
 ```text
 ID             NAME   MODE         REPLICAS   IMAGE        PORTS
@@ -251,7 +251,7 @@ abc123def456   web    replicated   5/5        nginx:1.29   *:80->80/tcp
 
 ## Eliminar serveis
 
-Per eliminar un servei i totes les seves tasques usam la següent comanda:
+Per eliminar un servei i totes les seves tasques usam la comanda següent:
 
 ```bash
 docker service rm web
@@ -273,13 +273,13 @@ Docker Swarm permet veure els logs agregats de totes les tasques d'un servei:
 docker service logs web
 ```
 
-Si volem incloure el timestamp a la sortida, usarem el paràmetre `-t`:
+Si volem incloure la marca temporal a la sortida, usarem el paràmetre `-t`:
 
 ```bash
 docker service logs -t web
 ```
 
-Seguint la línia habitual, podem restringir el número de línies a mostrar
+Seguint la línia habitual, podem restringir el nombre de línies que es mostren:
 
 ```bash
 docker service logs --tail 100 web
@@ -338,7 +338,7 @@ Tasques:
    * Escala el servei a 3 rèpliques.
    * Verifica que hi ha una tasca a cada node.
    * Escala el servei a 5 rèpliques i observa com es distribueixen.
-   * Fes que el clúster tengui una mica de tràfic:
+   * Fes que el clúster tengui una mica de trànsit:
      ```bash
      URL="http://<ip-node>:80/"
      for i in $(seq 1 10)

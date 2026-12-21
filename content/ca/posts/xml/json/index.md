@@ -680,7 +680,7 @@ Una empresa cotitzada en borsa ha de presentar el seu informe financer anual al 
 
 **Escenari 6: Emmagatzematge de partides guardades en un videojoc**
 
-Un estudi de videojocs necessita guardar l'estat del joc: posició del jugador, inventari, missions completades, estadístiques, configuració de controls. Les partides es guarden localment al dispositiu i es poden sincronitzar amb el núvol.
+Un estudi de videojocs necessita guardar l'estat del joc: posició del jugador, inventari, missions completades, estadístiques, configuració de controls. Les partides es guarden localment al dispositiu i es poden sincronitzar amb el nigul.
 
 {{< details summary="Respostes" >}}
 
